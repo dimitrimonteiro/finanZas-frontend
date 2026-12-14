@@ -1,62 +1,65 @@
-# FinanZas: Gerenciador Financeiro Pessoal
+# FinanZas Frontend
 
-Uma aplicação web desenvolvida em React para ajudar a gerenciar suas finanças pessoais, rastrear entradas, controlar saídas e visualizar seu histórico financeiro através de relatórios detalhados.
+Web dashboard for **FinanZas**, a personal finance manager. Built with React, it helps users track income, control expenses, and understand their financial history through reports and charts. It consumes the [FinanZas backend API](https://github.com/dimitrimonteiro/finanZas-backend), built with Java and Spring Boot.
 
-## 🌟 Recursos Principais
+## Features
 
-- **Dashboard Intuitivo:** Uma visão geral do seu saldo, entradas e saídas, com um gráfico de pizza para uma análise rápida.
-- **Gerenciamento de Entradas:** Adicione, edite e remova seus rendimentos, como salários e trabalhos freelancers.
-- **Controle de Saídas:** Registre despesas fixas e variáveis e categorize-as para um controle mais eficiente.
-- **Relatórios Detalhados:** Analise sua saúde financeira com gráficos de barras e relatórios de despesas que comparam gastos fixos e variáveis.
-- **Configurações Personalizadas:** Ajuste informações do seu perfil e alterne entre o modo escuro e claro para uma melhor experiência visual.
+- **Dashboard** — balance, income, and expenses at a glance, with a pie chart for quick analysis
+- **Income management** — add, edit, and remove income sources such as salary and freelance work
+- **Expense control** — record fixed and variable expenses and categorize them
+- **Reports** — bar charts and expense reports comparing fixed vs. variable spending
+- **Personalization** — profile settings and dark/light mode
 
-## 🛠️ Tecnologias Utilizadas
+## Tech stack
 
-O frontend desta aplicação foi construído com as seguintes tecnologias:
-
-- **React**: Biblioteca JavaScript para construir interfaces de usuário.
-- **Chakra UI**: Um framework de componentes React que simplifica o desenvolvimento e o design.
-- **React Router Dom**: Para gerenciar a navegação entre as páginas.
-- **Recharts**: Uma biblioteca para criar gráficos e visualizações de dados.
+- **React** — UI library
+- **Chakra UI** — component framework
+- **React Router** — page navigation
+- **Recharts** — charts and data visualization
 - **JavaScript (ES6+)**
 
-## 🚀 Como Executar o Projeto Localmente
+## Getting started
 
-Siga estas instruções para configurar e rodar o projeto em sua máquina:
+### Prerequisites
 
-1.  **Clone o repositório:**
-    ```bash
-    git clone [https://github.com/fpsmount/finanZas.git](https://github.com/fpsmount/finanZas.git)
-    cd finanZas
-    ```
-    
-2.  **Mova para o diretório do frontend:**
-    ```bash
-    cd finanzas-frontend
-    ```
-    
-3.  **Instale as dependências:**
-    ```bash
-    npm install
-    ```
-    
-4.  **Inicie a aplicação em modo de desenvolvimento:**
-    ```bash
-    npm start
-    ```
-    A aplicação estará disponível em `http://localhost:3000`.
+- Node.js and npm
+- The [FinanZas backend](https://github.com/dimitrimonteiro/finanZas-backend) running on port `8080`
 
-## 📦 Scripts Disponíveis
+### Run locally
 
-No diretório do projeto, você pode executar:
+```bash
+git clone https://github.com/dimitrimonteiro/finanZas-frontend.git
+cd finanZas-frontend
+npm install
+npm start
+```
 
-- `npm start`: Inicia o servidor de desenvolvimento.
-- `npm run build`: Cria uma versão otimizada da aplicação para produção.
-- `npm test`: Executa os testes unitários.
-- `npm run eject`: Remove a dependência única do React Scripts, oferecendo total controle sobre as configurações.
+The app runs at `http://localhost:3000`.
 
-## 🤝 Estrutura do Projeto
+## Available scripts
 
-O projeto está organizado em duas pastas principais: `finanzas-frontend` e `finanzas-backend`. Esta é a documentação do frontend.
+| Command | Description |
+|---|---|
+| `npm start` | Start the development server |
+| `npm run build` | Create an optimized production build |
+| `npm test` | Run the test suite |
 
-O diretório `src/pages` contém os principais componentes de cada página da aplicação. Os componentes globais e a navegação estão configurados no arquivo `src/App.js`.
+## Project structure
+
+Page components live in `src/pages`; global components and navigation are wired up in `src/App.js`. This repository contains only the frontend — the API lives in [finanZas-backend](https://github.com/dimitrimonteiro/finanZas-backend).
+
+## Roadmap
+
+- Migrate to TypeScript
+- Authentication screens wired to the backend
+- Component and end-to-end tests
+- CI pipeline with GitHub Actions
+
+## Related repositories
+
+- [FinanZas Backend](https://github.com/dimitrimonteiro/finanZas-backend) — Spring Boot REST API
+- [FinanZas WhatsApp Bot](https://github.com/dimitrimonteiro/finanZas-bot-whatsapp) — WhatsApp integration
+
+---
+
+Built by [Dimitri Monteiro](https://github.com/dimitrimonteiro).
