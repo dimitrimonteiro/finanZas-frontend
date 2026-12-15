@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Box,
   Text,
@@ -131,7 +131,7 @@ function Relatorios() {
       saidas: 0,
   });
 
-  const fetchDadosRelatorios = async () => {
+  const fetchDadosRelatorios = useCallback(async () => {
     if (!currentUser) return;
     try {
       const userId = currentUser.uid;
@@ -148,17 +148,8 @@ function Relatorios() {
 
       const currentDate = new Date();
       const currentMonth = currentDate.getMonth();
-      const currentYear = currentDate.getFullYear();
       
-      const entradasMesAtual = fetchedEntradas.filter(e => {
-        const dataEntrada = parseLocalDate(e.data);
-        return dataEntrada.getMonth() === currentMonth && dataEntrada.getFullYear() === currentYear;
-      });
       
-      const saidasMesAtual = fetchedSaidas.filter(s => {
-        const dataSaida = parseLocalDate(s.data);
-        return dataSaida.getMonth() === currentMonth && dataSaida.getFullYear() === currentYear;
-      });
 
       const mesAnteriorData = new Date(currentDate.getFullYear(), currentMonth - 1, 1);
       const mesAnterior = mesAnteriorData.getMonth();
@@ -195,11 +186,11 @@ function Relatorios() {
         position: "top-right",
       });
     }
-  };
+  }, [currentUser, toast]);
 
   useEffect(() => {
     fetchDadosRelatorios();
-  }, [currentUser]);
+  }, [fetchDadosRelatorios]);
 
   const currentDate = new Date();
   const currentMonth = currentDate.getMonth();
