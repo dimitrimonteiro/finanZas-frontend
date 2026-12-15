@@ -13,7 +13,7 @@ import {
   useClipboard,
 } from "@chakra-ui/react";
 import axios from "axios";
-import { API_URL } from "../config";
+import { API_URL, WHATSAPP_URL } from "../config";
 
 const API = API_URL;
 
@@ -175,9 +175,10 @@ function WhatsappVinculo() {
         🔒 Por segurança, o código expira em 10 minutos e só pode ser usado uma vez. Nunca compartilhe o código com ninguém.
       </Text>
 
+      {WHATSAPP_URL && (
       <Button
         as={Link}
-        href="https://wa.me/5511960428846"
+        href={WHATSAPP_URL}
         isExternal
         variant="ghost"
         color="whiteAlpha.800"
@@ -187,6 +188,7 @@ function WhatsappVinculo() {
       >
         Abrir WhatsApp
       </Button>
+      )}
     </VStack>
   );
 }
