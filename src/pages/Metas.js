@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Box,
   Button,
@@ -18,10 +18,6 @@ import {
   SimpleGrid,
   Badge,
   Flex,
-  Stat,
-  StatLabel,
-  StatNumber,
-  StatHelpText,
   InputGroup,
   InputLeftElement,
   FormControl,
@@ -38,7 +34,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { ptBR } from "date-fns/locale";
 import AportesMeta from "../components/AportesMeta";
-import { parseLocalDate, toISODateLocal, diasAte } from "../utils/dates";
+import { parseLocalDate } from "../utils/dates";
 import { Sk, ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
 
@@ -118,9 +114,9 @@ function Metas() {
   const cancelRef = useRef();
   const toast = useToast();
   const { currentUser } = useAuth();
-  const baseUrl = "`${API_URL}/metas`";
+  const baseUrl = `${API_URL}/metas`;
 
-  const fetchMetas = async () => {
+  const fetchMetas = useCallback(async () => {
     if (!currentUser) return;
     try {
       const userId = currentUser.uid;
@@ -131,11 +127,11 @@ function Metas() {
       console.error("Erro ao buscar metas:", error);
       setCarregando(false);
     }
-  };
+  }, [currentUser, baseUrl]);
 
   useEffect(() => {
     fetchMetas();
-  }, [currentUser]);
+  }, [fetchMetas]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
