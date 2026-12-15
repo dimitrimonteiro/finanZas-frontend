@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Box,
   Flex,
@@ -12,7 +12,6 @@ import {
   Button,
   VStack,
   HStack,
-  Icon,
   Progress,
   Heading,
 } from "@chakra-ui/react";
@@ -21,8 +20,6 @@ import {
   Pie,
   Cell,
   ResponsiveContainer,
-  LineChart,
-  Line,
   XAxis,
   YAxis,
   Tooltip,
@@ -38,9 +35,10 @@ import { format } from 'date-fns';
 import { categoriaDe } from '../utils/categoriasSaida';
 import { PageSkeleton } from '../components/Skeletons';
 import { API_URL } from "../config";
+import LancamentoRapido from "../components/LancamentoRapido";
+import InsightsResumo from "../components/InsightsResumo";
 
 const MotionBox = motion(Box);
-const MotionFlex = motion(Flex);
 
 const formatCurrency = (value) => {
   return new Intl.NumberFormat("pt-BR", {
@@ -146,7 +144,7 @@ function Dashboard() {
 
    const [alertasOrcamento, setAlertasOrcamento] = useState([]);
 
-  const fetchDados = async () => {
+  const fetchDados = useCallback(async () => {
     if (!currentUser) return;
     try {
       const userId = currentUser.uid;
@@ -231,11 +229,11 @@ function Dashboard() {
       console.error("Erro ao buscar dados do dashboard:", error);
       setCarregando(false);
     }
-  };
+  }, [currentUser]);
 
   useEffect(() => {
     fetchDados();
-  }, [currentUser]);
+  }, [fetchDados]);
   
   const totalEntradas = dadosMesAtual.entradas;
   const totalSaidas = dadosMesAtual.saidas;
@@ -292,6 +290,14 @@ function Dashboard() {
           Aqui está o resumo das suas finanças
         </Text>
       </MotionBox>
+
+      <Box mb={8}>
+        <LancamentoRapido onLancamentoCriado={fetchDados} />
+      </Box>
+
+      <Box mb={8}>
+        <InsightsResumo />
+      </Box>
 
       <motion.div
         variants={containerVariants}
