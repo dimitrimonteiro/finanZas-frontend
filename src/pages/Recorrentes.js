@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Box,
   Button,
@@ -35,7 +35,7 @@ import { ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
 
 const MotionBox = motion(Box);
-const BASE_URL = "`${API_URL}/recorrentes`";
+const BASE_URL = `${API_URL}/recorrentes`;
 
 const formatInputCurrency = (value) => {
   if (!value && value !== 0) return "";
@@ -93,7 +93,7 @@ function Recorrentes() {
   const toast = useToast();
   const { currentUser } = useAuth();
 
-  const fetchRecorrentes = async () => {
+  const fetchRecorrentes = useCallback(async () => {
     if (!currentUser) return;
     try {
       const response = await axios.get(`${BASE_URL}?userId=${currentUser.uid}`);
@@ -104,11 +104,11 @@ function Recorrentes() {
       setCarregando(false);
       toast({ title: "❌ Erro ao carregar", status: "error", duration: 3000, position: "top-right" });
     }
-  };
+  }, [currentUser, toast]);
 
   useEffect(() => {
     fetchRecorrentes();
-  }, [currentUser]);
+  }, [fetchRecorrentes]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
