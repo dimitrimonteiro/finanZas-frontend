@@ -25,7 +25,7 @@ import {
 import axios from "axios";
 import { API_URL } from "../config";
 
-const API = "`${API_URL}/metas`";
+const API = `${API_URL}/metas`;
 
 const formatCurrency = (value) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
