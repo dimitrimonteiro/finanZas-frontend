@@ -1,62 +1,114 @@
 # FinanZas Frontend
 
-Web dashboard for **FinanZas**, a personal finance manager. Built with React, it helps users track income, control expenses, and understand their financial history through reports and charts. It consumes the [FinanZas backend API](https://github.com/dimitrimonteiro/finanZas-backend), built with Java and Spring Boot.
+Web dashboard for **FinanZas**, a personal finance manager for Brazilian users
+(UI in PT-BR, amounts in BRL). It consumes the
+[FinanZas backend API](https://github.com/dimitrimonteiro/finanZas-backend)
+(Java/Spring Boot) and authenticates with **Firebase Auth**. The WhatsApp
+companion lives in
+[finanZas-bot-whatsapp](https://github.com/dimitrimonteiro/finanZas-bot-whatsapp);
+start from the [hub repository](https://github.com/dimitrimonteiro/finanZas)
+for the whole ecosystem.
 
 ## Features
 
-- **Dashboard** — balance, income, and expenses at a glance, with a pie chart for quick analysis
-- **Income management** — add, edit, and remove income sources such as salary and freelance work
-- **Expense control** — record fixed and variable expenses and categorize them
-- **Reports** — bar charts and expense reports comparing fixed vs. variable spending
-- **Personalization** — profile settings and dark/light mode
+- **Dashboard** — month totals vs. previous month, balance, income/expense
+  charts, 6-month trend, budget alerts (≥80% of a category limit) and in-app
+  notifications.
+- **Quick add (lançamento rápido)** — type a sentence such as
+  `gastei 50 no mercado`; the backend parses it into a draft
+  (`POST /api/lancamentos/rapido`), you review the preview and confirm before
+  anything is saved.
+- **Monthly insights** — `GET /api/insights/resumo?mes=YYYY-MM` rendered as
+  totals, month-over-month change, spending by category, budget usage with
+  ok/warning/exceeded states and a safe-to-spend figure. If the endpoint is
+  not deployed yet, the section shows a friendly notice instead of breaking
+  the dashboard.
+- **Income & expenses** — full CRUD with month navigation, categories,
+  fixed/variable expenses and BRL input masking.
+- **Savings goals (metas)** — goals with progress and deposits (aportes)
+  history.
+- **Recurring transactions** — monthly recurrences generated automatically
+  when the dashboard loads.
+- **Budgets (orçamentos)** — monthly limit per category with progress bars and
+  80%/100% alerts.
+- **Reports** — comparisons, fixed vs. variable breakdown, savings rate and
+  PDF export; JSON export of income/expenses from Settings.
+- **WhatsApp linking** — generate a single-use 6-digit code in Settings and
+  send `CONECTAR <code>` to the bot to link your number.
+- **Account** — e-mail/password and Google sign-in, password reset, profile
+  name, e-mail change with verification and password change with
+  re-authentication (all via Firebase Auth). The Firebase ID token is attached
+  by an axios interceptor only to requests to the API base URL.
 
 ## Tech stack
 
-- **React** — UI library
-- **Chakra UI** — component framework
-- **React Router** — page navigation
-- **Recharts** — charts and data visualization
-- **JavaScript (ES6+)**
+- React 18 + Create React App (`react-scripts` 5)
+- Chakra UI 2, Framer Motion, Recharts, React Router 6
+- Axios, Firebase Auth (web SDK), date-fns, jsPDF/html2canvas for PDF export
 
 ## Getting started
 
 ### Prerequisites
 
-- Node.js and npm
-- The [FinanZas backend](https://github.com/dimitrimonteiro/finanZas-backend) running on port `8080`
+- Node.js 18+ and npm
+- The [FinanZas backend](https://github.com/dimitrimonteiro/finanZas-backend)
+  running (default `http://localhost:8080/api`)
+- A Firebase project with Email/Password (and optionally Google) sign-in
+  enabled — the web config lives in `src/auth/AuthContext.js`; point it at
+  your own project to run your own instance.
 
 ### Run locally
 
 ```bash
 git clone https://github.com/dimitrimonteiro/finanZas-frontend.git
 cd finanZas-frontend
-npm install
+npm ci
+cp .env.example .env.local   # adjust if needed
 npm start
 ```
 
 The app runs at `http://localhost:3000`.
 
-## Available scripts
+## Environment variables
+
+| Variable | Description |
+|---|---|
+| `REACT_APP_API_URL` | Backend API base URL, including the `/api` suffix. Defaults to `http://localhost:8080/api` in development and the production Render URL in production builds. Committed `.env.development` / `.env.production` files set it explicitly. |
+| `REACT_APP_WHATSAPP_NUMBER` | WhatsApp number of the FinanZas bot, digits only with country + area code (e.g. `5511999999999`). When unset, every WhatsApp shortcut/button is hidden instead of pointing at a hardcoded number. |
+
+See `.env.example`.
+
+## Scripts
 
 | Command | Description |
 |---|---|
-| `npm start` | Start the development server |
-| `npm run build` | Create an optimized production build |
-| `npm test` | Run the test suite |
+| `npm start` | Development server |
+| `npm run build` | Production build (ESLint warnings fail CI builds) |
+| `npm test` | Jest unit tests (date utils, insights/quick-add payload normalization) |
 
 ## Project structure
 
-Page components live in `src/pages`; global components and navigation are wired up in `src/App.js`. This repository contains only the frontend — the API lives in [finanZas-backend](https://github.com/dimitrimonteiro/finanZas-backend).
+```text
+src/
+  pages/       Dashboard, Entradas, Saidas, Metas, Recorrentes,
+               Orcamentos, Relatorios, Configuracoes, auth screens
+  components/  Quick add, insights, WhatsApp linking, notifications, skeletons
+  auth/        Firebase Auth context + axios token interceptor
+  hooks/       Client-side notification derivation
+  utils/       Date helpers, expense categories, API payload normalization
+  config.js    API base URL and WhatsApp number from env vars
+```
 
 ## Roadmap
 
-- Migrate to TypeScript
-- Authentication screens wired to the backend
-- Component and end-to-end tests
-- CI pipeline with GitHub Actions
+- Migrate Create React App → Vite (CRA is unmaintained; bundle is ~600 kB gzip)
+- TypeScript, route-level code splitting
+- Server-side month filtering/pagination instead of loading full history
+- CI with GitHub Actions (build + test)
 
 ## Related repositories
 
+- [FinanZas hub](https://github.com/dimitrimonteiro/finanZas) — ecosystem overview
 - [FinanZas Backend](https://github.com/dimitrimonteiro/finanZas-backend) — Spring Boot REST API
 - [FinanZas WhatsApp Bot](https://github.com/dimitrimonteiro/finanZas-bot-whatsapp) — WhatsApp integration
 
