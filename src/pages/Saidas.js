@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Box,
   Button,
@@ -103,7 +103,7 @@ function Saidas() {
   const toast = useToast();
   const { currentUser } = useAuth();
 
-  const fetchSaidas = async () => {
+  const fetchSaidas = useCallback(async () => {
     if (!currentUser) return;
     try {
       const userId = currentUser.uid;
@@ -127,11 +127,11 @@ const saidasDoMes = response.data.filter(saida => {
         position: "top-right",
       });
     }
-  };
+  }, [currentUser, selectedMonth, selectedYear, toast]);
 
 useEffect(() => {
     fetchSaidas();
-  }, [currentUser, selectedMonth, selectedYear]);
+  }, [fetchSaidas]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -261,8 +261,6 @@ useEffect(() => {
     return `${day}/${month}/${year}`;
   };
 
-  const formatType = (typeString) =>
-    typeString === "variável" ? "Variável" : "Fixa";
 
   const totalSaidas = saidas.reduce((acc, s) => acc + Number(s.valor), 0);
   const saidasFixas = saidas.filter(s => s.tipo === "fixa").reduce((acc, s) => acc + Number(s.valor), 0);
