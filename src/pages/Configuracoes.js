@@ -2,9 +2,6 @@ import React, { useState } from "react";
 import {
   Box,
   Button,
-  FormControl,
-  FormLabel,
-  Input,
   VStack,
   Text,
   useToast,
@@ -13,16 +10,11 @@ import {
   useColorMode,
   HStack,
   Link,
-  useClipboard, 
-  InputGroup,
-  InputRightElement,
   Avatar,
   Flex,
   SimpleGrid,
   Badge,
-  IconButton,
   Divider,
-  Spinner,
 } from "@chakra-ui/react";
 import { motion } from "framer-motion";
 import { useAuth } from '../auth/AuthContext';
@@ -30,7 +22,7 @@ import axios from "axios";
 import { hojeISO } from "../utils/dates";
 import WhatsappVinculo from "../components/WhatsappVinculo";
 import InformacoesConta from "../components/InformacoesConta";
-import { API_URL } from "../config";
+import { API_URL, WHATSAPP_URL } from "../config";
 
 const MotionBox = motion(Box);
 
@@ -84,7 +76,7 @@ function Configuracoes() {
       
       const dataToExport = {
         metaData: {
-            app: "FinanZas TCC Export",
+            app: "FinanZas Export",
             exportDate: new Date().toISOString(),
             userId: userId,
         },
@@ -361,7 +353,7 @@ function Configuracoes() {
                     Exportar Dados (JSON)
                   </Text>
                   <Text fontSize="xs" color="whiteAlpha.600" mb={3}>
-                    Baixe um **backup completo** das suas entradas e saídas.
+                    Baixe suas entradas e saídas em JSON.
                   </Text>
                   <Button 
                     size="sm" 
@@ -380,80 +372,38 @@ function Configuracoes() {
           </GlassCard>
         </MotionBox>
 
+        {WHATSAPP_URL && (
         <MotionBox variants={itemVariants} mb={6}>
           <GlassCard gradient="linear(to-br, #f093fb, #f5576c)">
             <VStack align="stretch" spacing={4}>
               <HStack>
                 <Text fontSize="2xl">💬</Text>
                 <Heading size="md" color="white">
-                  Suporte e Ajuda
+                  Fale com o bot no WhatsApp
                 </Heading>
               </HStack>
               <Text color="whiteAlpha.800" fontSize="sm">
-                Nossa equipe está sempre pronta para ajudar você! Entre em contato através dos canais abaixo:
+                Registre lançamentos e consulte seu resumo direto pelo WhatsApp.
+                Se ainda não conectou seu número, gere o código de conexão acima.
               </Text>
-
-              <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
-                <Button
-                  as={Link}
-                  href="mailto:suporte@finanzas.com"
-                  size="lg"
-                  bg="rgba(255, 255, 255, 0.2)"
-                  color="white"
-                  _hover={{ 
-                    bg: "rgba(255, 255, 255, 0.3)",
-                    transform: "translateY(-2px)"
-                  }}
-                  transition="all 0.3s"
-                  borderRadius="xl"
-                  leftIcon={<Text fontSize="xl">📧</Text>}
-                >
-                  Email Suporte
-                </Button>
-
-                <Button
-                  as={Link}
-                  href="https://wa.me/5511960428846"
-                  target="_blank"
-                  size="lg"
-                  bg="rgba(255, 255, 255, 0.2)"
-                  color="white"
-                  _hover={{ 
-                    bg: "rgba(255, 255, 255, 0.3)",
-                    transform: "translateY(-2px)"
-                  }}
-                  transition="all 0.3s"
-                  borderRadius="xl"
-                  leftIcon={<Text fontSize="xl">💬</Text>}
-                >
-                  WhatsApp
-                </Button>
-              </SimpleGrid>
-
-              <Divider borderColor="whiteAlpha.300" />
-
-              <HStack justify="space-between" flexWrap="wrap" gap={2}>
-                <VStack align="start" spacing={0}>
-                  <Text color="white" fontSize="sm" fontWeight="semibold">
-                    📚 Central de Ajuda
-                  </Text>
-                  <Text color="whiteAlpha.600" fontSize="xs">
-                    Tutoriais e FAQ
-                  </Text>
-                </VStack>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  color="white"
-                  _hover={{ bg: 'whiteAlpha.200' }}
-                  borderRadius="lg"
-                >
-                  Acessar →
-                </Button>
-              </HStack>
+              <Button
+                as={Link}
+                href={WHATSAPP_URL}
+                target="_blank"
+                size="lg"
+                bg="rgba(255, 255, 255, 0.2)"
+                color="white"
+                _hover={{ bg: "rgba(255, 255, 255, 0.3)", transform: "translateY(-2px)" }}
+                transition="all 0.3s"
+                borderRadius="xl"
+                leftIcon={<Text fontSize="xl">💬</Text>}
+              >
+                Abrir WhatsApp
+              </Button>
             </VStack>
           </GlassCard>
         </MotionBox>
+        )}
 
         <MotionBox variants={itemVariants}>
           <GlassCard>
@@ -467,53 +417,28 @@ function Configuracoes() {
 
               <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4} textAlign="center">
                 <Box>
-                  <Text color="whiteAlpha.600" fontSize="xs" mb={1}>Versão</Text>
-                  <Text color="white" fontWeight="bold">4.5.0</Text>
+                  <Text color="whiteAlpha.600" fontSize="xs" mb={1}>Plataforma</Text>
+                  <Text color="white" fontWeight="bold">Web + WhatsApp</Text>
                 </Box>
                 <Box>
-                  <Text color="whiteAlpha.600" fontSize="xs" mb={1}>Última Atualização</Text>
-                  <Text color="white" fontWeight="bold">Out 2025</Text>
+                  <Text color="whiteAlpha.600" fontSize="xs" mb={1}>Idioma</Text>
+                  <Text color="white" fontWeight="bold">Português (BR)</Text>
                 </Box>
                 <Box>
-                  <Text color="whiteAlpha.600" fontSize="xs" mb={1}>Status</Text>
-                  <Badge colorScheme="green" px={2} py={1} borderRadius="md">✓ Online</Badge>
+                  <Text color="whiteAlpha.600" fontSize="xs" mb={1}>Moeda</Text>
+                  <Text color="white" fontWeight="bold">Real (BRL)</Text>
                 </Box>
                 <Box>
-                  <Text color="whiteAlpha.600" fontSize="xs" mb={1}>Usuários</Text>
-                  <Text color="white" fontWeight="bold">10K+</Text>
+                  <Text color="whiteAlpha.600" fontSize="xs" mb={1}>Conta</Text>
+                  <Text color="white" fontWeight="bold">{currentUser?.email || "—"}</Text>
                 </Box>
               </SimpleGrid>
 
               <Divider borderColor="whiteAlpha.300" />
 
-              <HStack justify="center" spacing={4} flexWrap="wrap">
-                <Link
-                  color="whiteAlpha.700"
-                  fontSize="sm"
-                  _hover={{ color: "white", textDecoration: "underline" }}
-                >
-                  Termos de Uso
-                </Link>
-                <Text color="whiteAlpha.500">•</Text>
-                <Link
-                  color="whiteAlpha.700"
-                  fontSize="sm"
-                  _hover={{ color: "white", textDecoration: "underline" }}
-                >
-                  Política de Privacidade
-                </Link>
-                <Text color="whiteAlpha.500">•</Text>
-                <Link
-                  color="whiteAlpha.700"
-                  fontSize="sm"
-                  _hover={{ color: "white", textDecoration: "underline" }}
-                >
-                  Licenças
-                </Link>
-              </HStack>
 
               <Text textAlign="center" color="whiteAlpha.600" fontSize="xs" pt={2}>
-                Made with 💜 by FinanZas Team
+                FinanZas — controle financeiro pessoal
               </Text>
             </VStack>
           </GlassCard>
