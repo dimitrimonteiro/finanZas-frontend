@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Box,
   Button,
@@ -67,7 +67,7 @@ function Orcamentos() {
   const toast = useToast();
   const { currentUser } = useAuth();
 
-  const fetchDados = async () => {
+  const fetchDados = useCallback(async () => {
     if (!currentUser) return;
     try {
       const userId = currentUser.uid;
@@ -94,11 +94,11 @@ function Orcamentos() {
         position: "top-right",
       });
     }
-  };
+  }, [currentUser, toast]);
 
   useEffect(() => {
     fetchDados();
-  }, [currentUser]);
+  }, [fetchDados]);
 
   const gastos = {};
   saidas.forEach((s) => {
