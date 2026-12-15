@@ -20,7 +20,6 @@ import {
   MenuButton,
   MenuList,
   MenuItem,
-  Icon,
 } from '@chakra-ui/react';
 import {
   BrowserRouter as Router,
@@ -48,6 +47,7 @@ import NotificationBell from './components/NotificationBell';
 import EsqueciSenhaPage from './pages/EsqueciSenha';
 
 import { AuthProvider, useAuth } from './auth/AuthContext';
+import { WHATSAPP_URL } from './config';
 
 const MotionBox = motion(Box);
 const MotionFlex = motion(Flex);
@@ -374,6 +374,7 @@ function App() {
         </AuthProvider>
       </Router>
 
+      {WHATSAPP_URL && (
       <MotionBox
         position="fixed"
         bottom={{ base: "20px", md: "40px" }}
@@ -382,7 +383,7 @@ function App() {
         whileTap={{ scale: 0.9 }}
       >
         <a
-          href="https://wa.me/5511960428846" 
+          href={WHATSAPP_URL} 
           target="_blank" 
           rel="noopener noreferrer"
         >
@@ -405,6 +406,7 @@ function App() {
           </Flex>
         </a>
       </MotionBox>
+      )}
 
       <style>
         {`
