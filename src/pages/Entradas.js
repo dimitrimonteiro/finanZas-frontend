@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Box,
   Button,
@@ -7,7 +7,6 @@ import {
   HStack,
   Text,
   Select,
-  Switch,
   useDisclosure,
   AlertDialog,
   AlertDialogBody,
@@ -19,7 +18,6 @@ import {
   Heading,
   SimpleGrid,
   Badge,
-  Icon,
   Flex,
   Stat,
   StatLabel,
@@ -29,7 +27,6 @@ import {
   InputLeftElement,
   FormControl,
   FormLabel,
-  Divider,
 } from "@chakra-ui/react";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
@@ -112,7 +109,7 @@ const [novaEntrada, setNovaEntrada] = useState({
   const toast = useToast();
   const { currentUser } = useAuth();
 
-  const fetchEntradas = async () => {
+  const fetchEntradas = useCallback(async () => {
     if (!currentUser) return;
     try {
       const userId = currentUser.uid;
@@ -136,11 +133,11 @@ const [novaEntrada, setNovaEntrada] = useState({
         position: "top-right",
       });
     }
-  };
+  }, [currentUser, selectedMonth, selectedYear, toast]);
 
 useEffect(() => {
     fetchEntradas();
-  }, [currentUser, selectedMonth, selectedYear]);
+  }, [fetchEntradas]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
