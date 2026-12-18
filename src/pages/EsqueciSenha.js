@@ -55,7 +55,7 @@ function EsqueciSenhaPage() {
   };
 
   return (
-    <Center minH={{ base: '100dvh', md: '80vh' }} w="100%" py={{ base: 3, md: 0 }} sx={{ paddingTop: { base: 'max(0.75rem, env(safe-area-inset-top))' }, paddingBottom: { base: 'max(0.75rem, env(safe-area-inset-bottom))' } }}>
+    <Center h="100dvh" w="100%" py={2} overflowY="auto" sx={{ paddingTop: { base: 'max(0.75rem, env(safe-area-inset-top))' }, paddingBottom: { base: 'max(0.75rem, env(safe-area-inset-bottom))' } }}>
       <MotionBox
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -68,14 +68,14 @@ function EsqueciSenhaPage() {
           borderRadius="3xl"
           border="1px solid"
           borderColor="whiteAlpha.200"
-          p={{ base: 5, md: 10 }}
+          p={{ base: 4, md: 8 }} sx={{ '@media (max-height: 820px)': { padding: '1.25rem' }, '@media (max-height: 700px)': { padding: '1rem' } }}
           boxShadow="0 8px 32px 0 rgba(0, 0, 0, 0.37)"
         >
-          <VStack spacing={{ base: 3, md: 6 }} align="stretch">
+          <VStack spacing={{ base: 2, md: 4 }} align="stretch">
             <Center>
               <Image
                 src="./finanzas_logo.svg"
-                width={{ base: "96px", md: "200px" }}
+                width={{ base: "72px", md: "150px" }} sx={{ '@media (max-height: 820px)': { width: "96px" }, '@media (max-height: 700px)': { width: "64px" } }}
                 alt="FinanZas"
                 filter="drop-shadow(0 0 20px rgba(124, 92, 255, 0.5))"
               />
@@ -100,7 +100,7 @@ function EsqueciSenhaPage() {
             </VStack>
 
             {enviado ? (
-              <VStack spacing={{ base: 3, md: 4 }}>
+              <VStack spacing={{ base: 2, md: 3 }}>
                 <Box p={4} bg="rgba(255, 255, 255, 0.08)" borderRadius="xl">
                   <Text color="whiteAlpha.900" fontSize="sm" textAlign="center">
                     📧 Se existir uma conta com <b>{email}</b>, enviamos um link para redefinir a senha.
@@ -123,7 +123,7 @@ function EsqueciSenhaPage() {
               </VStack>
             ) : (
               <form onSubmit={handleSubmit}>
-                <VStack spacing={{ base: 3, md: 4 }}>
+                <VStack spacing={{ base: 2, md: 3 }}>
                   <FormControl isRequired>
                     <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
                       Email

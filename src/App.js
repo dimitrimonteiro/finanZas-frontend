@@ -377,15 +377,16 @@ function Shell() {
   const location = useLocation();
   const { currentUser } = useAuth();
   const landing = location.pathname === '/' && !currentUser;
+  const auth = ['/login', '/cadastro', '/esqueci-senha'].includes(location.pathname);
 
   return (
-    <Box minHeight="100vh" bg={landing ? '#fafafa' : '#0b0b0f'} position="relative">
-      {!landing && <Navigation />}
+    <Box minHeight="100dvh" bg={landing ? '#fafafa' : '#0b0b0f'} position="relative">
+      {!landing && !auth && <Navigation />}
       <MotionFlex
         justify="center"
         align={landing ? 'stretch' : 'center'}
-        px={landing ? 0 : { base: 4, md: 8 }}
-        py={landing ? 0 : 8}
+        px={landing || auth ? 0 : { base: 4, md: 8 }}
+        py={landing || auth ? 0 : 8}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.4 }}
