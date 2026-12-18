@@ -648,3 +648,9 @@ details > summary::after {
   font-weight: 700;
 }
 details[open] > summary::after { content: "–"; }
+
+/* ===== Tipografia (2026-12-18) ===== */
+body { font-feature-settings: "kern" 1, "liga" 1, "tnum" 1; }
+h1, h2, h3, h4, h5, h6 { letter-spacing: -0.02em; text-wrap: balance; }
+p { text-wrap: pretty; }
+input, select, textarea { font-variant-numeric: tabular-nums; }

@@ -33,7 +33,10 @@ import {
   useNavigate,
   Navigate,
 } from 'react-router-dom';
-import { HamburgerIcon, ChevronDownIcon } from '@chakra-ui/icons';
+import {
+  HamburgerIcon, ChevronDownIcon, ViewIcon, ArrowUpIcon, ArrowDownIcon,
+  StarIcon, TimeIcon, RepeatIcon, CheckCircleIcon, SettingsIcon,
+} from '@chakra-ui/icons';
 import { motion } from 'framer-motion';
 
 import ProtectedRoutes from './ProtectedRoutes';
@@ -60,25 +63,17 @@ const MotionBox = motion(Box);
 const MotionFlex = motion(Flex);
 
 const menuItems = [
-  { name: 'Dashboard', path: '/dashboard', icon: '📊', gradient: 'linear(to-r, #7c5cff, #7c5cff)' },
-  { name: 'Entradas', path: '/entradas', icon: '💰', gradient: 'linear(to-r, #2fbf71, #2fbf71)' },
-  { name: 'Saídas', path: '/saidas', icon: '💸', gradient: 'linear(to-r, #7c5cff, #7c5cff)' },
-  { name: 'Metas', path: '/metas', icon: '🎯', gradient: 'linear(to-r, #7c5cff, #7c5cff)' },
-  { name: 'Relatórios', path: '/relatorios', icon: '📈', gradient: 'linear(to-r, #7c5cff, #7c5cff)' },
-  { name: 'Recorrências', path: '/recorrentes', icon: '🔁', gradient: 'linear(to-r, #7c5cff, #7c5cff)' },
-  { name: 'Orçamentos', path: '/orcamentos', icon: '🧮', gradient: 'linear(to-r, #7c5cff, #7c5cff)' },
-  
+  { name: 'Dashboard', path: '/dashboard', Icon: ViewIcon },
+  { name: 'Entradas', path: '/entradas', Icon: ArrowUpIcon },
+  { name: 'Saídas', path: '/saidas', Icon: ArrowDownIcon },
+  { name: 'Metas', path: '/metas', Icon: StarIcon },
+  { name: 'Relatórios', path: '/relatorios', Icon: TimeIcon },
+  { name: 'Recorrências', path: '/recorrentes', Icon: RepeatIcon },
+  { name: 'Orçamentos', path: '/orcamentos', Icon: CheckCircleIcon },
 ];
 
-const configItem = { name: 'Configurações', path: '/configuracoes', icon: '⚙️', gradient: 'linear(to-r, #7c5cff, #7c5cff)' };
+const configItem = { name: 'Configurações', path: '/configuracoes', Icon: SettingsIcon };
 
-// Emoji decorativo: leitor de tela não precisa anunciar "gráfico de barras"
-// antes de cada item do menu.
-const Emoji = ({ children, ...props }) => (
-  <Text as="span" aria-hidden="true" {...props}>{children}</Text>
-);
-
-// Quem já está logado não precisa ver login/cadastro de novo.
 function RotaPublica({ children }) {
   const { currentUser } = useAuth();
   return currentUser ? <Navigate to="/dashboard" replace /> : children;
@@ -190,7 +185,8 @@ function Navigation() {
         </Link>
 
         {currentUser && isDesktop ? (
-          <HStack spacing={2}>
+          <>
+          <HStack as="ul" spacing={1} flex="1" justify="center" listStyleType="none">
             {menuItems.map((item) => (
               <MotionBox
                 key={item.name}
@@ -203,20 +199,23 @@ function Navigation() {
                   variant="ghost"
                   size="md"
                   color={location.pathname === item.path ? 'white' : 'whiteAlpha.700'}
-                  fontWeight={location.pathname === item.path ? 'bold' : 'normal'}
+                  fontWeight={location.pathname === item.path ? 'semibold' : 'medium'}
+                  fontSize="sm"
+                  letterSpacing="wide"
                   bg={location.pathname === item.path ? 'whiteAlpha.200' : 'transparent'}
                   _hover={{ bg: 'whiteAlpha.150' }}
                   transition="all 0.3s"
-                  leftIcon={<Emoji fontSize="lg">{item.icon}</Emoji>}
+                  leftIcon={<item.Icon boxSize={4} aria-hidden="true" />}
                   borderRadius="xl"
-                  px={6}
+                  px={3}
                 >
                   {item.name}
                 </Button>
               </MotionBox>
             ))}
-            
-                       <NotificationBell />
+          </HStack>
+          <HStack spacing={2}>
+            <NotificationBell />
 
             <Menu>
               <MenuButton
@@ -234,7 +233,7 @@ function Navigation() {
               </MenuButton>
               <MenuList bg="#2D2D2D" borderColor="whiteAlpha.200">
                <MenuItem 
-                  icon={<Emoji>⚙️</Emoji>}
+                  icon={<SettingsIcon aria-hidden="true" />}
                   bg="#2D2D2D" 
                   _hover={{ bg: 'whiteAlpha.200' }}
                   onClick={() => navigate('/configuracoes')}
@@ -242,8 +241,7 @@ function Navigation() {
                   Configurações
                 </MenuItem>
                 <MenuItem 
-                  icon={<Emoji>🚪</Emoji>}
-                  bg="#2D2D2D" 
+                    bg="#2D2D2D" 
                   _hover={{ bg: 'whiteAlpha.200' }}
                   onClick={handleLogout}
                   color="red.300"
@@ -253,6 +251,7 @@ function Navigation() {
               </MenuList>
             </Menu>
           </HStack>
+          </>
         ) : currentUser ? (
           <>
             <HStack>
@@ -265,7 +264,7 @@ function Navigation() {
                 fontSize="xs"
                 display={{ base: 'none', sm: 'block' }}
               >
-                {currentPath?.icon} {currentPath?.name}
+                {currentPath?.name}
               </Badge>
               <NotificationBell />
               <IconButton
@@ -290,7 +289,7 @@ function Navigation() {
               >
                 <DrawerCloseButton size="lg" />
                 <DrawerBody>
-                  <VStack spacing={6} mt={16} align="stretch">
+                  <VStack spacing={6} mt={16} align="center" textAlign="center">
 <VStack spacing={3} pb={4} borderBottom="1px solid" borderColor="whiteAlpha.200">
                       <Avatar
                         size="lg"
@@ -304,7 +303,7 @@ function Navigation() {
                         size="sm"
                         variant="ghost"
                         color="whiteAlpha.700"
-                        leftIcon={<Emoji>⚙️</Emoji>}
+                        leftIcon={<SettingsIcon aria-hidden="true" />}
                         onClick={() => { navigate('/configuracoes'); onClose(); }}
                         _hover={{ bg: 'whiteAlpha.200' }}
                       >
@@ -315,23 +314,26 @@ function Navigation() {
                     {menuItems.map((item) => (
                       <MotionBox
                         key={item.name}
-                        whileHover={{ x: 5 }}
+                        w="100%"
+                        whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.95 }}
                       >
                         <Button
                           as={Link}
                           to={item.path}
                           variant="ghost"
-                          justifyContent="flex-start"
+                          justifyContent="center"
                           color={location.pathname === item.path ? 'white' : 'whiteAlpha.700'}
-                          fontWeight={location.pathname === item.path ? 'bold' : 'normal'}
+                          fontWeight={location.pathname === item.path ? 'semibold' : 'medium'}
+                  fontSize="sm"
+                  letterSpacing="wide"
                           bg={location.pathname === item.path ? 'whiteAlpha.200' : 'transparent'}
                           _hover={{ bg: 'whiteAlpha.150' }}
                           onClick={onClose}
                           w="100%"
                           h="50px"
                           borderRadius="xl"
-                          leftIcon={<Emoji fontSize="xl">{item.icon}</Emoji>}
+                          leftIcon={<item.Icon boxSize={5} aria-hidden="true" />}
                           size="lg"
                         >
                           {item.name}
@@ -340,12 +342,12 @@ function Navigation() {
                     ))}
 
                     <MotionBox
-                      whileHover={{ x: 5 }}
+                      whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.95 }}
                     >
                       <Button
                         variant="ghost"
-                        justifyContent="flex-start"
+                        justifyContent="center"
                         colorScheme="red"
                         onClick={() => {
                           handleLogout();
@@ -354,7 +356,6 @@ function Navigation() {
                         w="100%"
                         h="50px"
                         borderRadius="xl"
-                        leftIcon={<Emoji fontSize="xl">🚪</Emoji>}
                         size="lg"
                       >
                         Sair

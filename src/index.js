@@ -20,15 +20,32 @@ const theme = extendTheme({
     },
     ink: { 900: '#0b0b0f', 800: '#111116', 700: '#17171c' },
   },
+  // Tipografia: stack do sistema (zero download, render imediato) com
+  // escala e pesos coerentes. Números tabulares para valores em dinheiro
+  // alinharem em colunas e não "dançarem" ao atualizar.
   fonts: {
-    heading: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
-    body: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+    heading: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+    body: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+    mono: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+  },
+  fontSizes: {
+    xs: '0.75rem', sm: '0.875rem', md: '1rem', lg: '1.125rem',
+    xl: '1.25rem', '2xl': '1.5rem', '3xl': '1.875rem', '4xl': '2.25rem',
+    '5xl': '3rem', '6xl': '3.75rem',
+  },
+  fontWeights: { normal: 400, medium: 500, semibold: 600, bold: 700, black: 800 },
+  lineHeights: { normal: 'normal', none: 1, shorter: 1.25, short: 1.375, base: 1.5, tall: 1.625 },
+  letterSpacings: { tighter: '-0.03em', tight: '-0.02em', normal: '0', wide: '0.01em', wider: '0.04em' },
+  components: {
+    Heading: { baseStyle: { fontWeight: 'bold', letterSpacing: 'tight', lineHeight: 'shorter' } },
+    Button: { baseStyle: { fontWeight: 'semibold', letterSpacing: 'wide' } },
+    MenuItem: { baseStyle: { fontSize: 'sm', fontWeight: 'medium' } },
   },
   radii: { xl: '0.75rem', '2xl': '1rem', '3xl': '1.5rem' },
   shadows: { outline: '0 0 0 3px rgba(124, 92, 255, 0.45)' },
   styles: {
     global: {
-      body: { bg: '#0b0b0f', color: '#f5f5f7' },
+      body: { bg: '#0b0b0f', color: '#f5f5f7', fontSize: 'md', lineHeight: 'base', fontVariantNumeric: 'tabular-nums', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility' },
     },
   },
 });
