@@ -120,7 +120,7 @@ function LoginPage() {
             left="-50%"
             width="200%"
             height="200%"
-            bgGradient="linear(to-br, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1))"
+            bgGradient="linear(to-br, rgba(124, 92, 255, 0.1), rgba(124, 92, 255, 0.1))"
             transform="rotate(-12deg)"
             pointerEvents="none"
           />
@@ -135,7 +135,7 @@ function LoginPage() {
                   src="./finanzas_logo.svg" 
                   width={{ base: "170px", md: "200px" }} 
                   alt="FinanZas"
-                  filter="drop-shadow(0 0 20px rgba(102, 126, 234, 0.5))"
+                  filter="drop-shadow(0 0 20px rgba(124, 92, 255, 0.5))"
                 />
               </MotionBox>
             </Center>
@@ -145,7 +145,7 @@ function LoginPage() {
                 as="h1" 
                 size={{ base: 'xl', md: '2xl' }} 
                 textAlign="center"
-                bgGradient="linear(to-r, #667eea, #764ba2, #f093fb)"
+                bgGradient="linear(to-r, #7c5cff, #7c5cff, #7c5cff)"
                 bgClip="text"
                 fontWeight="black"
               >
@@ -205,7 +205,7 @@ function LoginPage() {
                     borderColor="whiteAlpha.200"
                     _placeholder={{ color: 'whiteAlpha.500' }}
                     _hover={{ borderColor: 'whiteAlpha.400' }}
-                    _focus={{ borderColor: 'purple.400', boxShadow: '0 0 0 1px #764ba2' }}
+                    _focus={{ borderColor: 'purple.400', boxShadow: '0 0 0 1px #7c5cff' }}
                     size="lg"
                     borderRadius="xl"
                   />
@@ -229,7 +229,7 @@ function LoginPage() {
                       borderColor="whiteAlpha.200"
                       _placeholder={{ color: 'whiteAlpha.500' }}
                       _hover={{ borderColor: 'whiteAlpha.400' }}
-                      _focus={{ borderColor: 'purple.400', boxShadow: '0 0 0 1px #764ba2' }}
+                      _focus={{ borderColor: 'purple.400', boxShadow: '0 0 0 1px #7c5cff' }}
                       borderRadius="xl"
                     />
                     <InputRightElement>
@@ -251,12 +251,12 @@ function LoginPage() {
                   isLoading={loading}
                   size="lg"
                   w="100%"
-                  bgGradient="linear(to-r, #667eea, #764ba2)"
+                  bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                   color="white"
                   _hover={{ 
-                    bgGradient: "linear(to-r, #764ba2, #667eea)",
+                    bgGradient: "linear(to-r, #7c5cff, #7c5cff)",
                     transform: 'translateY(-2px)', 
-                    boxShadow: '0 8px 24px rgba(102, 126, 234, 0.4)' 
+                    boxShadow: '0 8px 24px rgba(124, 92, 255, 0.4)' 
                   }}
                   transition="all 0.3s"
                   borderRadius="xl"

@@ -71,7 +71,7 @@ const GlassCard = ({ children, gradient, ...props }) => (
         left={0}
         right={0}
         bottom={0}
-        bgGradient={gradient}
+        bg="whiteAlpha.100"
         opacity={0.1}
         pointerEvents="none"
       />
@@ -229,8 +229,8 @@ function Dashboard() {
 
 
   const dadosGrafico = [
-    { name: "Entradas", value: totalEntradas, color: "#38ef7d" },
-    { name: "Saídas", value: totalSaidas, color: "#ff6a00" },
+    { name: "Entradas", value: totalEntradas, color: "#2fbf71" },
+    { name: "Saídas", value: totalSaidas, color: "#7c5cff" },
   ];
 
   const dadosLinha = processarDadosMensais(entradas, saidas);
@@ -296,7 +296,7 @@ function Dashboard() {
         <Heading
           fontSize={{ base: "3xl", md: "5xl" }}
           fontWeight="black"
-          bgGradient="linear(to-r, #667eea, #764ba2, #f093fb)"
+          bgGradient="linear(to-r, #7c5cff, #7c5cff, #7c5cff)"
           bgClip="text"
           mb={2}
         >
@@ -322,7 +322,7 @@ function Dashboard() {
       >
                 {alertasOrcamento.length > 0 && (
           <MotionBox variants={itemVariants} mb={8}>
-            <GlassCard gradient="linear(to-br, #f7971e, #ffd200)">
+            <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="stretch" spacing={3}>
                 <HStack justify="space-between">
                   <Heading size="md" color="white">🚨 Alertas de Orçamento</Heading>
@@ -348,7 +348,7 @@ function Dashboard() {
         )}
         <SimpleGrid columns={{ base: 1, md: 2, lg: 4 }} spacing={6} mb={8}>
           <MotionBox variants={itemVariants}>
-            <GlassCard gradient="linear(to-br, #11998e, #38ef7d)">
+            <GlassCard gradient="linear(to-br, #2fbf71, #2fbf71)">
               <VStack align="start" spacing={3}>
                 <HStack justify="space-between" w="100%">
                   <Text fontSize="4xl">💰</Text>
@@ -377,7 +377,7 @@ function Dashboard() {
           </MotionBox>
 
           <MotionBox variants={itemVariants}>
-            <GlassCard gradient="linear(to-br, #ee0979, #ff6a00)">
+            <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="start" spacing={3}>
                 <HStack justify="space-between" w="100%">
                   <Text fontSize="4xl">💸</Text>
@@ -406,7 +406,7 @@ function Dashboard() {
           </MotionBox>
 
           <MotionBox variants={itemVariants}>
-            <GlassCard gradient={saldo >= 0 ? "linear(to-br, #667eea, #764ba2)" : "linear(to-br, #eb3349, #f45c43)"}>
+            <GlassCard gradient={saldo >= 0 ? "linear(to-br, #7c5cff, #7c5cff)" : "linear(to-br, #7c5cff, #7c5cff)"}>
               <VStack align="start" spacing={3}>
                 <HStack justify="space-between" w="100%">
                   <Text fontSize="4xl">{saldo >= 0 ? "💎" : "⚠️"}</Text>
@@ -437,7 +437,7 @@ function Dashboard() {
           </MotionBox>
 
           <MotionBox variants={itemVariants}>
-            <GlassCard gradient="linear(to-br, #fc4a1a, #f7b733)">
+            <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="start" spacing={3}>
                 <HStack justify="space-between" w="100%">
                   <Text fontSize="4xl">📊</Text>
@@ -485,7 +485,7 @@ function Dashboard() {
                   as={RouterLink}
                   to="/entradas"
                   size="lg"
-                  bgGradient="linear(to-r, #11998e, #38ef7d)"
+                  bgGradient="linear(to-r, #2fbf71, #2fbf71)"
                   color="white"
                   _hover={{ transform: "translateY(-2px)", boxShadow: "xl" }}
                   transition="all 0.3s"
@@ -498,7 +498,7 @@ function Dashboard() {
                   as={RouterLink}
                   to="/saidas"
                   size="lg"
-                  bgGradient="linear(to-r, #ee0979, #ff6a00)"
+                  bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                   color="white"
                   _hover={{ transform: "translateY(-2px)", boxShadow: "xl" }}
                   transition="all 0.3s"
@@ -511,7 +511,7 @@ function Dashboard() {
                   as={RouterLink}
                   to="/metas"
                   size="lg"
-                  bgGradient="linear(to-r, #fc4a1a, #f7b733)"
+                  bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                   color="white"
                   _hover={{ transform: "translateY(-2px)", boxShadow: "xl" }}
                   transition="all 0.3s"
@@ -524,7 +524,7 @@ function Dashboard() {
                   as={RouterLink}
                   to="/relatorios"
                   size="lg"
-                  bgGradient="linear(to-r, #4facfe, #00f2fe)"
+                  bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                   color="white"
                   _hover={{ transform: "translateY(-2px)", boxShadow: "xl" }}
                   transition="all 0.3s"
@@ -576,7 +576,7 @@ function Dashboard() {
                 </Box>
                 <SimpleGrid columns={2} spacing={4}>
                   <HStack>
-                    <Box w={4} h={4} bg="#38ef7d" borderRadius="sm" />
+                    <Box w={4} h={4} bg="#2fbf71" borderRadius="sm" />
                     <VStack align="start" spacing={0}>
                       <Text fontSize="xs" color="whiteAlpha.700">Entradas</Text>
                       <Text fontSize="md" color="white" fontWeight="bold">
@@ -585,7 +585,7 @@ function Dashboard() {
                     </VStack>
                   </HStack>
                   <HStack>
-                    <Box w={4} h={4} bg="#ff6a00" borderRadius="sm" />
+                    <Box w={4} h={4} bg="#7c5cff" borderRadius="sm" />
                     <VStack align="start" spacing={0}>
                       <Text fontSize="xs" color="whiteAlpha.700">Saídas</Text>
                       <Text fontSize="md" color="white" fontWeight="bold">
@@ -609,12 +609,12 @@ function Dashboard() {
                     <AreaChart data={dadosLinha}>
                       <defs>
                         <linearGradient id="colorEntrada" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#38ef7d" stopOpacity={0.8}/>
-                          <stop offset="95%" stopColor="#38ef7d" stopOpacity={0}/>
+                          <stop offset="5%" stopColor="#2fbf71" stopOpacity={0.8}/>
+                          <stop offset="95%" stopColor="#2fbf71" stopOpacity={0}/>
                         </linearGradient>
                         <linearGradient id="colorSaida" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#ff6a00" stopOpacity={0.8}/>
-                          <stop offset="95%" stopColor="#ff6a00" stopOpacity={0}/>
+                          <stop offset="5%" stopColor="#7c5cff" stopOpacity={0.8}/>
+                          <stop offset="95%" stopColor="#7c5cff" stopOpacity={0}/>
                         </linearGradient>
                       </defs>
                       <XAxis dataKey="mes" stroke="#fff" />
@@ -628,8 +628,8 @@ function Dashboard() {
                         }}
                         labelStyle={{ color: '#fff' }}
                       />
-                      <Area type="monotone" dataKey="entrada" stroke="#38ef7d" strokeWidth={3} fillOpacity={1} fill="url(#colorEntrada)" />
-                      <Area type="monotone" dataKey="saida" stroke="#ff6a00" strokeWidth={3} fillOpacity={1} fill="url(#colorSaida)" />
+                      <Area type="monotone" dataKey="entrada" stroke="#2fbf71" strokeWidth={3} fillOpacity={1} fill="url(#colorEntrada)" />
+                      <Area type="monotone" dataKey="saida" stroke="#7c5cff" strokeWidth={3} fillOpacity={1} fill="url(#colorSaida)" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </Box>
@@ -683,7 +683,7 @@ function Dashboard() {
                             <Box
                               w={10}
                               h={10}
-                              bgGradient={isEntrada ? "linear(to-br, #11998e, #38ef7d)" : "linear(to-br, #ee0979, #ff6a00)"}
+                              bgGradient={isEntrada ? "linear(to-br, #2fbf71, #2fbf71)" : "linear(to-br, #7c5cff, #7c5cff)"}
                               borderRadius="xl"
                               display="flex"
                               alignItems="center"
@@ -704,7 +704,7 @@ function Dashboard() {
                           <Text
                             fontSize="lg"
                             fontWeight="bold"
-                            color={isEntrada ? "#38ef7d" : "#ff6a00"}
+                            color={isEntrada ? "#2fbf71" : "#7c5cff"}
                           >
                             {isEntrada ? '+' : '-'} {formatCurrency(item.valor)}
                           </Text>

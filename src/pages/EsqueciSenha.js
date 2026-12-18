@@ -77,7 +77,7 @@ function EsqueciSenhaPage() {
                 src="./finanzas_logo.svg"
                 width={{ base: "170px", md: "200px" }}
                 alt="FinanZas"
-                filter="drop-shadow(0 0 20px rgba(102, 126, 234, 0.5))"
+                filter="drop-shadow(0 0 20px rgba(124, 92, 255, 0.5))"
               />
             </Center>
 
@@ -86,7 +86,7 @@ function EsqueciSenhaPage() {
                 as="h1"
                 size={{ base: 'lg', md: 'xl' }}
                 textAlign="center"
-                bgGradient="linear(to-r, #667eea, #764ba2, #f093fb)"
+                bgGradient="linear(to-r, #7c5cff, #7c5cff, #7c5cff)"
                 bgClip="text"
                 fontWeight="black"
               >
@@ -112,7 +112,7 @@ function EsqueciSenhaPage() {
                   to="/login"
                   size="lg"
                   w="100%"
-                  bgGradient="linear(to-r, #667eea, #764ba2)"
+                  bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                   color="white"
                   borderRadius="xl"
                   fontWeight="bold"
@@ -142,7 +142,7 @@ function EsqueciSenhaPage() {
                       borderColor="whiteAlpha.200"
                       _placeholder={{ color: 'whiteAlpha.500' }}
                       _hover={{ borderColor: 'whiteAlpha.400' }}
-                      _focus={{ borderColor: 'purple.400', boxShadow: '0 0 0 1px #764ba2' }}
+                      _focus={{ borderColor: 'purple.400', boxShadow: '0 0 0 1px #7c5cff' }}
                       size="lg"
                       borderRadius="xl"
                     />
@@ -153,7 +153,7 @@ function EsqueciSenhaPage() {
                     isLoading={loading}
                     size="lg"
                     w="100%"
-                    bgGradient="linear(to-r, #667eea, #764ba2)"
+                    bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                     color="white"
                     borderRadius="xl"
                     fontWeight="bold"

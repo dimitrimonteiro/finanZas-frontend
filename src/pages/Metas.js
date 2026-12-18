@@ -79,7 +79,7 @@ const GlassCard = ({ children, gradient, ...props }) => (
         left={0}
         right={0}
         bottom={0}
-        bgGradient={gradient}
+        bg="whiteAlpha.100"
         opacity={0.1}
         pointerEvents="none"
       />
@@ -89,11 +89,11 @@ const GlassCard = ({ children, gradient, ...props }) => (
 );
 
 const categoriaConfig = {
-  viagem: { icon: "✈️", gradient: "linear(to-br, #4facfe, #00f2fe)", color: "#4facfe" },
-  reserva: { icon: "🛡️", gradient: "linear(to-br, #11998e, #38ef7d)", color: "#11998e" },
-  compra: { icon: "🛍️", gradient: "linear(to-br, #fc4a1a, #f7b733)", color: "#fc4a1a" },
-  investimento: { icon: "📈", gradient: "linear(to-br, #667eea, #764ba2)", color: "#667eea" },
-  outros: { icon: "🎯", gradient: "linear(to-br, #f093fb, #f5576c)", color: "#f093fb" },
+  viagem: { icon: "✈️", gradient: "linear(to-br, #7c5cff, #7c5cff)", color: "#7c5cff" },
+  reserva: { icon: "🛡️", gradient: "linear(to-br, #2fbf71, #2fbf71)", color: "#2fbf71" },
+  compra: { icon: "🛍️", gradient: "linear(to-br, #7c5cff, #7c5cff)", color: "#7c5cff" },
+  investimento: { icon: "📈", gradient: "linear(to-br, #7c5cff, #7c5cff)", color: "#7c5cff" },
+  outros: { icon: "🎯", gradient: "linear(to-br, #7c5cff, #7c5cff)", color: "#7c5cff" },
 };
 
 function Metas() {
@@ -286,7 +286,7 @@ function Metas() {
             <Heading
               fontSize={{ base: "3xl", md: "4xl" }}
               fontWeight="black"
-              bgGradient="linear(to-r, #fc4a1a, #f7b733)"
+              bgGradient="linear(to-r, #7c5cff, #7c5cff)"
               bgClip="text"
             >
               Metas Financeiras
@@ -303,10 +303,10 @@ function Metas() {
               setMetaParaEditar(null);
             }}
             size="lg"
-            bgGradient="linear(to-r, #fc4a1a, #f7b733)"
+            bgGradient="linear(to-r, #7c5cff, #7c5cff)"
             color="white"
             _hover={{ 
-              bgGradient: "linear(to-r, #f7b733, #fc4a1a)",
+              bgGradient: "linear(to-r, #7c5cff, #7c5cff)",
               transform: "translateY(-2px)",
               boxShadow: "0 8px 24px rgba(252, 74, 26, 0.4)"
             }}
@@ -318,7 +318,7 @@ function Metas() {
           </Button>
         </Flex>
 
-        <GlassCard gradient="linear(to-br, #fc4a1a, #f7b733)">
+        <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
           <Flex justify="space-between" align="center" flexWrap="wrap" gap={6}>
             <VStack align="start" spacing={2} flex={1}>
               <Text color="whiteAlpha.800" fontSize="sm" fontWeight="semibold">
@@ -367,7 +367,7 @@ function Metas() {
             transition={{ duration: 0.3 }}
             mb={8}
           >
-            <GlassCard gradient="linear(to-br, #fc4a1a, #f7b733)">
+            <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack spacing={5} align="stretch">
                 <Heading size="md" color="white">
                   {metaParaEditar ? "✏️ Editar Meta" : "➕ Criar Nova Meta"}
@@ -388,7 +388,7 @@ function Metas() {
                     borderColor="whiteAlpha.300"
                     _placeholder={{ color: 'whiteAlpha.500' }}
                     _hover={{ borderColor: 'whiteAlpha.400' }}
-                    _focus={{ borderColor: 'orange.400', boxShadow: '0 0 0 1px #f7b733' }}
+                    _focus={{ borderColor: '#7c5cff', boxShadow: '0 0 0 1px #7c5cff' }}
                     size="lg"
                     borderRadius="xl"
                   />
@@ -415,7 +415,7 @@ function Metas() {
                         borderColor="whiteAlpha.300"
                         _placeholder={{ color: 'whiteAlpha.500' }}
                         _hover={{ borderColor: 'whiteAlpha.400' }}
-                        _focus={{ borderColor: 'orange.400', boxShadow: '0 0 0 1px #f7b733' }}
+                        _focus={{ borderColor: '#7c5cff', boxShadow: '0 0 0 1px #7c5cff' }}
                         borderRadius="xl"
                         pl={12}
                       />
@@ -442,7 +442,7 @@ function Metas() {
                         borderColor="whiteAlpha.300"
                         _placeholder={{ color: 'whiteAlpha.500' }}
                         _hover={{ borderColor: 'whiteAlpha.400' }}
-                        _focus={{ borderColor: 'orange.400', boxShadow: '0 0 0 1px #f7b733' }}
+                        _focus={{ borderColor: '#7c5cff', boxShadow: '0 0 0 1px #7c5cff' }}
                         borderRadius="xl"
                         pl={12}
                       />
@@ -463,7 +463,7 @@ function Metas() {
                     border="1px solid"
                     borderColor="whiteAlpha.300"
                     _hover={{ borderColor: 'whiteAlpha.400' }}
-                    _focus={{ borderColor: 'orange.400', boxShadow: '0 0 0 1px #f7b733' }}
+                    _focus={{ borderColor: '#7c5cff', boxShadow: '0 0 0 1px #7c5cff' }}
                     size="lg"
                     borderRadius="xl"
                     icon={<Text>▼</Text>}
@@ -513,7 +513,7 @@ function Metas() {
                   onClick={adicionarMeta}
                   size="lg"
                   bg="white"
-                  color="#fc4a1a"
+                  color="#7c5cff"
                   _hover={{ 
                     transform: "translateY(-2px)",
                     boxShadow: "xl"
@@ -549,7 +549,7 @@ function Metas() {
                 </Text>
                 <Button
                   onClick={() => setMostrarFormulario(true)}
-                  bgGradient="linear(to-r, #fc4a1a, #f7b733)"
+                  bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                   color="white"
                   size="lg"
                   borderRadius="xl"
@@ -578,7 +578,7 @@ function Metas() {
                         <Flex
                           w={14}
                           h={14}
-                          bgGradient={config.gradient}
+                          bg="whiteAlpha.150"
                           borderRadius="xl"
                           align="center"
                           justify="center"
@@ -594,7 +594,7 @@ function Metas() {
                           </Text>
                           <HStack spacing={2} flexWrap="wrap">
                             <Badge
-                              bgGradient={config.gradient}
+                              bg="whiteAlpha.150"
                               color="white"
                               px={2}
                               py={1}
@@ -621,7 +621,7 @@ function Metas() {
                       <HStack spacing={2}>
                         <Button
                           size="sm"
-                          bgGradient="linear(to-r, #667eea, #764ba2)"
+                          bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                           color="white"
                           _hover={{ transform: "scale(1.05)" }}
                           onClick={() => iniciarEdicao(meta)}
@@ -631,7 +631,7 @@ function Metas() {
                         </Button>
                         <Button
                           size="sm"
-                          bgGradient="linear(to-r, #ee0979, #ff6a00)"
+                          bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                           color="white"
                           _hover={{ transform: "scale(1.05)" }}
                           onClick={() => confirmarExclusao(meta.id)}
@@ -666,13 +666,13 @@ function Metas() {
                         <Text
                           fontSize="2xl"
                           fontWeight="black"
-                          color={percentual >= 100 ? "#38ef7d" : config.color}
+                          color={percentual >= 100 ? "#2fbf71" : config.color}
                         >
                           {progressValue.toFixed(1)}%
                         </Text>
                         {percentual >= 100 && (
                           <Badge
-                            bgGradient="linear(to-r, #11998e, #38ef7d)"
+                            bgGradient="linear(to-r, #2fbf71, #2fbf71)"
                             color="white"
                             px={3}
                             py={1}
@@ -722,7 +722,7 @@ function Metas() {
                 Cancelar
               </Button>
               <Button
-                bgGradient="linear(to-r, #ee0979, #ff6a00)"
+                bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                 color="white"
                 onClick={excluirMeta}
                 ml={3}

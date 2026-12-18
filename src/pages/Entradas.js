@@ -71,7 +71,7 @@ const GlassCard = ({ children, gradient, ...props }) => (
         left={0}
         right={0}
         bottom={0}
-        bgGradient={gradient}
+        bg="whiteAlpha.100"
         opacity={0.1}
         pointerEvents="none"
       />
@@ -81,12 +81,12 @@ const GlassCard = ({ children, gradient, ...props }) => (
 );
 
 const categoriaConfig = {
-  salario: { icon: "💼", label: "Salário", gradient: "linear(to-r, #667eea, #764ba2)", color: "#667eea" },
-  freelance: { icon: "💻", label: "Freelance", gradient: "linear(to-r, #4facfe, #00f2fe)", color: "#4facfe" },
-  investimento: { icon: "📈", label: "Investimento", gradient: "linear(to-r, #11998e, #38ef7d)", color: "#11998e" },
-  presente: { icon: "🎁", label: "Presente", gradient: "linear(to-r, #f093fb, #f5576c)", color: "#f093fb" },
-  reembolso: { icon: "↩️", label: "Reembolso", gradient: "linear(to-r, #fc4a1a, #f7b733)", color: "#fc4a1a" },
-  outros: { icon: "💰", label: "Outros", gradient: "linear(to-r, #a8edea, #fed6e3)", color: "#a8edea" },
+  salario: { icon: "💼", label: "Salário", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
+  freelance: { icon: "💻", label: "Freelance", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
+  investimento: { icon: "📈", label: "Investimento", gradient: "linear(to-r, #2fbf71, #2fbf71)", color: "#2fbf71" },
+  presente: { icon: "🎁", label: "Presente", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
+  reembolso: { icon: "↩️", label: "Reembolso", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
+  outros: { icon: "💰", label: "Outros", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
 };
 
 function Entradas() {
@@ -309,7 +309,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
             <Heading
               fontSize={{ base: "3xl", md: "4xl" }}
               fontWeight="black"
-              bgGradient="linear(to-r, #11998e, #38ef7d)"
+              bgGradient="linear(to-r, #2fbf71, #2fbf71)"
               bgClip="text"
             >
               Entradas
@@ -326,10 +326,10 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
               setEntradaParaEditar(null);
             }}
             size="lg"
-            bgGradient="linear(to-r, #11998e, #38ef7d)"
+            bgGradient="linear(to-r, #2fbf71, #2fbf71)"
             color="white"
             _hover={{ 
-              bgGradient: "linear(to-r, #38ef7d, #11998e)",
+              bgGradient: "linear(to-r, #2fbf71, #2fbf71)",
               transform: "translateY(-2px)",
               boxShadow: "0 8px 24px rgba(56, 239, 125, 0.4)"
             }}
@@ -345,11 +345,11 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                   month={selectedMonth}
                   year={selectedYear}
                   onChange={(m, y) => { setSelectedMonth(m); setSelectedYear(y); }}
-                  gradient="linear(to-r, #11998e, #38ef7d)"
+                  gradient="linear(to-r, #2fbf71, #2fbf71)"
         />
 
         <SimpleGrid columns={{ base: 1, md: 3 }} spacing={6}>
-          <GlassCard gradient="linear(to-br, #11998e, #38ef7d)">
+          <GlassCard gradient="linear(to-br, #2fbf71, #2fbf71)">
             <Stat>
               <StatLabel color="whiteAlpha.800" fontSize="sm">Total de Entradas</StatLabel>
               <Sk isLoaded={!carregando}><StatNumber fontSize="3xl" color="white">{formatCurrency(totalEntradas)}</StatNumber></Sk>
@@ -359,7 +359,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
             </Stat>
           </GlassCard>
 
-          <GlassCard gradient="linear(to-br, #667eea, #764ba2)">
+          <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
             <Stat>
               <StatLabel color="whiteAlpha.800" fontSize="sm">💼 Salários</StatLabel>
               <Sk isLoaded={!carregando}><StatNumber fontSize="3xl" color="white">{formatCurrency(totalSalarios)}</StatNumber></Sk>
@@ -369,11 +369,11 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
             </Stat>
           </GlassCard>
 
-          <GlassCard gradient="linear(to-br, #fc4a1a, #f7b733)">
+          <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
             <Stat>
               <StatLabel color="whiteAlpha.800" fontSize="sm">💎 Outras Fontes</StatLabel>
               <Sk isLoaded={!carregando}><StatNumber fontSize="3xl" color="white">{formatCurrency(totalOutros)}</StatNumber></Sk>
-              <StatHelpText color="orange.300" mb={0}>
+              <StatHelpText color="whiteAlpha.800" mb={0}>
                 Freelances, extras, etc
               </StatHelpText>
             </Stat>
@@ -390,7 +390,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
             transition={{ duration: 0.3 }}
             mb={8}
           >
-            <GlassCard gradient="linear(to-br, #11998e, #38ef7d)">
+            <GlassCard gradient="linear(to-br, #2fbf71, #2fbf71)">
               <VStack as="form" onSubmit={adicionarEntrada} spacing={5} align="stretch">
                 <Heading size="md" color="white">
                   {entradaParaEditar ? "✏️ Editar Entrada" : "➕ Nova Entrada"}
@@ -412,7 +412,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                     borderColor="whiteAlpha.300"
                     _placeholder={{ color: 'whiteAlpha.500' }}
                     _hover={{ borderColor: 'whiteAlpha.400' }}
-                    _focus={{ borderColor: 'green.400', boxShadow: '0 0 0 1px #38ef7d' }}
+                    _focus={{ borderColor: 'green.400', boxShadow: '0 0 0 1px #2fbf71' }}
                     size="lg"
                     borderRadius="xl"
                   />
@@ -440,7 +440,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                       borderColor="whiteAlpha.300"
                       _placeholder={{ color: 'whiteAlpha.500' }}
                       _hover={{ borderColor: 'whiteAlpha.400' }}
-                      _focus={{ borderColor: 'green.400', boxShadow: '0 0 0 1px #38ef7d' }}
+                      _focus={{ borderColor: 'green.400', boxShadow: '0 0 0 1px #2fbf71' }}
                       borderRadius="xl"
                       pl={12}
                     />
@@ -492,7 +492,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                     border="1px solid"
                     borderColor="whiteAlpha.300"
                     _hover={{ borderColor: 'whiteAlpha.400' }}
-                    _focus={{ borderColor: 'green.400', boxShadow: '0 0 0 1px #38ef7d' }}
+                    _focus={{ borderColor: 'green.400', boxShadow: '0 0 0 1px #2fbf71' }}
                     size="lg"
                     borderRadius="xl"
                   >
@@ -510,7 +510,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                   loadingText="Salvando..."
                   size="lg"
                   bg="white"
-                  color="#11998e"
+                  color="#2fbf71"
                   _hover={{ 
                     transform: "translateY(-2px)",
                     boxShadow: "xl"
@@ -546,7 +546,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                 </Text>
                 <Button
                   onClick={() => setMostrarFormulario(true)}
-                  bgGradient="linear(to-r, #11998e, #38ef7d)"
+                  bgGradient="linear(to-r, #2fbf71, #2fbf71)"
                   color="white"
                   size="lg"
                   borderRadius="xl"
@@ -574,7 +574,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                   <Flex
                         w={12}
                         h={12}
-                        bgGradient={(categoriaConfig[entrada.categoria] || categoriaConfig.outros).gradient}
+                        bg="whiteAlpha.150"
                         borderRadius="xl"
                         align="center"
                         justify="center"
@@ -592,7 +592,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                             📅 {formatDate(entrada.data)}
                           </Text>
                           <Badge
-                            bgGradient={(categoriaConfig[entrada.categoria] || categoriaConfig.outros).gradient}
+                            bg="whiteAlpha.150"
                             color="white"
                             px={2}
                             py={1}
@@ -614,13 +614,13 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                       <Text
                         fontSize={{ base: "xl", md: "2xl" }}
                         fontWeight="black"
-                        color="#38ef7d"
+                        color="#2fbf71"
                       >
                         {formatCurrency(entrada.valor)}
                       </Text>
                       <Button
                         size="sm"
-                        bgGradient="linear(to-r, #fc4a1a, #f7b733)"
+                        bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                         color="white"
                         _hover={{ transform: "scale(1.05)" }}
                         onClick={() => iniciarEdicao(entrada)}
@@ -630,7 +630,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                       </Button>
                       <Button
                         size="sm"
-                        bgGradient="linear(to-r, #ee0979, #ff6a00)"
+                        bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                         color="white"
                         _hover={{ transform: "scale(1.05)" }}
                         onClick={() => confirmarExclusao(entrada.id)}
@@ -675,7 +675,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                 Cancelar
               </Button>
               <Button
-                bgGradient="linear(to-r, #ee0979, #ff6a00)"
+                bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                 color="white"
                 onClick={excluirEntrada}
                 ml={3}
