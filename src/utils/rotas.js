@@ -11,7 +11,7 @@ export function destinoPosLogin(state) {
   const from = state?.from;
   const pathname = typeof from === "string" ? from : from?.pathname;
   if (!pathname || !pathname.startsWith("/") || pathname.startsWith("//")) return "/dashboard";
-  if (ROTAS_AUTH.has(pathname) || pathname === "/") return "/dashboard";
+  if (ROTAS_AUTH.has(pathname) || pathname === "/" || pathname === "/home") return "/dashboard";
   const search = typeof from === "object" && from?.search ? from.search : "";
   return pathname + search;
 }

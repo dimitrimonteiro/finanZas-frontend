@@ -81,31 +81,11 @@ function RotaPublica({ children }) {
   return currentUser ? <Navigate to="/dashboard" replace /> : children;
 }
 
-function PaginaNaoEncontrada() {
-  return (
-    <Center minH="60vh" w="100%">
-      <VStack spacing={4} textAlign="center" px={4}>
-        <ViewIcon boxSize={8} aria-hidden="true" />
-        <Text fontSize="3xl" fontWeight="black" color="white">
-          Página não encontrada
-        </Text>
-        <Text color="whiteAlpha.700">
-          O endereço que você abriu não existe no FinanZas.
-        </Text>
-        <Button
-          as={Link}
-          to="/dashboard"
-          bgGradient="linear(to-r, #7c5cff, #7c5cff)"
-          color="white"
-          _hover={{ opacity: 0.9 }}
-          borderRadius="xl"
-          size="lg"
-        >
-          Voltar ao dashboard
-        </Button>
-      </VStack>
-    </Center>
-  );
+// Rota desconhecida: logado volta ao dashboard; deslogado vai para o
+// login (sem guardar o endereço inválido para retorno pós-login).
+function RotaDesconhecida() {
+  const { currentUser } = useAuth();
+  return <Navigate to={currentUser ? '/dashboard' : '/login'} replace />;
 }
 
 const carregandoPagina = (
@@ -400,6 +380,8 @@ function Shell() {
             <Route path="/esqueci-senha" element={<RotaPublica><EsqueciSenhaPage /></RotaPublica>} />
             <Route element={<ProtectedRoutes />}>
               <Route path="/dashboard" element={<Home />} />
+              {/* Alias antigo/intuitivo do dashboard */}
+              <Route path="/home" element={<Navigate to="/dashboard" replace />} />
               <Route path="/entradas" element={<Entradas />} />
               <Route path="/saidas" element={<Saidas />} />
               <Route path="/metas" element={<Metas />} />
@@ -408,7 +390,7 @@ function Shell() {
               <Route path="/relatorios" element={<Relatorios />} />
               <Route path="/configuracoes" element={<Configuracoes />} />
             </Route>
-            <Route path="*" element={<PaginaNaoEncontrada />} />
+            <Route path="*" element={<RotaDesconhecida />} />
           </Routes>
         </Suspense>
       </MotionFlex>
