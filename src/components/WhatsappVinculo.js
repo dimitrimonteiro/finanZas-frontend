@@ -16,6 +16,7 @@ import {
 } from "@chakra-ui/react";
 import axios from "axios";
 import { API_URL, WHATSAPP_URL } from "../config";
+import { ChatIcon } from "@chakra-ui/icons";
 
 const API = API_URL;
 
@@ -79,7 +80,7 @@ function WhatsappVinculo() {
       if (dados && (dados.numeros || []).length > qtdAntes.current) {
         setCodigo(null);
         setExpiraEm(null);
-        toast({ title: "✅ WhatsApp conectado!", status: "success", duration: 4000, position: "top-right" });
+        toast({ title: "WhatsApp conectado!", status: "success", duration: 4000, position: "top-right" });
       }
     }, 4000);
     return () => clearInterval(t);
@@ -96,7 +97,7 @@ function WhatsappVinculo() {
       setSegundos(data.expiraEmSegundos);
     } catch (error) {
       console.error("Erro ao gerar código:", error);
-      toast({ title: "❌ Não foi possível gerar o código", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Não foi possível gerar o código", status: "error", duration: 3000, position: "top-right" });
     } finally {
       setGerando(false);
     }
@@ -107,10 +108,10 @@ function WhatsappVinculo() {
     try {
       await axios.delete(`${API}/whatsapp/vinculos`);
       setNumeros([]);
-      toast({ title: "🔌 WhatsApp desconectado", status: "info", duration: 3000, position: "top-right" });
+      toast({ title: "WhatsApp desconectado", status: "info", duration: 3000, position: "top-right" });
     } catch (error) {
       console.error("Erro ao desconectar:", error);
-      toast({ title: "❌ Erro ao desconectar", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Erro ao desconectar", status: "error", duration: 3000, position: "top-right" });
     }
   };
 
@@ -120,7 +121,7 @@ function WhatsappVinculo() {
     <VStack align="stretch" spacing={4}>
       <HStack justify="space-between" flexWrap="wrap" gap={2}>
         <HStack>
-          <Text fontSize="3xl">💬</Text>
+          <ChatIcon boxSize={6} aria-hidden="true" />
           <VStack align="start" spacing={0}>
             <Heading size="md" color="white">Integração WhatsApp Bot</Heading>
             <Text fontSize="sm" color="whiteAlpha.700">Gerencie suas finanças pelo WhatsApp</Text>
@@ -162,7 +163,7 @@ function WhatsappVinculo() {
 
       {conectado && (
         <Box p={4} bg="rgba(255, 255, 255, 0.1)" borderRadius="xl">
-          <Text color="whiteAlpha.800" fontSize="sm" mb={2}>📱 Números conectados:</Text>
+          <Text color="whiteAlpha.800" fontSize="sm" mb={2}>Números conectados:</Text>
           {numeros.map((n) => (
             <Text key={n} color="white" fontFamily="mono">{n}</Text>
           ))}
@@ -199,7 +200,7 @@ function WhatsappVinculo() {
               </Button>
             )}
             <Button size="sm" onClick={onCopy} borderRadius="lg">
-              {hasCopied ? "✓ Copiado" : "Copiar mensagem"}
+              {hasCopied ? "Copiado" : "Copiar mensagem"}
             </Button>
           </HStack>
         </Box>
@@ -219,8 +220,7 @@ function WhatsappVinculo() {
         </Button>
       )}
 
-      <Text color="whiteAlpha.700" fontSize="xs">
-        🔒 Por segurança, o código expira em 10 minutos e só pode ser usado uma vez. Nunca compartilhe o código com ninguém.
+      <Text color="whiteAlpha.700" fontSize="xs">>Por segurança, o código expira em 10 minutos e só pode ser usado uma vez. Nunca compartilhe o código com ninguém.
       </Text>
 
       {WHATSAPP_URL && (
@@ -232,7 +232,7 @@ function WhatsappVinculo() {
         color="whiteAlpha.800"
         _hover={{ bg: "whiteAlpha.200", textDecoration: "none" }}
         borderRadius="xl"
-        leftIcon={<Text fontSize="xl">💬</Text>}
+        leftIcon={<ChatIcon boxSize={5} aria-hidden="true" />}
       >
         Abrir WhatsApp
       </Button>

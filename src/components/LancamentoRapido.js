@@ -39,7 +39,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
       const draft = normalizeDraft(data);
       if (!draft || draft.valor === null) {
         toast({
-          title: "Não consegui entender 🤔",
+          title: "Não consegui entender",
           description: "Tente algo como “gastei 50 no mercado” ou “recebi 300 de freela”.",
           status: "warning",
           duration: 4000,
@@ -72,7 +72,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
         confirm: true,
       });
       toast({
-        title: "✅ Lançamento registrado!",
+        title: "Lançamento registrado!",
         status: "success",
         duration: 3000,
         isClosable: true,
@@ -111,8 +111,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
     >
       <VStack align="stretch" spacing={4}>
         <VStack align="start" spacing={1}>
-          <Heading size="md" color="white">
-            ⚡ Lançamento rápido
+          <Heading size="md" color="white">>Lançamento rápido
           </Heading>
           <Text color="whiteAlpha.700" fontSize="sm">
             Digite como você falaria: “gastei 50 no mercado”, “paguei 120 de luz
@@ -160,7 +159,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
             <VStack align="stretch" spacing={3}>
               <HStack justify="space-between" flexWrap="wrap" gap={2}>
                 <Text color="white" fontWeight="semibold">
-                  {ehEntrada ? "💰 Entrada" : "💸 Saída"} ·{" "}
+                  {ehEntrada ? "Entrada" : "Saída"} ·{" "}
                   {rascunho.descricao || "Sem descrição"}
                 </Text>
                 <Text
@@ -173,7 +172,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
                 </Text>
               </HStack>
               <Text color="whiteAlpha.700" fontSize="sm">
-                {cfg ? `${cfg.icon} ${cfg.label}` : "Sem categoria"}
+                {cfg ? cfg.label : "Sem categoria"}
                 {rascunho.data ? ` · ${formatDateBR(rascunho.data)}` : ""}
               </Text>
               <HStack spacing={3}>

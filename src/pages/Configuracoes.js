@@ -24,6 +24,7 @@ import { hojeISO } from "../utils/dates";
 import WhatsappVinculo from "../components/WhatsappVinculo";
 import InformacoesConta from "../components/InformacoesConta";
 import { API_URL, WHATSAPP_URL } from "../config";
+import { ArrowUpIcon, AttachmentIcon, ChatIcon, DownloadIcon, LockIcon } from "@chakra-ui/icons";
 import {
   CSV_FORMATO_EXEMPLO,
   resumirImportacao,
@@ -104,7 +105,7 @@ function Configuracoes() {
       document.body.removeChild(link);
 
       toast({
-        title: "📥 Exportação Concluída!",
+        title: "Exportação Concluída!",
         description: "Seus dados foram baixados em formato JSON.",
         status: "success",
         duration: 4000,
@@ -115,7 +116,7 @@ function Configuracoes() {
     } catch (error) {
       console.error("Erro ao exportar dados:", error);
       toast({
-        title: "❌ Erro na Exportação",
+        title: "Erro na Exportação",
         description: "Não foi possível buscar os dados do servidor. Verifique o backend.",
         status: "error",
         duration: 4000,
@@ -145,7 +146,7 @@ function Configuracoes() {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
       toast({
-        title: "📥 CSV baixado!",
+        title: "CSV baixado!",
         description: "Suas entradas e saídas em planilha, prontas para abrir no Excel.",
         status: "success",
         duration: 4000,
@@ -155,7 +156,7 @@ function Configuracoes() {
     } catch (error) {
       console.error("Erro ao exportar CSV:", error);
       toast({
-        title: "❌ Erro ao exportar CSV",
+        title: "Erro ao exportar CSV",
         description: "Não foi possível baixar agora. Tente de novo em instantes.",
         status: "error",
         duration: 4000,
@@ -172,7 +173,7 @@ function Configuracoes() {
     event.target.value = ""; // permite escolher o mesmo arquivo de novo
     const problema = validarArquivoCsv(arquivo);
     if (problema) {
-      toast({ title: "⚠️ Arquivo inválido", description: problema, status: "warning", duration: 4000, isClosable: true, position: "top-right" });
+      toast({ title: "Arquivo inválido", description: problema, status: "warning", duration: 4000, isClosable: true, position: "top-right" });
       return;
     }
     setImportandoCsv(true);
@@ -184,7 +185,7 @@ function Configuracoes() {
       const resumo = resumirImportacao(data);
       setResultadoImportacao(resumo);
       toast({
-        title: resumo.importadas > 0 ? "✅ Importação concluída" : "⚠️ Nada foi importado",
+        title: resumo.importadas > 0 ? "Importação concluída" : "Nada foi importado",
         description: textoResumoImportacao(resumo),
         status: resumo.importadas > 0 ? "success" : "warning",
         duration: 6000,
@@ -194,7 +195,7 @@ function Configuracoes() {
     } catch (error) {
       console.error("Erro ao importar CSV:", error);
       toast({
-        title: "❌ Erro ao importar",
+        title: "Erro ao importar",
         description:
           error.response?.data?.message ||
           "Confira se o arquivo segue o formato esperado e tente de novo.",
@@ -235,8 +236,7 @@ function Configuracoes() {
             fontWeight="black"
             bgGradient="linear(to-r, #7c5cff, #7c5cff)"
             bgClip="text"
-          >
-            ⚙️ Configurações
+          >>Configurações
           </Heading>
           <Text color="whiteAlpha.700" fontSize={{ base: "sm", md: "md" }}>
             Personalize sua experiência no FinanZas
@@ -273,8 +273,7 @@ function Configuracoes() {
                     {currentUser?.email}
                   </Text>
                   <HStack spacing={2} mt={2}>
-                    <Badge bgGradient="linear(to-r, #2fbf71, #2fbf71)" color="white" px={3} py={1} borderRadius="full">
-                      ✓ Conta Ativa
+                    <Badge bgGradient="linear(to-r, #2fbf71, #2fbf71)" color="white" px={3} py={1} borderRadius="full">>Conta Ativa
                     </Badge>
                   </HStack>
                 </VStack>
@@ -301,7 +300,7 @@ function Configuracoes() {
           <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
             <VStack align="stretch" spacing={4}>
               <HStack>
-                <Text fontSize="2xl">🔐</Text>
+                <LockIcon boxSize={6} aria-hidden="true" />
                 <Heading size="md" color="white">
                   Segurança e Privacidade
                 </Heading>
@@ -309,7 +308,7 @@ function Configuracoes() {
 
               <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
                 <Box p={4} bg="rgba(255, 255, 255, 0.1)" borderRadius="xl" textAlign="center">
-                  <Text fontSize="3xl" mb={2} aria-hidden="true">📥</Text>
+                  <DownloadIcon boxSize={6} aria-hidden="true" />
                   <Text color="white" fontWeight="semibold" mb={1}>
                     Exportar Dados (JSON)
                   </Text>
@@ -330,7 +329,7 @@ function Configuracoes() {
                 </Box>
 
                 <Box p={4} bg="rgba(255, 255, 255, 0.1)" borderRadius="xl" textAlign="center">
-                  <Text fontSize="3xl" mb={2} aria-hidden="true">🧾</Text>
+                  <AttachmentIcon boxSize={6} aria-hidden="true" />
                   <Text color="white" fontWeight="semibold" mb={1}>
                     Exportar Planilha (CSV)
                   </Text>
@@ -351,7 +350,7 @@ function Configuracoes() {
                 </Box>
 
                 <Box p={4} bg="rgba(255, 255, 255, 0.1)" borderRadius="xl" textAlign="center">
-                  <Text fontSize="3xl" mb={2} aria-hidden="true">📤</Text>
+                  <ArrowUpIcon boxSize={6} aria-hidden="true" />
                   <Text color="white" fontWeight="semibold" mb={1}>
                     Importar Planilha (CSV)
                   </Text>
@@ -433,7 +432,7 @@ function Configuracoes() {
           <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
             <VStack align="stretch" spacing={4}>
               <HStack>
-                <Text fontSize="2xl">💬</Text>
+                <ChatIcon boxSize={6} aria-hidden="true" />
                 <Heading size="md" color="white">
                   Fale com o bot no WhatsApp
                 </Heading>
@@ -452,7 +451,7 @@ function Configuracoes() {
                 _hover={{ bg: "rgba(255, 255, 255, 0.3)", transform: "translateY(-2px)" }}
                 transition="all 0.3s"
                 borderRadius="xl"
-                leftIcon={<Text fontSize="xl">💬</Text>}
+                leftIcon={<ChatIcon boxSize={5} aria-hidden="true" />}
               >
                 Abrir WhatsApp
               </Button>

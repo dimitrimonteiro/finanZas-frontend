@@ -18,12 +18,13 @@ import {
 } from "@chakra-ui/react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useNotificacoes } from "../hooks/useNotificacoes";
+import { BellIcon, CheckCircleIcon, InfoOutlineIcon, WarningIcon, WarningTwoIcon } from "@chakra-ui/icons";
 
 const estilos = {
-  danger: { icone: "🚨", cor: "red.300", borda: "rgba(252, 129, 129, 0.35)" },
-  warning: { icone: "⚠️", cor: "yellow.300", borda: "rgba(246, 224, 94, 0.3)" },
-  info: { icone: "💡", cor: "blue.300", borda: "rgba(99, 179, 237, 0.3)" },
-  success: { icone: "🎉", cor: "green.300", borda: "rgba(104, 211, 145, 0.3)" },
+  danger: { icone: WarningTwoIcon, cor: "red.300", borda: "rgba(252, 129, 129, 0.35)" },
+  warning: { icone: WarningIcon, cor: "yellow.300", borda: "rgba(246, 224, 94, 0.3)" },
+  info: { icone: InfoOutlineIcon, cor: "blue.300", borda: "rgba(99, 179, 237, 0.3)" },
+  success: { icone: CheckCircleIcon, cor: "green.300", borda: "rgba(104, 211, 145, 0.3)" },
 };
 
 function NotificationBell() {
@@ -66,7 +67,7 @@ function NotificationBell() {
             px={3}
             _hover={{ bg: "whiteAlpha.200" }}
           >
-            <Text fontSize="xl">🔔</Text>
+            <BellIcon boxSize={5} aria-hidden="true" />
           </Button>
           {naoLidas > 0 && (
             <Badge
@@ -105,7 +106,7 @@ function NotificationBell() {
           <PopoverArrow bg="rgba(26, 32, 44, 0.97)" />
           <PopoverHeader borderColor="whiteAlpha.200">
             <Flex justify="space-between" align="center">
-              <Text fontWeight="bold">🔔 Notificações</Text>
+              <Text fontWeight="bold">Notificações</Text>
               {naoLidas > 0 && (
                 <Button
                   size="xs"
@@ -128,7 +129,7 @@ function NotificationBell() {
                 </Text>
               ) : notificacoes.length === 0 ? (
                 <VStack py={6} spacing={1}>
-                  <Text fontSize="3xl">🎉</Text>
+                  <CheckCircleIcon boxSize={6} aria-hidden="true" />
                   <Text color="white" fontWeight="semibold">Tudo certo por aqui!</Text>
                   <Text color="whiteAlpha.700" fontSize="sm" textAlign="center">
                     Nenhum alerta no momento.
@@ -153,7 +154,7 @@ function NotificationBell() {
                       onClick={() => aoClicar(n)}
                     >
                       <HStack align="start" spacing={3}>
-                        <Text fontSize="xl">{estilo.icone}</Text>
+                        {estilo.icone && <estilo.icone boxSize={5} aria-hidden="true" />}
                         <VStack align="start" spacing={0} flex={1}>
                           <HStack w="100%" justify="space-between" align="start">
                             <Text fontWeight="bold" fontSize="sm" color={estilo.cor}>

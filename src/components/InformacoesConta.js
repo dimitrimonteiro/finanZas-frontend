@@ -15,7 +15,7 @@ import {
   Divider,
   useToast,
 } from "@chakra-ui/react";
-import { ViewIcon, ViewOffIcon } from "@chakra-ui/icons";
+import { ViewIcon, ViewOffIcon, CheckIcon, InfoOutlineIcon, LockIcon } from "@chakra-ui/icons";
 import { useAuth } from "../auth/AuthContext";
 import { senhaValida, MENSAGEM_POLITICA_SENHA } from "../utils/senha";
 
@@ -73,15 +73,15 @@ function InformacoesConta() {
   const salvarNome = async () => {
     const limpo = nome.trim();
     if (limpo.length < 2 || limpo.length > 60) {
-      aviso("⚠️ Nome inválido", "warning", "Use entre 2 e 60 caracteres.");
+      aviso("Nome inválido", "warning", "Use entre 2 e 60 caracteres.");
       return;
     }
     setSalvando("nome");
     try {
       await atualizarNome(limpo);
-      aviso("✅ Nome atualizado!", "success");
+      aviso("Nome atualizado!", "success");
     } catch (error) {
-      aviso("❌ Erro ao salvar o nome", "error", mensagemErro(error));
+      aviso("Erro ao salvar o nome", "error", mensagemErro(error));
     } finally {
       setSalvando("");
     }
@@ -89,21 +89,21 @@ function InformacoesConta() {
 
   const salvarEmail = async () => {
     if (!novoEmail.trim() || !senhaEmail) {
-      aviso("⚠️ Preencha o novo e-mail e a senha atual", "warning");
+      aviso("Preencha o novo e-mail e a senha atual", "warning");
       return;
     }
     setSalvando("email");
     try {
       await alterarEmail(senhaEmail, novoEmail.trim());
       aviso(
-        "📧 Confirme o novo e-mail",
+        "Confirme o novo e-mail",
         "success",
         `Enviamos um link para ${novoEmail.trim()}. O e-mail só muda depois que você clicar nele.`
       );
       setNovoEmail("");
       setSenhaEmail("");
     } catch (error) {
-      aviso("❌ Erro ao alterar o e-mail", "error", mensagemErro(error));
+      aviso("Erro ao alterar o e-mail", "error", mensagemErro(error));
     } finally {
       setSalvando("");
     }
@@ -111,26 +111,26 @@ function InformacoesConta() {
 
   const salvarSenha = async () => {
     if (!senhaAtual || !novaSenha) {
-      aviso("⚠️ Preencha a senha atual e a nova senha", "warning");
+      aviso("Preencha a senha atual e a nova senha", "warning");
       return;
     }
     if (!senhaValida(novaSenha)) {
-      aviso("⚠️ Senha fraca", "warning", MENSAGEM_POLITICA_SENHA);
+      aviso("Senha fraca", "warning", MENSAGEM_POLITICA_SENHA);
       return;
     }
     if (novaSenha !== confirmar) {
-      aviso("❌ As senhas não coincidem", "error");
+      aviso("As senhas não coincidem", "error");
       return;
     }
     setSalvando("senha");
     try {
       await alterarSenha(senhaAtual, novaSenha);
-      aviso("🔒 Senha alterada com sucesso!", "success");
+      aviso("Senha alterada com sucesso!", "success");
       setSenhaAtual("");
       setNovaSenha("");
       setConfirmar("");
     } catch (error) {
-      aviso("❌ Erro ao alterar a senha", "error", mensagemErro(error));
+      aviso("Erro ao alterar a senha", "error", mensagemErro(error));
     } finally {
       setSalvando("");
     }
@@ -140,9 +140,9 @@ function InformacoesConta() {
     setSalvando("criar");
     try {
       await resetPassword(currentUser.email);
-      aviso("📧 Link enviado", "success", `Enviamos um link para ${currentUser.email} para você criar uma senha.`);
+      aviso("Link enviado", "success", `Enviamos um link para ${currentUser.email} para você criar uma senha.`);
     } catch (error) {
-      aviso("❌ Não foi possível enviar o link", "error", mensagemErro(error));
+      aviso("Não foi possível enviar o link", "error", mensagemErro(error));
     } finally {
       setSalvando("");
     }
@@ -175,12 +175,12 @@ function InformacoesConta() {
   return (
     <VStack align="stretch" spacing={5}>
       <HStack>
-        <Text fontSize="2xl">👤</Text>
+        <InfoOutlineIcon boxSize={6} aria-hidden="true" />
         <Heading size="md" color="white">Informações da Conta</Heading>
       </HStack>
 
       <FormControl>
-        <FormLabel {...rotulo}>📝 Nome</FormLabel>
+        <FormLabel {...rotulo}>Nome</FormLabel>
         <Input
           value={nome}
           onChange={(e) => setNome(e.target.value)}
@@ -196,7 +196,7 @@ function InformacoesConta() {
         color="white"
         borderRadius="xl"
         fontWeight="bold"
-        leftIcon={<Text>💾</Text>}
+        leftIcon={<CheckIcon boxSize={5} aria-hidden="true" />}
       >
         Salvar nome
       </Button>
@@ -204,7 +204,7 @@ function InformacoesConta() {
       <Divider borderColor="whiteAlpha.300" />
 
       <FormControl>
-        <FormLabel {...rotulo}>📧 E-mail atual</FormLabel>
+        <FormLabel {...rotulo}>E-mail atual</FormLabel>
         <Input value={currentUser?.email || ""} isReadOnly {...campo} opacity={0.7} />
       </FormControl>
 
@@ -248,7 +248,7 @@ function InformacoesConta() {
 
       {temSenha ? (
         <VStack align="stretch" spacing={3}>
-          <Text {...rotulo}>🔒 Alterar senha</Text>
+          <Text {...rotulo}>Alterar senha</Text>
           <FormControl>
             <FormLabel {...rotulo}>Senha atual</FormLabel>
             {campoSenha(senhaAtual, setSenhaAtual, "••••••••")}
@@ -268,14 +268,14 @@ function InformacoesConta() {
             color="white"
             borderRadius="xl"
             fontWeight="bold"
-            leftIcon={<Text>🔒</Text>}
+            leftIcon={<LockIcon boxSize={5} aria-hidden="true" />}
           >
             Alterar senha
           </Button>
         </VStack>
       ) : (
         <VStack align="stretch" spacing={3}>
-          <Text {...rotulo}>🔒 Senha</Text>
+          <Text {...rotulo}>Senha</Text>
           <Text color="whiteAlpha.700" fontSize="sm">
             Você entra com o Google e ainda não tem uma senha. Se quiser também entrar com e-mail e senha,
             enviamos um link para você criar uma.

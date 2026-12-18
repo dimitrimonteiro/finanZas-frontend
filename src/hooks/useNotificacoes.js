@@ -100,7 +100,7 @@ export function gerarNotificacoes({ entradas, saidas, orcamentos, metas }) {
       lista.push({
         id: `meta:${meta.id}:alcancada`,
         tipo: "success",
-        titulo: "Meta alcançada! 🎯",
+        titulo: "Meta alcançada!",
         mensagem: `Parabéns! Você atingiu "${nome}" (${fmt(objetivo)}).`,
         rota: "/metas",
       });

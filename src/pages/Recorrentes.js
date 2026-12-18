@@ -33,6 +33,7 @@ import { useAuth } from "../auth/AuthContext";
 import { categoriasSaida } from "../utils/categoriasSaida";
 import { ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
+import { AddIcon, ArrowDownIcon, ArrowUpIcon, CloseIcon, RepeatIcon } from "@chakra-ui/icons";
 
 const MotionBox = motion(Box);
 const BASE_URL = `${API_URL}/recorrentes`;
@@ -102,7 +103,7 @@ function Recorrentes() {
     } catch (error) {
       console.error("Erro ao buscar recorrentes:", error);
       setCarregando(false);
-      toast({ title: "❌ Erro ao carregar", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Erro ao carregar", status: "error", duration: 3000, position: "top-right" });
     }
   }, [currentUser, toast]);
 
@@ -125,11 +126,11 @@ function Recorrentes() {
     const userId = currentUser.uid;
 
     if (!form.descricao || form.valor === "" || isNaN(form.valor) || Number(form.valor) <= 0) {
-      toast({ title: "⚠️ Preencha descrição e valor válido", status: "warning", duration: 3000, position: "top-right" });
+      toast({ title: "Preencha descrição e valor válido", status: "warning", duration: 3000, position: "top-right" });
       return;
     }
     if (!form.diaVencimento || form.diaVencimento < 1 || form.diaVencimento > 28) {
-      toast({ title: "⚠️ Dia de vencimento deve ser entre 1 e 28", status: "warning", duration: 3000, position: "top-right" });
+      toast({ title: "Dia de vencimento deve ser entre 1 e 28", status: "warning", duration: 3000, position: "top-right" });
       return;
     }
 
@@ -138,10 +139,10 @@ function Recorrentes() {
     try {
       if (paraEditar) {
         await axios.put(`${BASE_URL}/${paraEditar.id}?userId=${userId}`, payload);
-        toast({ title: "✅ Recorrência editada!", status: "success", duration: 3000, position: "top-right" });
+        toast({ title: "Recorrência editada!", status: "success", duration: 3000, position: "top-right" });
       } else {
         await axios.post(`${BASE_URL}?userId=${userId}`, payload);
-        toast({ title: "🎉 Recorrência criada!", status: "success", duration: 3000, position: "top-right" });
+        toast({ title: "Recorrência criada!", status: "success", duration: 3000, position: "top-right" });
       }
       setForm(emptyForm);
       setMostrarFormulario(false);
@@ -149,7 +150,7 @@ function Recorrentes() {
       fetchRecorrentes();
     } catch (error) {
       console.error("Erro ao salvar recorrente:", error);
-      toast({ title: "❌ Erro ao salvar", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Erro ao salvar", status: "error", duration: 3000, position: "top-right" });
     }
   };
 
@@ -178,13 +179,13 @@ function Recorrentes() {
     if (!currentUser) return;
     try {
       await axios.delete(`${BASE_URL}/${paraExcluir}?userId=${currentUser.uid}`);
-      toast({ title: "🗑️ Recorrência excluída", status: "info", duration: 3000, position: "top-right" });
+      toast({ title: "Recorrência excluída", status: "info", duration: 3000, position: "top-right" });
       setParaExcluir(null);
       onClose();
       fetchRecorrentes();
     } catch (error) {
       console.error("Erro ao excluir recorrente:", error);
-      toast({ title: "❌ Erro ao excluir", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Erro ao excluir", status: "error", duration: 3000, position: "top-right" });
     }
   };
 
@@ -213,7 +214,7 @@ function Recorrentes() {
             _hover={{ transform: "translateY(-2px)", boxShadow: "xl" }}
             transition="all 0.3s"
             borderRadius="xl"
-            leftIcon={<Text fontSize="xl">{mostrarFormulario ? "✖️" : "➕"}</Text>}
+            leftIcon={mostrarFormulario ? <CloseIcon aria-hidden="true" /> : <AddIcon aria-hidden="true" />}
           >
             {mostrarFormulario ? "Cancelar" : "Nova Recorrência"}
           </Button>
@@ -226,11 +227,11 @@ function Recorrentes() {
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack spacing={5} align="stretch">
                 <Heading size="md" color="white">
-                  {paraEditar ? "✏️ Editar Recorrência" : "➕ Nova Recorrência"}
+                  {paraEditar ? "Editar Recorrência" : "Nova Recorrência"}
                 </Heading>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">📝 Descrição</FormLabel>
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Descrição</FormLabel>
                   <Input
                     placeholder="Ex: Aluguel, Netflix, Salário..."
                     name="descricao"
@@ -247,7 +248,7 @@ function Recorrentes() {
 
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
                   <FormControl>
-                    <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">💵 Valor</FormLabel>
+                    <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Valor</FormLabel>
                     <InputGroup size="lg">
                       <InputLeftElement pointerEvents="none" color="whiteAlpha.700">R$</InputLeftElement>
                       <Input
@@ -266,7 +267,7 @@ function Recorrentes() {
                   </FormControl>
 
                   <FormControl>
-                    <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">📅 Dia do Vencimento</FormLabel>
+                    <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Dia do Vencimento</FormLabel>
                     <NumberInput min={1} max={28} value={form.diaVencimento} onChange={(v) => setForm({ ...form, diaVencimento: v })}>
                       <NumberInputField color="white" bg="rgba(255, 255, 255, 0.1)" border="1px solid" borderColor="whiteAlpha.300" borderRadius="xl" size="lg" />
                     </NumberInput>
@@ -274,7 +275,7 @@ function Recorrentes() {
                 </SimpleGrid>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">🏷️ Tipo</FormLabel>
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Tipo</FormLabel>
                   <Select
                     name="tipoTransacao"
                     value={form.tipoTransacao}
@@ -286,14 +287,14 @@ function Recorrentes() {
                     size="lg"
                     borderRadius="xl"
                   >
-                    <option value="saida" style={{ backgroundColor: "#191919" }}>💸 Saída</option>
-                    <option value="entrada" style={{ backgroundColor: "#191919" }}>💰 Entrada</option>
+                    <option value="saida" style={{ backgroundColor: "#191919" }}>Saída</option>
+                    <option value="entrada" style={{ backgroundColor: "#191919" }}>Entrada</option>
                   </Select>
                 </FormControl>
 
                                 {form.tipoTransacao === "saida" && (
                   <FormControl>
-                    <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">🗂️ Categoria de Gasto</FormLabel>
+                    <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Categoria de Gasto</FormLabel>
                     <Select
                       name="categoriaSaida"
                       value={form.categoriaSaida}
@@ -307,14 +308,14 @@ function Recorrentes() {
                     >
                       {Object.entries(categoriasSaida).map(([key, cfg]) => (
                         <option key={key} value={key} style={{ backgroundColor: "#191919" }}>
-                          {cfg.icon} {cfg.label}
+                          {cfg.label}
                         </option>
                       ))}
                     </Select>
                   </FormControl>
                 )}
                   <FormControl>
-                    <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">🏷️ Categoria da Saída</FormLabel>
+                    <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Categoria da Saída</FormLabel>
                     <Select
                       name="tipoSaida"
                       value={form.tipoSaida}
@@ -326,13 +327,13 @@ function Recorrentes() {
                       size="lg"
                       borderRadius="xl"
                     >
-                      <option value="fixa" style={{ backgroundColor: "#191919" }}>📌 Fixa</option>
-                      <option value="variável" style={{ backgroundColor: "#191919" }}>🔄 Variável</option>
+                      <option value="fixa" style={{ backgroundColor: "#191919" }}>Fixa</option>
+                      <option value="variável" style={{ backgroundColor: "#191919" }}>Variável</option>
                     </Select>
                   </FormControl>
                 ) : (
                   <Flex p={4} bg="rgba(255, 255, 255, 0.1)" borderRadius="xl" align="center" justify="space-between">
-                    <Text color="white" fontWeight="semibold">💼 É salário?</Text>
+                    <Text color="white" fontWeight="semibold">É salário?</Text>
                     <Switch
                       size="lg"
                       colorScheme="purple"
@@ -352,7 +353,7 @@ function Recorrentes() {
                   borderRadius="xl"
                   fontWeight="bold"
                 >
-                  {paraEditar ? "💾 Salvar Alterações" : "✅ Criar Recorrência"}
+                  {paraEditar ? "Salvar Alterações" : "Criar Recorrência"}
                 </Button>
               </VStack>
             </GlassCard>
@@ -366,7 +367,7 @@ function Recorrentes() {
         ) : recorrentes.length === 0 ? (
           <GlassCard>
             <VStack py={12} spacing={4}>
-              <Text fontSize="6xl">🔁</Text>
+              <RepeatIcon boxSize={8} aria-hidden="true" />
               <Heading size="md" color="white">Nenhuma recorrência cadastrada</Heading>
               <Text color="whiteAlpha.700" textAlign="center">
                 Cadastre contas fixas (aluguel, assinaturas, salário) para que sejam lançadas automaticamente todo mês
@@ -384,14 +385,14 @@ function Recorrentes() {
                     borderRadius="xl" align="center" justify="center" fontSize="2xl" flexShrink={0}
                     opacity={r.ativa ? 1 : 0.4}
                   >
-                    {r.tipoTransacao === "entrada" ? "💰" : "💸"}
+                    {r.tipoTransacao === "entrada" ? <ArrowUpIcon aria-hidden="true" /> : <ArrowDownIcon aria-hidden="true" />}
                   </Flex>
                   <VStack align="start" spacing={1}>
                     <Text color="white" fontWeight="bold" fontSize="lg" opacity={r.ativa ? 1 : 0.5}>
                       {r.descricao}
                     </Text>
                     <HStack spacing={2}>
-                      <Text fontSize="sm" color="whiteAlpha.700">📅 Todo dia {r.diaVencimento}</Text>
+                      <Text fontSize="sm" color="whiteAlpha.700">Todo dia {r.diaVencimento}</Text>
                       {!r.ativa && <Badge colorScheme="gray" fontSize="xs">Pausada</Badge>}
                     </HStack>
                   </VStack>
@@ -402,8 +403,8 @@ function Recorrentes() {
                     {r.tipoTransacao === "entrada" ? "+" : "-"} {formatCurrency(r.valor)}
                   </Text>
                   <Switch isChecked={r.ativa} onChange={() => alternarAtiva(r)} colorScheme="purple" size="lg" />
-                  <Button size="sm" bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" onClick={() => iniciarEdicao(r)} borderRadius="lg">✏️</Button>
-                  <Button size="sm" bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" onClick={() => confirmarExclusao(r.id)} borderRadius="lg">🗑️</Button>
+                  <Button size="sm" bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" onClick={() => iniciarEdicao(r)} borderRadius="lg"></Button>
+                  <Button size="sm" bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" onClick={() => confirmarExclusao(r.id)} borderRadius="lg"></Button>
                 </HStack>
               </Flex>
             </GlassCard>
@@ -414,7 +415,7 @@ function Recorrentes() {
       <AlertDialog isOpen={isOpen} leastDestructiveRef={cancelRef} onClose={onClose} isCentered>
         <AlertDialogOverlay backdropFilter="blur(10px)">
           <AlertDialogContent bg="rgba(26, 32, 44, 0.95)" backdropFilter="blur(20px)" border="1px solid" borderColor="whiteAlpha.200" borderRadius="2xl" mx={4}>
-            <AlertDialogHeader fontSize="lg" fontWeight="bold" color="white">🗑️ Confirmar Exclusão</AlertDialogHeader>
+            <AlertDialogHeader fontSize="lg" fontWeight="bold" color="white">Confirmar Exclusão</AlertDialogHeader>
             <AlertDialogBody color="whiteAlpha.800">
               Tem certeza que deseja excluir esta recorrência? Transações já lançadas não serão apagadas.
             </AlertDialogBody>

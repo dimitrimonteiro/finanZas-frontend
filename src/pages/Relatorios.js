@@ -41,6 +41,7 @@ import { parseLocalDate, hojeISO } from "../utils/dates";
 import { PageSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
 import { processarDadosMensais } from "../utils/mensal";
+import { ArrowUpIcon, AttachmentIcon, StarIcon, TimeIcon } from "@chakra-ui/icons";
 
 const MotionBox = motion(Box);
 
@@ -148,7 +149,7 @@ function Relatorios() {
       console.error("Erro ao buscar dados dos relatórios:", error);
       setCarregando(false);
       toast({
-        title: "❌ Erro ao carregar dados",
+        title: "Erro ao carregar dados",
         description: "Não foi possível conectar ao servidor.",
         status: "error",
         duration: 3000,
@@ -302,7 +303,7 @@ function Relatorios() {
         pdf.save(`relatorio_finanzas_${hojeISO()}.pdf`);
         setIsGenerating(false);
         toast({
-            title: "📄 Relatório gerado!",
+            title: "Relatório gerado!",
             description: "Download concluído com sucesso.",
             status: "success",
             duration: 5000,
@@ -313,7 +314,7 @@ function Relatorios() {
         console.error("Erro ao gerar PDF:", error);
         setIsGenerating(false);
         toast({
-            title: "❌ Erro na exportação",
+            title: "Erro na exportação",
             description: "Não foi possível gerar o PDF.",
             status: "error",
             duration: 5000,
@@ -377,7 +378,7 @@ function Relatorios() {
             }}
             transition="all 0.3s"
             borderRadius="xl"
-            leftIcon={isGenerating ? <Spinner size="sm" /> : <Text fontSize="xl">📄</Text>}
+            leftIcon={isGenerating ? <Spinner size="sm" /> : <AttachmentIcon boxSize={5} aria-hidden="true" />}
           >
             Exportar PDF
           </Button>
@@ -394,7 +395,7 @@ function Relatorios() {
             <MotionBox variants={itemVariants}>
               <GlassCard gradient="linear(to-br, #2fbf71, #2fbf71)">
                 <Stat>
-                  <StatLabel color="whiteAlpha.800" fontSize="sm">💰 Total de Entradas</StatLabel>
+                  <StatLabel color="whiteAlpha.800" fontSize="sm">Total de Entradas</StatLabel>
                   <StatNumber fontSize="3xl" color="white">{formatCurrency(totalEntradas)}</StatNumber>
                   {formatPercentual(percentualEntradas)}
                 </Stat>
@@ -404,7 +405,7 @@ function Relatorios() {
             <MotionBox variants={itemVariants}>
               <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
                 <Stat>
-                  <StatLabel color="whiteAlpha.800" fontSize="sm">💸 Total de Saídas</StatLabel>
+                  <StatLabel color="whiteAlpha.800" fontSize="sm">Total de Saídas</StatLabel>
                   <StatNumber fontSize="3xl" color="white">{formatCurrency(totalSaidas)}</StatNumber>
 {formatPercentual(percentualSaidas)}
                 </Stat>
@@ -414,10 +415,10 @@ function Relatorios() {
             <MotionBox variants={itemVariants}>
               <GlassCard gradient={saldo >= 0 ? "linear(to-br, #7c5cff, #7c5cff)" : "linear(to-br, #7c5cff, #7c5cff)"}>
                 <Stat>
-                  <StatLabel color="whiteAlpha.800" fontSize="sm">💎 Saldo Atual</StatLabel>
+                  <StatLabel color="whiteAlpha.800" fontSize="sm">Saldo Atual</StatLabel>
                   <StatNumber fontSize="3xl" color="white">{formatCurrency(saldo)}</StatNumber>
                   <StatHelpText color={saldo >= 0 ? "purple.300" : "red.300"} mb={0}>
-                    {saldo >= 0 ? "Saldo positivo ✓" : "Saldo negativo ⚠"}
+                    {saldo >= 0 ? "Saldo positivo" : "Saldo negativo"}
                   </StatHelpText>
                 </Stat>
               </GlassCard>
@@ -426,10 +427,10 @@ function Relatorios() {
             <MotionBox variants={itemVariants}>
               <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
                 <Stat>
-                  <StatLabel color="whiteAlpha.800" fontSize="sm">📊 Taxa de Economia</StatLabel>
+                  <StatLabel color="whiteAlpha.800" fontSize="sm">Taxa de Economia</StatLabel>
                   <StatNumber fontSize="3xl" color="white">{taxaEconomia.toFixed(1)}%</StatNumber>
                   <StatHelpText color="whiteAlpha.800" mb={0}>
-                    {taxaEconomia >= 20 ? "Excelente! 🎉" : taxaEconomia >= 10 ? "Bom trabalho 👍" : "Pode melhorar"}
+                    {taxaEconomia >= 20 ? "Excelente!" : taxaEconomia >= 10 ? "Bom trabalho" : "Pode melhorar"}
                   </StatHelpText>
                 </Stat>
               </GlassCard>
@@ -441,7 +442,7 @@ function Relatorios() {
               <GlassCard>
                 <VStack align="stretch" spacing={4}>
                   <HStack justify="space-between">
-                    <Heading size="md" color="white">💰 Entradas vs Saídas</Heading>
+                    <Heading size="md" color="white">Entradas vs Saídas</Heading>
                     <Badge bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" px={3} py={1} borderRadius="full">
                       Comparativo
                     </Badge>
@@ -472,7 +473,7 @@ function Relatorios() {
               <GlassCard>
                 <VStack align="stretch" spacing={4}>
                   <HStack justify="space-between">
-                    <Heading size="md" color="white">🎯 Distribuição de Despesas</Heading>
+                    <Heading size="md" color="white">Distribuição de Despesas</Heading>
                     <Badge bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" px={3} py={1} borderRadius="full">
                       Análise
                     </Badge>
@@ -517,7 +518,7 @@ function Relatorios() {
               <GlassCard>
                 <VStack align="stretch" spacing={4}>
                   <HStack justify="space-between">
-                    <Heading size="md" color="white">📊 Fixas vs Variáveis</Heading>
+                    <Heading size="md" color="white">Fixas vs Variáveis</Heading>
                     <Badge bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" px={3} py={1} borderRadius="full">
                       Breakdown
                     </Badge>
@@ -568,7 +569,7 @@ function Relatorios() {
               <GlassCard>
                 <VStack align="stretch" spacing={4}>
                   <HStack justify="space-between">
-                    <Heading size="md" color="white">📈 Evolução Mensal</Heading>
+                    <Heading size="md" color="white">Evolução Mensal</Heading>
                     <Badge bgGradient="linear(to-r, #2fbf71, #2fbf71)" color="white" px={3} py={1} borderRadius="full">
                       Tendência
                     </Badge>
@@ -610,10 +611,10 @@ function Relatorios() {
           <MotionBox variants={itemVariants}>
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="stretch" spacing={4}>
-                <Heading size="md" color="white">💡 Insights Financeiros</Heading>
+                <Heading size="md" color="white">Insights Financeiros</Heading>
                 <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={4}>
                   <Box p={4} bg="rgba(255, 255, 255, 0.1)" borderRadius="xl">
-                    <Text fontSize="3xl" mb={2}>🎯</Text>
+                    <StarIcon boxSize={6} aria-hidden="true" />
                     <Text color="white" fontWeight="bold" mb={1}>Meta de Economia</Text>
                     <Text color="whiteAlpha.700" fontSize="sm">
                       {taxaEconomia >= 20 ? "Você está economizando muito bem!" : "Tente economizar 20% da sua renda"}
@@ -621,7 +622,7 @@ function Relatorios() {
                   </Box>
 
                   <Box p={4} bg="rgba(255, 255, 255, 0.1)" borderRadius="xl">
-                    <Text fontSize="3xl" mb={2}>📊</Text>
+                    <TimeIcon boxSize={6} aria-hidden="true" />
                     <Text color="white" fontWeight="bold" mb={1}>Despesas Fixas</Text>
                     <Text color="whiteAlpha.700" fontSize="sm">
                       {fixas > totalSaidas * 0.5 ? "Suas despesas fixas são altas" : "Despesas fixas controladas"}
@@ -629,7 +630,7 @@ function Relatorios() {
                   </Box>
 
                   <Box p={4} bg="rgba(255, 255, 255, 0.1)" borderRadius="xl">
-                    <Text fontSize="3xl" mb={2}>💰</Text>
+                    <ArrowUpIcon boxSize={6} aria-hidden="true" />
                     <Text color="white" fontWeight="bold" mb={1}>Saldo Disponível</Text>
                     <Text color="whiteAlpha.700" fontSize="sm">
                       {saldo >= totalEntradas * 0.3 ? "Excelente reserva!" : "Tente aumentar sua reserva"}

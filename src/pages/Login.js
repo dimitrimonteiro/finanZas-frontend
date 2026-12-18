@@ -44,7 +44,7 @@ function LoginPage() {
     try {
       await login(email.trim(), password);
       toast({
-        title: '🎉 Bem-vindo de volta!',
+        title: 'Bem-vindo de volta!',
         description: 'Login realizado com sucesso.',
         status: 'success',
         duration: 3000,
@@ -54,7 +54,7 @@ function LoginPage() {
       navigate(destino, { replace: true });
     } catch (error) {
       toast({
-        title: '❌ Erro no login',
+        title: 'Erro no login',
         description: mensagemErroAuth(error, 'Verifique seu e-mail e senha.'),
         status: 'error',
         duration: 3000,
@@ -71,7 +71,7 @@ function LoginPage() {
     try {
       await loginWithGoogle();
       toast({
-        title: '🎉 Bem-vindo!',
+        title: 'Bem-vindo!',
         description: 'Login com Google bem-sucedido.',
         status: 'success',
         duration: 3000,
@@ -83,7 +83,7 @@ function LoginPage() {
       const mensagem = mensagemErroAuth(error, 'Não foi possível autenticar com o Google.');
       if (!mensagem) return; // fechou o popup: não é erro
       toast({
-        title: '❌ Erro no login',
+        title: 'Erro no login',
         description: mensagem,
         status: 'error',
         duration: 3000,
@@ -150,7 +150,7 @@ function LoginPage() {
                 Bem-vindo ao FinanZas
               </Heading>
               <Text color="whiteAlpha.700" textAlign="center" fontSize="sm">
-                Sua jornada financeira começa aqui 🚀
+                Sua jornada financeira começa aqui
               </Text>
             </VStack>
 

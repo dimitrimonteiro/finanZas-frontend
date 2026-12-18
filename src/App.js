@@ -85,7 +85,7 @@ function PaginaNaoEncontrada() {
   return (
     <Center minH="60vh" w="100%">
       <VStack spacing={4} textAlign="center" px={4}>
-        <Text fontSize="6xl" aria-hidden="true">🧭</Text>
+        <ViewIcon boxSize={8} aria-hidden="true" />
         <Text fontSize="3xl" fontWeight="black" color="white">
           Página não encontrada
         </Text>
@@ -126,7 +126,7 @@ function Navigation() {
     try {
       await logout();
       toast({
-        title: '👋 Até logo!',
+        title: 'Até logo!',
         description: 'Logout realizado com sucesso.',
         status: 'info',
         duration: 3000,

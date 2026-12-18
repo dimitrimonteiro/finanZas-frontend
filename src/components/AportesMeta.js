@@ -24,6 +24,7 @@ import {
 } from "@chakra-ui/react";
 import axios from "axios";
 import { API_URL } from "../config";
+import { ArrowUpIcon, CheckCircleIcon } from "@chakra-ui/icons";
 
 const API = `${API_URL}/metas`;
 
@@ -73,7 +74,7 @@ function AportesMeta({ meta, userId, onChange }) {
       setAportes(res.data);
     } catch (error) {
       console.error("Erro ao buscar aportes:", error);
-      toast({ title: "❌ Erro ao carregar histórico", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Erro ao carregar histórico", status: "error", duration: 3000, position: "top-right" });
     } finally {
       setCarregando(false);
     }
@@ -100,12 +101,12 @@ function AportesMeta({ meta, userId, onChange }) {
   const salvar = async () => {
     const v = Number(valor);
     if (!v || v <= 0) {
-      toast({ title: "⚠️ Informe um valor maior que zero", status: "warning", duration: 3000, position: "top-right" });
+      toast({ title: "Informe um valor maior que zero", status: "warning", duration: 3000, position: "top-right" });
       return;
     }
     if (v > restante) {
       toast({
-        title: "⚠️ Aporte maior que o necessário",
+        title: "Aporte maior que o necessário",
         description: `O máximo para esta meta é ${formatCurrency(restante)}.`,
         status: "warning",
         duration: 4000,
@@ -114,7 +115,7 @@ function AportesMeta({ meta, userId, onChange }) {
       return;
     }
     if (!data) {
-      toast({ title: "⚠️ Informe a data do aporte", status: "warning", duration: 3000, position: "top-right" });
+      toast({ title: "Informe a data do aporte", status: "warning", duration: 3000, position: "top-right" });
       return;
     }
 
@@ -126,7 +127,7 @@ function AportesMeta({ meta, userId, onChange }) {
         descricao: obs,
       });
       toast({
-        title: v >= restante ? "🎉 Meta alcançada!" : "💰 Aporte registrado!",
+        title: v >= restante ? "Meta alcançada!" : "Aporte registrado!",
         description: v >= restante ? "Parabéns, você chegou ao objetivo!" : undefined,
         status: "success",
         duration: 4000,
@@ -140,7 +141,7 @@ function AportesMeta({ meta, userId, onChange }) {
         typeof error.response?.data === "string"
           ? error.response.data
           : "Não foi possível registrar o aporte.";
-      toast({ title: "❌ Erro ao salvar", description: msg, status: "error", duration: 4000, position: "top-right" });
+      toast({ title: "Erro ao salvar", description: msg, status: "error", duration: 4000, position: "top-right" });
     } finally {
       setSalvando(false);
     }
@@ -156,12 +157,12 @@ function AportesMeta({ meta, userId, onChange }) {
     }
     try {
       await axios.delete(`${API}/${meta.id}/aportes/${aporte.id}?userId=${userId}`);
-      toast({ title: "🗑️ Aporte removido", status: "info", duration: 3000, position: "top-right" });
+      toast({ title: "Aporte removido", status: "info", duration: 3000, position: "top-right" });
       await onChange();
       carregarAportes();
     } catch (error) {
       console.error("Erro ao remover aporte:", error);
-      toast({ title: "❌ Erro ao remover", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Erro ao remover", status: "error", duration: 3000, position: "top-right" });
     }
   };
 
@@ -184,7 +185,7 @@ function AportesMeta({ meta, userId, onChange }) {
           bgGradient="linear(to-r, #2fbf71, #2fbf71)"
           color="white"
           borderRadius="lg"
-          leftIcon={<Text>{concluida ? "✅" : "💰"}</Text>}
+          leftIcon={concluida ? <CheckCircleIcon aria-hidden="true" /> : <ArrowUpIcon aria-hidden="true" />}
           _hover={{ transform: "translateY(-1px)" }}
         >
           {concluida ? "Meta concluída" : "Novo aporte"}
@@ -197,7 +198,7 @@ function AportesMeta({ meta, userId, onChange }) {
           borderRadius="lg"
           onClick={alternarHistorico}
         >
-          {historicoAberto ? "Ocultar histórico" : "📜 Ver histórico"}
+          {historicoAberto ? "Ocultar histórico" : "Ver histórico"}
         </Button>
       </HStack>
 
@@ -224,14 +225,12 @@ function AportesMeta({ meta, userId, onChange }) {
                   <Text color="white" fontSize="sm" fontWeight="semibold" noOfLines={1}>
                     {a.descricao}
                   </Text>
-                  <Text color="whiteAlpha.700" fontSize="xs">📅 {formatDate(a.data)}</Text>
+                  <Text color="whiteAlpha.700" fontSize="xs">{formatDate(a.data)}</Text>
                 </VStack>
                 <Text color="#2fbf71" fontWeight="bold" fontSize="sm" whiteSpace="nowrap">
                   + {formatCurrency(a.valor)}
                 </Text>
-                <Button size="xs" variant="ghost" color="red.300" onClick={() => remover(a)} aria-label="Remover aporte">
-                  🗑️
-                </Button>
+                <Button size="xs" variant="ghost" color="red.300" onClick={() => remover(a)} aria-label="Remover aporte">></Button>
               </Flex>
             ))
           )}
@@ -248,7 +247,7 @@ function AportesMeta({ meta, userId, onChange }) {
           mx={4}
           color="white"
         >
-          <ModalHeader>💰 Novo aporte: {meta.nomeMeta}</ModalHeader>
+          <ModalHeader>Novo aporte: {meta.nomeMeta}</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
             <VStack spacing={4} align="stretch">
@@ -257,7 +256,7 @@ function AportesMeta({ meta, userId, onChange }) {
               </Text>
 
               <FormControl>
-                <FormLabel fontSize="sm" fontWeight="semibold">💵 Valor</FormLabel>
+                <FormLabel fontSize="sm" fontWeight="semibold">Valor</FormLabel>
                 <InputGroup size="lg">
                   <InputLeftElement pointerEvents="none" color="whiteAlpha.700">R$</InputLeftElement>
                   <Input
@@ -280,7 +279,7 @@ function AportesMeta({ meta, userId, onChange }) {
               </FormControl>
 
               <FormControl>
-                <FormLabel fontSize="sm" fontWeight="semibold">📅 Data</FormLabel>
+                <FormLabel fontSize="sm" fontWeight="semibold">Data</FormLabel>
                 <Input
                   type="date"
                   size="lg"
@@ -293,7 +292,7 @@ function AportesMeta({ meta, userId, onChange }) {
               </FormControl>
 
               <FormControl>
-                <FormLabel fontSize="sm" fontWeight="semibold">📝 Observação (opcional)</FormLabel>
+                <FormLabel fontSize="sm" fontWeight="semibold">Observação (opcional)</FormLabel>
                 <Input
                   size="lg"
                   placeholder="Ex: sobra do mês, bônus..."

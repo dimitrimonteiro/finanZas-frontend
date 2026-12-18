@@ -39,6 +39,7 @@ import { API_URL } from "../config";
 import LancamentoRapido from "../components/LancamentoRapido";
 import InsightsResumo from "../components/InsightsResumo";
 import { processarDadosMensais } from "../utils/mensal";
+import { AddIcon, ArrowDownIcon, ArrowUpIcon, EmailIcon, MinusIcon, StarIcon, TimeIcon, TriangleUpIcon, WarningIcon } from "@chakra-ui/icons";
 
 const MotionBox = motion(Box);
 
@@ -300,7 +301,7 @@ function Dashboard() {
           bgClip="text"
           mb={2}
         >
-          Olá, {currentUser?.displayName || currentUser?.email?.split('@')[0]}! 👋
+          Olá, {currentUser?.displayName || currentUser?.email?.split('@')[0]}!
         </Heading>
         <Text color="whiteAlpha.700" fontSize={{ base: "md", md: "lg" }}>
           Aqui está o resumo das suas finanças
@@ -325,7 +326,7 @@ function Dashboard() {
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="stretch" spacing={3}>
                 <HStack justify="space-between">
-                  <Heading size="md" color="white">🚨 Alertas de Orçamento</Heading>
+                  <Heading size="md" color="white">Alertas de Orçamento</Heading>
                   <Button as={RouterLink} to="/orcamentos" size="sm" variant="ghost" color="whiteAlpha.800" _hover={{ bg: 'whiteAlpha.200' }}>
                     Ver orçamentos →
                   </Button>
@@ -335,7 +336,7 @@ function Dashboard() {
                   const estourou = a.pct >= 100;
                   return (
                     <Flex key={a.categoria} justify="space-between" align="center" p={3} bg="rgba(255,255,255,0.05)" borderRadius="xl" flexWrap="wrap" gap={2}>
-                      <Text color="white" fontWeight="semibold">{cfg.icon} {cfg.label}</Text>
+                      <Text color="white" fontWeight="semibold">{cfg.label}</Text>
                       <Text color={estourou ? "red.300" : "yellow.300"} fontWeight="bold" fontSize="sm">
                         {estourou ? "Estourou" : "Perto do limite"} · {formatCurrency(a.gasto)} / {formatCurrency(a.limite)} ({a.pct.toFixed(0)}%)
                       </Text>
@@ -351,7 +352,7 @@ function Dashboard() {
             <GlassCard gradient="linear(to-br, #2fbf71, #2fbf71)">
               <VStack align="start" spacing={3}>
                 <HStack justify="space-between" w="100%">
-                  <Text fontSize="4xl">💰</Text>
+                  <ArrowUpIcon boxSize={8} aria-hidden="true" />
                   <Text
                     fontSize="xs"
                     color="whiteAlpha.700"
@@ -380,7 +381,7 @@ function Dashboard() {
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="start" spacing={3}>
                 <HStack justify="space-between" w="100%">
-                  <Text fontSize="4xl">💸</Text>
+                  <ArrowDownIcon boxSize={8} aria-hidden="true" />
                   <Text
                     fontSize="xs"
                     color="whiteAlpha.700"
@@ -409,7 +410,7 @@ function Dashboard() {
             <GlassCard gradient={saldo >= 0 ? "linear(to-br, #7c5cff, #7c5cff)" : "linear(to-br, #7c5cff, #7c5cff)"}>
               <VStack align="start" spacing={3}>
                 <HStack justify="space-between" w="100%">
-                  <Text fontSize="4xl">{saldo >= 0 ? "💎" : "⚠️"}</Text>
+                  <Text fontSize="4xl">{saldo >= 0 ? <StarIcon aria-hidden="true" /> : <WarningIcon aria-hidden="true" />}</Text>
                   <Text
                     fontSize="xs"
                     color="whiteAlpha.700"
@@ -440,7 +441,7 @@ function Dashboard() {
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="start" spacing={3}>
                 <HStack justify="space-between" w="100%">
-                  <Text fontSize="4xl">📊</Text>
+                  <TimeIcon boxSize={8} aria-hidden="true" />
                   <Text
                     fontSize="xs"
                     color="whiteAlpha.700"
@@ -476,8 +477,7 @@ function Dashboard() {
           <GlassCard>
             <VStack spacing={4} align="stretch">
               <HStack justify="space-between">
-                <Heading size="md" color="white">
-                  ⚡ Ações Rápidas
+                <Heading size="md" color="white">>Ações Rápidas
                 </Heading>
               </HStack>
               <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4}>
@@ -490,7 +490,7 @@ function Dashboard() {
                   _hover={{ transform: "translateY(-2px)", boxShadow: "xl" }}
                   transition="all 0.3s"
                   borderRadius="xl"
-                  leftIcon={<Text>➕</Text>}
+                  leftIcon={<AddIcon boxSize={5} aria-hidden="true" />}
                 >
                   Nova Entrada
                 </Button>
@@ -503,7 +503,7 @@ function Dashboard() {
                   _hover={{ transform: "translateY(-2px)", boxShadow: "xl" }}
                   transition="all 0.3s"
                   borderRadius="xl"
-                  leftIcon={<Text>➖</Text>}
+                  leftIcon={<MinusIcon boxSize={5} aria-hidden="true" />}
                 >
                   Nova Saída
                 </Button>
@@ -516,7 +516,7 @@ function Dashboard() {
                   _hover={{ transform: "translateY(-2px)", boxShadow: "xl" }}
                   transition="all 0.3s"
                   borderRadius="xl"
-                  leftIcon={<Text>🎯</Text>}
+                  leftIcon={<StarIcon boxSize={5} aria-hidden="true" />}
                 >
                   Metas
                 </Button>
@@ -529,7 +529,7 @@ function Dashboard() {
                   _hover={{ transform: "translateY(-2px)", boxShadow: "xl" }}
                   transition="all 0.3s"
                   borderRadius="xl"
-                  leftIcon={<Text>📈</Text>}
+                  leftIcon={<TriangleUpIcon boxSize={5} aria-hidden="true" />}
                 >
                   Relatórios
                 </Button>
@@ -542,8 +542,7 @@ function Dashboard() {
           <MotionBox variants={itemVariants}>
             <GlassCard>
               <VStack align="stretch" spacing={4}>
-                <Heading size="md" color="white">
-                  📊 Distribuição Financeira
+                <Heading size="md" color="white">>Distribuição Financeira
                 </Heading>
                 <Box h={{ base: "250px", md: "300px" }}>
                   <ResponsiveContainer width="100%" height="100%">
@@ -601,8 +600,7 @@ function Dashboard() {
           <MotionBox variants={itemVariants}>
             <GlassCard>
               <VStack align="stretch" spacing={4}>
-                <Heading size="md" color="white">
-                  📈 Evolução Mensal
+                <Heading size="md" color="white">>Evolução Mensal
                 </Heading>
                 <Box h={{ base: "250px", md: "355px" }}>
                   <ResponsiveContainer width="100%" height="100%">
@@ -642,8 +640,7 @@ function Dashboard() {
           <GlassCard>
             <VStack align="stretch" spacing={4}>
               <HStack justify="space-between">
-                <Heading size="md" color="white">
-                  🕐 Últimas Transações
+                <Heading size="md" color="white">>Últimas Transações
                 </Heading>
                 <Button
                   size="sm"
@@ -690,7 +687,7 @@ function Dashboard() {
                               justifyContent="center"
                               fontSize="xl"
                             >
-                              {isEntrada ? "💰" : "💸"}
+                              {isEntrada ? <ArrowUpIcon aria-hidden="true" /> : <ArrowDownIcon aria-hidden="true" />}
                             </Box>
                             <VStack align="start" spacing={0}>
                               <Text color="white" fontWeight="semibold">
@@ -715,7 +712,7 @@ function Dashboard() {
 
                 {[...entradas, ...saidas].length === 0 && (
                   <VStack py={8} spacing={4}>
-                    <Text fontSize="4xl">📭</Text>
+                    <EmailIcon boxSize={8} aria-hidden="true" />
                     <Text color="whiteAlpha.700" textAlign="center">
                       Nenhuma transação ainda.
                       <br />

@@ -37,6 +37,7 @@ import AportesMeta from "../components/AportesMeta";
 import { parseLocalDate } from "../utils/dates";
 import { Sk, ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
+import { AddIcon, CheckCircleIcon, CheckIcon, CloseIcon, ExternalLinkIcon, StarIcon, TriangleUpIcon } from "@chakra-ui/icons";
 
 const MotionBox = motion(Box);
 
@@ -89,11 +90,11 @@ const GlassCard = ({ children, gradient, ...props }) => (
 );
 
 const categoriaConfig = {
-  viagem: { icon: "✈️", gradient: "linear(to-br, #7c5cff, #7c5cff)", color: "#7c5cff" },
-  reserva: { icon: "🛡️", gradient: "linear(to-br, #2fbf71, #2fbf71)", color: "#2fbf71" },
-  compra: { icon: "🛍️", gradient: "linear(to-br, #7c5cff, #7c5cff)", color: "#7c5cff" },
-  investimento: { icon: "📈", gradient: "linear(to-br, #7c5cff, #7c5cff)", color: "#7c5cff" },
-  outros: { icon: "🎯", gradient: "linear(to-br, #7c5cff, #7c5cff)", color: "#7c5cff" },
+  viagem: { icon: ExternalLinkIcon, gradient: "linear(to-br, #7c5cff, #7c5cff)", color: "#7c5cff" },
+  reserva: { icon: CheckCircleIcon, gradient: "linear(to-br, #2fbf71, #2fbf71)", color: "#2fbf71" },
+  compra: { icon: StarIcon, gradient: "linear(to-br, #7c5cff, #7c5cff)", color: "#7c5cff" },
+  investimento: { icon: TriangleUpIcon, gradient: "linear(to-br, #7c5cff, #7c5cff)", color: "#7c5cff" },
+  outros: { icon: StarIcon, gradient: "linear(to-br, #7c5cff, #7c5cff)", color: "#7c5cff" },
 };
 
 function Metas() {
@@ -153,7 +154,7 @@ function Metas() {
 
     if (!nomeMeta || !dataLimite || valorObjetivo === "" || isNaN(valorObjetivo) || Number(valorObjetivo) <= 0) {
       toast({
-        title: "⚠️ Preencha todos os campos",
+        title: "Preencha todos os campos",
         description: "Nome, Valor Objetivo e Data Limite são obrigatórios.",
         status: "warning",
         duration: 3000,
@@ -165,7 +166,7 @@ function Metas() {
     
     if (Number(valorAtual) > Number(valorObjetivo)) {
       toast({
-        title: "⚠️ Valor Atual inválido",
+        title: "Valor Atual inválido",
         description: "O valor economizado não pode ser maior que o objetivo.",
         status: "warning",
         duration: 3000,
@@ -186,7 +187,7 @@ function Metas() {
       if (metaParaEditar) {
         await axios.put(`${baseUrl}/${metaParaEditar.id}?userId=${userId}`, payload);
         toast({ 
-          title: "✅ Meta editada!", 
+          title: "Meta editada!", 
           status: "success", 
           duration: 3000,
           position: "top-right",
@@ -194,7 +195,7 @@ function Metas() {
       } else {
         await axios.post(`${baseUrl}?userId=${userId}`, payload);
         toast({ 
-          title: "🎉 Meta criada!", 
+          title: "Meta criada!", 
           status: "success", 
           duration: 3000,
           position: "top-right",
@@ -208,7 +209,7 @@ function Metas() {
     } catch (error) {
       console.error("Erro ao salvar meta:", error);
       toast({ 
-        title: "❌ Erro ao salvar", 
+        title: "Erro ao salvar", 
         status: "error", 
         duration: 3000,
         position: "top-right",
@@ -237,7 +238,7 @@ function Metas() {
     try {
       await axios.delete(`${baseUrl}/${metaParaExcluir}?userId=${userId}`);
       toast({ 
-        title: "🗑️ Meta excluída", 
+        title: "Meta excluída", 
         status: "info", 
         duration: 3000,
         position: "top-right",
@@ -248,7 +249,7 @@ function Metas() {
     } catch (error) {
       console.error("Erro ao excluir meta:", error);
       toast({ 
-        title: "❌ Erro ao excluir", 
+        title: "Erro ao excluir", 
         status: "error", 
         duration: 3000,
         position: "top-right",
@@ -312,7 +313,7 @@ function Metas() {
             }}
             transition="all 0.3s"
             borderRadius="xl"
-            leftIcon={<Text fontSize="xl">{mostrarFormulario ? "✖️" : "➕"}</Text>}
+            leftIcon={mostrarFormulario ? <CloseIcon aria-hidden="true" /> : <AddIcon aria-hidden="true" />}
           >
             {mostrarFormulario ? "Cancelar" : "Nova Meta"}
           </Button>
@@ -321,8 +322,7 @@ function Metas() {
         <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
           <Flex justify="space-between" align="center" flexWrap="wrap" gap={6}>
             <VStack align="start" spacing={2} flex={1}>
-              <Text color="whiteAlpha.800" fontSize="sm" fontWeight="semibold">
-                💰 Progresso Total das Metas
+              <Text color="whiteAlpha.800" fontSize="sm" fontWeight="semibold">>Progresso Total das Metas
               </Text>
               <Heading size="lg" color="white">
                 <Sk as="span" display="inline-block" minW="220px" isLoaded={!carregando}>
@@ -370,12 +370,11 @@ function Metas() {
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack spacing={5} align="stretch">
                 <Heading size="md" color="white">
-                  {metaParaEditar ? "✏️ Editar Meta" : "➕ Criar Nova Meta"}
+                  {metaParaEditar ? "Editar Meta" : "Criar Nova Meta"}
                 </Heading>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
-                    🎯 Nome da Meta
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Nome da Meta
                   </FormLabel>
                   <Input
                     placeholder="Ex: Viagem para Europa, Reserva de Emergência..."
@@ -396,8 +395,7 @@ function Metas() {
 
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
                   <FormControl>
-                    <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
-                      💰 Valor Objetivo
+                    <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Valor Objetivo
                     </FormLabel>
                     <InputGroup size="lg">
                       <InputLeftElement pointerEvents="none" color="whiteAlpha.700">
@@ -423,8 +421,7 @@ function Metas() {
                   </FormControl>
 
                   <FormControl>
-                    <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
-                      💵 Valor inicial já economizado
+                    <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Valor inicial já economizado
                     </FormLabel>
                     <InputGroup size="lg">
                       <InputLeftElement pointerEvents="none" color="whiteAlpha.700">
@@ -451,8 +448,7 @@ function Metas() {
                 </SimpleGrid>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
-                    🏷️ Categoria
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Categoria
                   </FormLabel>
                   <Select
                     name="categoria"
@@ -468,17 +464,16 @@ function Metas() {
                     borderRadius="xl"
                     icon={<Text>▼</Text>}
                   >
-                    <option value="viagem" style={{backgroundColor: '#191919'}}>✈️ Viagem</option>
-                    <option value="reserva" style={{backgroundColor: '#191919'}}>🛡️ Reserva de Emergência</option>
-                    <option value="compra" style={{backgroundColor: '#191919'}}>🛍️ Compra Específica</option>
-                    <option value="investimento" style={{backgroundColor: '#191919'}}>📈 Investimento</option>
-                    <option value="outros" style={{backgroundColor: '#191919'}}>🎯 Outros</option>
+                    <option value="viagem" style={{backgroundColor: '#191919'}}>Viagem</option>
+                    <option value="reserva" style={{backgroundColor: '#191919'}}>Reserva de Emergência</option>
+                    <option value="compra" style={{backgroundColor: '#191919'}}>Compra Específica</option>
+                    <option value="investimento" style={{backgroundColor: '#191919'}}>Investimento</option>
+                    <option value="outros" style={{backgroundColor: '#191919'}}>Outros</option>
                   </Select>
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
-                    📅 Data Limite
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Data Limite
                   </FormLabel>
                   <DatePicker
                     selected={novaMeta.dataLimite ? parseLocalDate(novaMeta.dataLimite) : null}
@@ -521,7 +516,7 @@ function Metas() {
                   transition="all 0.3s"
                   borderRadius="xl"
                   fontWeight="bold"
-                  leftIcon={<Text>{metaParaEditar ? "💾" : "✅"}</Text>}
+                  leftIcon={metaParaEditar ? <CheckIcon aria-hidden="true" /> : <CheckCircleIcon aria-hidden="true" />}
                 >
                   {metaParaEditar ? "Salvar Alterações" : "Criar Meta"}
                 </Button>
@@ -542,7 +537,7 @@ function Metas() {
           ) : metas.length === 0 ? (
             <GlassCard>
               <VStack py={12} spacing={4}>
-                <Text fontSize="6xl">🎯</Text>
+                <StarIcon boxSize={8} aria-hidden="true" />
                 <Heading size="md" color="white">Nenhuma meta definida</Heading>
                 <Text color="whiteAlpha.700" textAlign="center">
                   Crie sua primeira meta e comece a realizar seus sonhos!
@@ -553,8 +548,7 @@ function Metas() {
                   color="white"
                   size="lg"
                   borderRadius="xl"
-                >
-                  ➕ Criar Primeira Meta
+                >>Criar Primeira Meta
                 </Button>
               </VStack>
             </GlassCard>
@@ -586,7 +580,7 @@ function Metas() {
                           flexShrink={0}
                           boxShadow={`0 4px 12px ${config.color}40`}
                         >
-                          {config.icon}
+                          {config.icon && <config.icon boxSize={7} aria-hidden="true" />}
                         </Flex>
                         <VStack align="start" spacing={1}>
                           <Text color="white" fontWeight="bold" fontSize="xl">
@@ -601,10 +595,9 @@ function Metas() {
                               borderRadius="md"
                               fontSize="xs"
                             >
-                              {config.icon} {meta.categoria.charAt(0).toUpperCase() + meta.categoria.slice(1)}
+                              {meta.categoria.charAt(0).toUpperCase() + meta.categoria.slice(1)}
                             </Badge>
-                            <Text fontSize="xs" color="whiteAlpha.700">
-                              📅 até {formatDate(meta.dataLimite)}
+                            <Text fontSize="xs" color="whiteAlpha.700">>até {formatDate(meta.dataLimite)}
                             </Text>
                             {diasRestantes > 0 && (
                               <Badge
@@ -626,9 +619,7 @@ function Metas() {
                           _hover={{ transform: "scale(1.05)" }}
                           onClick={() => iniciarEdicao(meta)}
                           borderRadius="lg"
-                        >
-                          ✏️
-                        </Button>
+                        >></Button>
                         <Button
                           size="sm"
                           bgGradient="linear(to-r, #7c5cff, #7c5cff)"
@@ -636,9 +627,7 @@ function Metas() {
                           _hover={{ transform: "scale(1.05)" }}
                           onClick={() => confirmarExclusao(meta.id)}
                           borderRadius="lg"
-                        >
-                          🗑️
-                        </Button>
+                        >></Button>
                       </HStack>
                     </Flex>
 
@@ -679,8 +668,7 @@ function Metas() {
                             borderRadius="full"
                             fontSize="sm"
                             fontWeight="bold"
-                          >
-                            🎉 Meta Alcançada!
+                          >>Meta Alcançada!
                           </Badge>
                         )}
                       </Flex>
@@ -709,8 +697,7 @@ function Metas() {
             borderRadius="2xl"
             mx={4}
           >
-            <AlertDialogHeader fontSize="lg" fontWeight="bold" color="white">
-              🗑️ Confirmar Exclusão
+            <AlertDialogHeader fontSize="lg" fontWeight="bold" color="white">>Confirmar Exclusão
             </AlertDialogHeader>
 
             <AlertDialogBody color="whiteAlpha.800">

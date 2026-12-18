@@ -40,6 +40,7 @@ import { parseLocalDate, toISODateLocal, hojeISO } from "../utils/dates";
 import { categoriasSaida, categoriaDe } from "../utils/categoriasSaida";
 import { Sk, ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
+import { AddIcon, CheckCircleIcon, CheckIcon, CloseIcon, EmailIcon } from "@chakra-ui/icons";
 
 const MotionBox = motion(Box);
 
@@ -120,7 +121,7 @@ const saidasDoMes = response.data.filter(saida => {
       console.error("Erro ao buscar saídas:", error);
       setCarregando(false);
       toast({
-        title: "❌ Erro ao carregar",
+        title: "Erro ao carregar",
         description: "Não foi possível conectar ao servidor.",
         status: "error",
         duration: 3000,
@@ -155,7 +156,7 @@ useEffect(() => {
 
     if (novaSaida.valor === "" || isNaN(novaSaida.valor) || Number(novaSaida.valor) <= 0) {
       toast({
-        title: "⚠️ Valor inválido",
+        title: "Valor inválido",
         description: "O valor deve ser maior que zero.",
         status: "warning",
         duration: 3000,
@@ -166,7 +167,7 @@ useEffect(() => {
 
     if (!novaSaida.data) {
       toast({
-        title: "⚠️ Data obrigatória",
+        title: "Data obrigatória",
         description: "Selecione a data da saída.",
         status: "warning",
         duration: 3000,
@@ -186,7 +187,7 @@ useEffect(() => {
       if (saidaParaEditar) {
         await axios.put(`${API_URL}/saidas/${saidaParaEditar.id}?userId=${userId}`, payload);
         toast({ 
-          title: "✅ Saída editada!", 
+          title: "Saída editada!", 
           status: "success", 
           duration: 3000,
           position: "top-right",
@@ -194,7 +195,7 @@ useEffect(() => {
       } else {
         await axios.post(`${API_URL}/saidas?userId=${userId}`, payload);
         toast({ 
-          title: "🎉 Saída adicionada!", 
+          title: "Saída adicionada!", 
           status: "success", 
           duration: 3000,
           position: "top-right",
@@ -208,7 +209,7 @@ useEffect(() => {
     } catch (error) {
       console.error("Erro ao salvar saída:", error);
       toast({ 
-        title: "❌ Erro ao salvar", 
+        title: "Erro ao salvar", 
         status: "error", 
         duration: 3000,
         position: "top-right",
@@ -239,7 +240,7 @@ useEffect(() => {
     try {
       await axios.delete(`${API_URL}/saidas/${saidaParaExcluir}?userId=${userId}`);
       toast({ 
-        title: "🗑️ Saída excluída", 
+        title: "Saída excluída", 
         status: "info", 
         duration: 3000,
         position: "top-right",
@@ -250,7 +251,7 @@ useEffect(() => {
     } catch (error) {
       console.error("Erro ao excluir saída:", error);
       toast({ 
-        title: "❌ Erro ao excluir", 
+        title: "Erro ao excluir", 
         status: "error", 
         duration: 3000,
         position: "top-right",
@@ -326,7 +327,7 @@ useEffect(() => {
             }}
             transition="all 0.3s"
             borderRadius="xl"
-            leftIcon={<Text fontSize="xl">{mostrarFormulario ? "✖️" : "➕"}</Text>}
+            leftIcon={mostrarFormulario ? <CloseIcon aria-hidden="true" /> : <AddIcon aria-hidden="true" />}
           >
             {mostrarFormulario ? "Cancelar" : "Nova Saída"}
           </Button>
@@ -352,7 +353,7 @@ useEffect(() => {
 
           <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
             <Stat>
-              <StatLabel color="whiteAlpha.800" fontSize="sm">📌 Despesas Fixas</StatLabel>
+              <StatLabel color="whiteAlpha.800" fontSize="sm">Despesas Fixas</StatLabel>
               <Sk isLoaded={!carregando}><StatNumber fontSize="3xl" color="white">{formatCurrency(saidasFixas)}</StatNumber></Sk>
               <StatHelpText color="purple.300" mb={0}>
                 {saidas.filter(s => s.tipo === "fixa").length} despesa(s) fixas
@@ -362,7 +363,7 @@ useEffect(() => {
 
           <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
             <Stat>
-              <StatLabel color="whiteAlpha.800" fontSize="sm">🔄 Despesas Variáveis</StatLabel>
+              <StatLabel color="whiteAlpha.800" fontSize="sm">Despesas Variáveis</StatLabel>
               <Sk isLoaded={!carregando}><StatNumber fontSize="3xl" color="white">{formatCurrency(saidasVariaveis)}</StatNumber></Sk>
               <StatHelpText color="whiteAlpha.800" mb={0}>
                 {saidas.filter(s => s.tipo === "variável").length} despesa(s) variáveis
@@ -375,7 +376,7 @@ useEffect(() => {
           <GlassCard mt={6}>
             <VStack align="stretch" spacing={3}>
               <HStack justify="space-between">
-                <Text color="white" fontWeight="semibold">📊 Distribuição de Gastos</Text>
+                <Text color="white" fontWeight="semibold">Distribuição de Gastos</Text>
                 <Badge bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" px={3} py={1} borderRadius="full">
                   {percentualFixas.toFixed(0)}% Fixas
                 </Badge>
@@ -388,8 +389,8 @@ useEffect(() => {
                 bg="rgba(255, 255, 255, 0.1)"
               />
               <HStack justify="space-between" fontSize="sm" color="whiteAlpha.700">
-                <Text>💜 Fixas: {formatCurrency(saidasFixas)}</Text>
-                <Text>🧡 Variáveis: {formatCurrency(saidasVariaveis)}</Text>
+                <Text>Fixas: {formatCurrency(saidasFixas)}</Text>
+                <Text>Variáveis: {formatCurrency(saidasVariaveis)}</Text>
               </HStack>
             </VStack>
           </GlassCard>
@@ -408,12 +409,11 @@ useEffect(() => {
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack as="form" onSubmit={adicionarSaida} spacing={5} align="stretch">
                 <Heading size="md" color="white">
-                  {saidaParaEditar ? "✏️ Editar Saída" : "➕ Nova Saída"}
+                  {saidaParaEditar ? "Editar Saída" : "Nova Saída"}
                 </Heading>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
-                    📝 Descrição
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Descrição
                   </FormLabel>
                   <Input
                     placeholder="Ex: Aluguel, Mercado, Conta de Luz..."
@@ -434,8 +434,7 @@ useEffect(() => {
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
-                    💵 Valor
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Valor
                   </FormLabel>
                   <InputGroup size="lg">
                     <InputLeftElement pointerEvents="none" color="whiteAlpha.700">
@@ -463,8 +462,7 @@ useEffect(() => {
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
-                    📅 Data *
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Data *
                   </FormLabel>
                   <DatePicker
                     selected={novaSaida.data ? parseLocalDate(novaSaida.data) : null}
@@ -495,8 +493,7 @@ useEffect(() => {
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
-                    🏷️ Tipo de Despesa
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Tipo de Despesa
                   </FormLabel>
                   <Select
                     name="tipo"
@@ -512,14 +509,13 @@ useEffect(() => {
                     borderRadius="xl"
                     icon={<Text>▼</Text>}
                   >
-                    <option value="fixa" style={{backgroundColor: '#191919'}}>📌 Fixa (Aluguel, Assinatura, etc)</option>
-                                       <option value="variável" style={{backgroundColor: '#191919'}}>🔄 Variável (Mercado, Lazer, etc)</option>
+                    <option value="fixa" style={{backgroundColor: '#191919'}}>Fixa (Aluguel, Assinatura, etc)</option>
+                                       <option value="variável" style={{backgroundColor: '#191919'}}>Variável (Mercado, Lazer, etc)</option>
                   </Select>
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
-                    🗂️ Categoria
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Categoria
                   </FormLabel>
                   <Select
                     name="categoria"
@@ -536,7 +532,7 @@ useEffect(() => {
                   >
                     {Object.entries(categoriasSaida).map(([key, cfg]) => (
                       <option key={key} value={key} style={{ backgroundColor: '#191919' }}>
-                        {cfg.icon} {cfg.label}
+                        {cfg.label}
                       </option>
                     ))}
                   </Select>
@@ -556,7 +552,7 @@ useEffect(() => {
                   transition="all 0.3s"
                   borderRadius="xl"
                   fontWeight="bold"
-                  leftIcon={<Text>{saidaParaEditar ? "💾" : "✅"}</Text>}
+                  leftIcon={saidaParaEditar ? <CheckIcon aria-hidden="true" /> : <CheckCircleIcon aria-hidden="true" />}
                 >
                   {saidaParaEditar ? "Salvar Alterações" : "Adicionar Saída"}
                 </Button>
@@ -577,7 +573,7 @@ useEffect(() => {
           ) : saidas.length === 0 ? (
             <GlassCard>
               <VStack py={12} spacing={4}>
-                <Text fontSize="6xl">📭</Text>
+                <EmailIcon boxSize={8} aria-hidden="true" />
                 <Heading size="md" color="white">Nenhuma saída registrada</Heading>
                 <Text color="whiteAlpha.700" textAlign="center">
                   Nenhuma saída registrada neste mês.
@@ -588,8 +584,7 @@ useEffect(() => {
                   color="white"
                   size="lg"
                   borderRadius="xl"
-                >
-                  ➕ Adicionar Primeira Saída
+                >>Adicionar Primeira Saída
                 </Button>
               </VStack>
             </GlassCard>
@@ -619,15 +614,14 @@ useEffect(() => {
                         fontSize="2xl"
                         flexShrink={0}
                       >
-                        {saida.tipo === "fixa" ? "📌" : saida.tipo === "aporte" ? "🎯" : "🔄"}
+                        {saida.tipo === "fixa" ? "" : saida.tipo === "aporte" ? "" : ""}
                       </Flex>
                       <VStack align="start" spacing={1}>
                         <Text color="white" fontWeight="bold" fontSize="lg">
                           {saida.descricao}
                         </Text>
                         <HStack spacing={2}>
-                          <Text fontSize="sm" color="whiteAlpha.700">
-                            📅 {formatDate(saida.data)}
+                          <Text fontSize="sm" color="whiteAlpha.700">{formatDate(saida.data)}
                           </Text>
                       <Badge
                       bg="whiteAlpha.150"
@@ -637,7 +631,7 @@ useEffect(() => {
                       borderRadius="md"
                       fontSize="xs"
                     >
-                      {categoriaDe(saida.categoria).icon} {categoriaDe(saida.categoria).label}
+                      {categoriaDe(saida.categoria).label}
                     </Badge>
                           <Badge
                             bgGradient={saida.tipo === "fixa" ? "linear(to-r, #7c5cff, #7c5cff)" : "linear(to-r, #7c5cff, #7c5cff)"}
@@ -647,11 +641,10 @@ useEffect(() => {
                             borderRadius="md"
                             fontSize="xs"
                           >
-                            {saida.tipo === "fixa" ? "📌 Fixa" : saida.tipo === "aporte" ? "🎯 Aporte" : "🔄 Variável"}
+                            {saida.tipo === "fixa" ? "Fixa" : saida.tipo === "aporte" ? "Aporte" : "Variável"}
                           </Badge>
                           {saida.recorrenteId && (
-                            <Badge colorScheme="purple" px={2} py={1} borderRadius="md" fontSize="xs">
-                              🔁 Automática
+                            <Badge colorScheme="purple" px={2} py={1} borderRadius="md" fontSize="xs">>Automática
                             </Badge>
                           )}
                         </HStack>
@@ -674,9 +667,7 @@ useEffect(() => {
                         onClick={() => iniciarEdicao(saida)}
                         isDisabled={Boolean(saida.metaId)}
                         borderRadius="lg"
-                      >
-                        ✏️
-                      </Button>
+                      >></Button>
                       <Button
                         size="sm"
                         bgGradient="linear(to-r, #7c5cff, #7c5cff)"
@@ -685,9 +676,7 @@ useEffect(() => {
                         onClick={() => confirmarExclusao(saida.id)}
                         isDisabled={Boolean(saida.metaId)}
                         borderRadius="lg"
-                      >
-                        🗑️
-                      </Button>
+                      >></Button>
                     </HStack>
                   </Flex>
                 </GlassCard>
@@ -712,8 +701,7 @@ useEffect(() => {
             borderRadius="2xl"
             mx={4}
           >
-            <AlertDialogHeader fontSize="lg" fontWeight="bold" color="white">
-              🗑️ Confirmar Exclusão
+            <AlertDialogHeader fontSize="lg" fontWeight="bold" color="white">>Confirmar Exclusão
             </AlertDialogHeader>
 
             <AlertDialogBody color="whiteAlpha.800">

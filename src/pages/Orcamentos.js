@@ -87,7 +87,7 @@ function Orcamentos() {
       console.error("Erro ao buscar orçamentos:", error);
       setCarregando(false);
       toast({
-        title: "❌ Erro ao carregar",
+        title: "Erro ao carregar",
         description: "Não foi possível conectar ao servidor.",
         status: "error",
         duration: 3000,
@@ -118,27 +118,27 @@ function Orcamentos() {
   const salvarLimite = async (cat) => {
     const valor = Number(limites[cat]);
     if (!valor || valor <= 0) {
-      toast({ title: "⚠️ Informe um limite maior que zero", status: "warning", duration: 3000, position: "top-right" });
+      toast({ title: "Informe um limite maior que zero", status: "warning", duration: 3000, position: "top-right" });
       return;
     }
     try {
       await axios.put(`${API}/orcamentos/${cat}?userId=${currentUser.uid}`, { limite: valor });
-      toast({ title: "✅ Orçamento salvo!", status: "success", duration: 3000, position: "top-right" });
+      toast({ title: "Orçamento salvo!", status: "success", duration: 3000, position: "top-right" });
       fetchDados();
     } catch (error) {
       console.error("Erro ao salvar orçamento:", error);
-      toast({ title: "❌ Erro ao salvar", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Erro ao salvar", status: "error", duration: 3000, position: "top-right" });
     }
   };
 
   const removerLimite = async (cat) => {
     try {
       await axios.delete(`${API}/orcamentos/${cat}?userId=${currentUser.uid}`);
-      toast({ title: "🗑️ Orçamento removido", status: "info", duration: 3000, position: "top-right" });
+      toast({ title: "Orçamento removido", status: "info", duration: 3000, position: "top-right" });
       fetchDados();
     } catch (error) {
       console.error("Erro ao remover orçamento:", error);
-      toast({ title: "❌ Erro ao remover", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Erro ao remover", status: "error", duration: 3000, position: "top-right" });
     }
   };
 
@@ -172,8 +172,7 @@ function Orcamentos() {
 
         <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
           <VStack align="stretch" spacing={3}>
-            <Text color="whiteAlpha.800" fontSize="sm" fontWeight="semibold">
-              🧮 Resumo das categorias com limite
+            <Text color="whiteAlpha.800" fontSize="sm" fontWeight="semibold">>Resumo das categorias com limite
             </Text>
             {carregando ? (
               <Sk h="60px" />
@@ -193,8 +192,8 @@ function Orcamentos() {
                 />
                 <Text color={emAlerta.length > 0 ? "yellow.300" : "green.300"} fontSize="sm">
                   {emAlerta.length > 0
-                    ? `⚠️ ${emAlerta.length} categoria(s) em 80% ou mais do limite`
-                    : "✅ Todas as categorias dentro do orçamento"}
+                    ? `${emAlerta.length} categoria(s) em 80% ou mais do limite`
+                    : "Todas as categorias dentro do orçamento"}
                 </Text>
               </>
             )}
@@ -222,7 +221,7 @@ function Orcamentos() {
               <VStack align="stretch" spacing={3}>
                 <HStack justify="space-between">
                   <HStack>
-                    <Text fontSize="2xl">{cfg.icon}</Text>
+                    {cfg.icon && <cfg.icon boxSize={6} aria-hidden="true" />}
                     <Text color="white" fontWeight="bold" fontSize="lg">{cfg.label}</Text>
                   </HStack>
                   {limite > 0 && (
@@ -250,10 +249,10 @@ function Orcamentos() {
                     />
                     <Text fontSize="xs" color={pct >= 100 ? "red.300" : pct >= 80 ? "yellow.300" : "green.300"}>
                       {pct >= 100
-                        ? `🚨 Limite estourado (excedeu ${formatCurrency(gasto - limite)})`
+                        ? `Limite estourado (excedeu ${formatCurrency(gasto - limite)})`
                         : pct >= 80
-                        ? `⚠️ Perto do limite (restam ${formatCurrency(limite - gasto)})`
-                        : `✅ Dentro do orçamento (restam ${formatCurrency(limite - gasto)})`}
+                        ? `Perto do limite (restam ${formatCurrency(limite - gasto)})`
+                        : `Dentro do orçamento (restam ${formatCurrency(limite - gasto)})`}
                     </Text>
                   </>
                 )}
@@ -287,9 +286,7 @@ function Orcamentos() {
                     Salvar limite
                   </Button>
                   {limite > 0 && (
-                    <Button size="sm" variant="ghost" color="red.300" onClick={() => removerLimite(key)} borderRadius="lg">
-                      🗑️
-                    </Button>
+                    <Button size="sm" variant="ghost" color="red.300" onClick={() => removerLimite(key)} borderRadius="lg">></Button>
                   )}
                 </HStack>
               </VStack>

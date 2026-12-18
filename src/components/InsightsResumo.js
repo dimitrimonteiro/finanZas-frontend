@@ -79,8 +79,7 @@ function InsightsResumo() {
     >
       <VStack align="stretch" spacing={5}>
         <Flex justify="space-between" align="center" flexWrap="wrap" gap={3}>
-          <Heading size="md" color="white">
-            🔎 Insights do mês
+          <Heading size="md" color="white">>Insights do mês
           </Heading>
           <Input
             type="month"
@@ -165,7 +164,7 @@ function InsightsResumo() {
                     <Box key={c.categoria}>
                       <Flex justify="space-between" mb={1} flexWrap="wrap" gap={2}>
                         <Text color="whiteAlpha.900" fontSize="sm">
-                          {cfg.icon} {cfg.label}
+                          {cfg.label}
                         </Text>
                         <Text color="whiteAlpha.700" fontSize="sm">
                           {formatCurrency(c.total)}
@@ -201,7 +200,7 @@ function InsightsResumo() {
                       <Flex justify="space-between" align="center" mb={1} flexWrap="wrap" gap={2}>
                         <HStack>
                           <Text color="whiteAlpha.900" fontSize="sm">
-                            {cfg.icon} {cfg.label}
+                            {cfg.label}
                           </Text>
                           <Badge colorScheme={status.colorScheme} borderRadius="full">
                             {status.label}

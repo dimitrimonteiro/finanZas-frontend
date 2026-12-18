@@ -38,6 +38,7 @@ import { ptBR } from "date-fns/locale";
 import { parseLocalDate, toISODateLocal, hojeISO } from "../utils/dates";
 import { Sk, ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
+import { AddIcon, ArrowUpIcon, CheckCircleIcon, CheckIcon, CloseIcon, EmailIcon, StarIcon, TriangleUpIcon, ViewIcon } from "@chakra-ui/icons";
 
 const MotionBox = motion(Box);
 
@@ -81,12 +82,12 @@ const GlassCard = ({ children, gradient, ...props }) => (
 );
 
 const categoriaConfig = {
-  salario: { icon: "💼", label: "Salário", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
-  freelance: { icon: "💻", label: "Freelance", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
-  investimento: { icon: "📈", label: "Investimento", gradient: "linear(to-r, #2fbf71, #2fbf71)", color: "#2fbf71" },
-  presente: { icon: "🎁", label: "Presente", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
+  salario: { icon: StarIcon, label: "Salário", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
+  freelance: { icon: ViewIcon, label: "Freelance", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
+  investimento: { icon: TriangleUpIcon, label: "Investimento", gradient: "linear(to-r, #2fbf71, #2fbf71)", color: "#2fbf71" },
+  presente: { icon: StarIcon, label: "Presente", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
   reembolso: { icon: "↩️", label: "Reembolso", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
-  outros: { icon: "💰", label: "Outros", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
+  outros: { icon: ArrowUpIcon, label: "Outros", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
 };
 
 function Entradas() {
@@ -126,7 +127,7 @@ const [novaEntrada, setNovaEntrada] = useState({
       console.error("Erro ao buscar entradas:", error);
       setCarregando(false);
       toast({
-        title: "❌ Erro ao carregar",
+        title: "Erro ao carregar",
         description: "Não foi possível conectar ao servidor.",
         status: "error",
         duration: 3000,
@@ -164,7 +165,7 @@ useEffect(() => {
 
     if (novaEntrada.valor === '' || isNaN(novaEntrada.valor) || Number(novaEntrada.valor) <= 0) {
       toast({ 
-        title: "⚠️ Valor inválido", 
+        title: "Valor inválido", 
         description: "O valor deve ser maior que zero.",
         status: "warning", 
         duration: 3000,
@@ -175,7 +176,7 @@ useEffect(() => {
     
     if (!novaEntrada.data) {
       toast({
-        title: "⚠️ Data obrigatória",
+        title: "Data obrigatória",
         description: "Selecione a data da entrada.",
         status: "warning",
         duration: 3000,
@@ -195,7 +196,7 @@ useEffect(() => {
       if (entradaParaEditar) {
         await axios.put(`${API_URL}/entradas/${entradaParaEditar.id}?userId=${userId}`, payload);
         toast({ 
-          title: "✅ Entrada editada!", 
+          title: "Entrada editada!", 
           status: "success", 
           duration: 3000,
           position: "top-right",
@@ -203,7 +204,7 @@ useEffect(() => {
       } else {
         await axios.post(`${API_URL}/entradas?userId=${userId}`, payload);
         toast({ 
-          title: "🎉 Entrada adicionada!", 
+          title: "Entrada adicionada!", 
           status: "success", 
           duration: 3000,
           position: "top-right",
@@ -216,7 +217,7 @@ useEffect(() => {
     } catch (error) {
       console.error("Erro ao salvar entrada:", error);
       toast({ 
-        title: "❌ Erro ao salvar", 
+        title: "Erro ao salvar", 
         status: "error", 
         duration: 3000,
         position: "top-right",
@@ -247,7 +248,7 @@ const iniciarEdicao = (entrada) => {
     try {
       await axios.delete(`${API_URL}/entradas/${entradaParaExcluir}?userId=${userId}`);
       toast({ 
-        title: "🗑️ Entrada excluída", 
+        title: "Entrada excluída", 
         status: "info", 
         duration: 3000,
         position: "top-right",
@@ -258,7 +259,7 @@ const iniciarEdicao = (entrada) => {
     } catch (error) {
       console.error("Erro ao excluir entrada:", error);
       toast({ 
-        title: "❌ Erro ao excluir", 
+        title: "Erro ao excluir", 
         status: "error", 
         duration: 3000,
         position: "top-right",
@@ -335,7 +336,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
             }}
             transition="all 0.3s"
             borderRadius="xl"
-            leftIcon={<Text fontSize="xl">{mostrarFormulario ? "✖️" : "➕"}</Text>}
+            leftIcon={mostrarFormulario ? <CloseIcon aria-hidden="true" /> : <AddIcon aria-hidden="true" />}
           >
             {mostrarFormulario ? "Cancelar" : "Nova Entrada"}
           </Button>
@@ -361,7 +362,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
 
           <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
             <Stat>
-              <StatLabel color="whiteAlpha.800" fontSize="sm">💼 Salários</StatLabel>
+              <StatLabel color="whiteAlpha.800" fontSize="sm">Salários</StatLabel>
               <Sk isLoaded={!carregando}><StatNumber fontSize="3xl" color="white">{formatCurrency(totalSalarios)}</StatNumber></Sk>
           <StatHelpText color="purple.300" mb={0}>
                 {entradas.filter(e => e.categoria === "salario").length} recebimento(s)
@@ -371,7 +372,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
 
           <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
             <Stat>
-              <StatLabel color="whiteAlpha.800" fontSize="sm">💎 Outras Fontes</StatLabel>
+              <StatLabel color="whiteAlpha.800" fontSize="sm">Outras Fontes</StatLabel>
               <Sk isLoaded={!carregando}><StatNumber fontSize="3xl" color="white">{formatCurrency(totalOutros)}</StatNumber></Sk>
               <StatHelpText color="whiteAlpha.800" mb={0}>
                 Freelances, extras, etc
@@ -393,12 +394,11 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
             <GlassCard gradient="linear(to-br, #2fbf71, #2fbf71)">
               <VStack as="form" onSubmit={adicionarEntrada} spacing={5} align="stretch">
                 <Heading size="md" color="white">
-                  {entradaParaEditar ? "✏️ Editar Entrada" : "➕ Nova Entrada"}
+                  {entradaParaEditar ? "Editar Entrada" : "Nova Entrada"}
                 </Heading>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
-                    📝 Descrição
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Descrição
                   </FormLabel>
                   <Input
                     placeholder="Ex: Salário, Freelance, Investimento..."
@@ -419,8 +419,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
-                    💵 Valor
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Valor
                   </FormLabel>
                   <InputGroup size="lg">
                     <InputLeftElement pointerEvents="none" color="whiteAlpha.700">
@@ -448,8 +447,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
-                    📅 Data *
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Data *
                   </FormLabel>
                   <DatePicker
                     selected={novaEntrada.data ? parseLocalDate(novaEntrada.data) : null}
@@ -480,8 +478,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                 </FormControl>
 
         <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
-                    🏷️ Categoria
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Categoria
                   </FormLabel>
                   <Select
                     name="categoria"
@@ -498,7 +495,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                   >
                     {Object.entries(categoriaConfig).map(([key, cfg]) => (
                       <option key={key} value={key} style={{ backgroundColor: '#191919' }}>
-                        {cfg.icon} {cfg.label}
+                        {cfg.label}
                       </option>
                     ))}
                   </Select>
@@ -518,7 +515,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                   transition="all 0.3s"
                   borderRadius="xl"
                   fontWeight="bold"
-                  leftIcon={<Text>{entradaParaEditar ? "💾" : "✅"}</Text>}
+                  leftIcon={entradaParaEditar ? <CheckIcon aria-hidden="true" /> : <CheckCircleIcon aria-hidden="true" />}
                 >
                   {entradaParaEditar ? "Salvar Alterações" : "Adicionar Entrada"}
                 </Button>
@@ -539,7 +536,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
           ) : entradas.length === 0 ? (
             <GlassCard>
               <VStack py={12} spacing={4}>
-                <Text fontSize="6xl">📭</Text>
+                <EmailIcon boxSize={8} aria-hidden="true" />
                 <Heading size="md" color="white">Nenhuma entrada registrada</Heading>
                 <Text color="whiteAlpha.700" textAlign="center">
                   Nenhuma entrada registrada neste mês.
@@ -550,8 +547,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                   color="white"
                   size="lg"
                   borderRadius="xl"
-                >
-                  ➕ Adicionar Primeira Entrada
+                >>Adicionar Primeira Entrada
                 </Button>
               </VStack>
             </GlassCard>
@@ -581,15 +577,14 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                         fontSize="2xl"
                         flexShrink={0}
                       >
-                        {(categoriaConfig[entrada.categoria] || categoriaConfig.outros).icon}
+                        {(() => { const Icone = (categoriaConfig[entrada.categoria] || categoriaConfig.outros).icon; return Icone ? <Icone boxSize={6} aria-hidden="true" /> : null; })()}
                       </Flex>
                       <VStack align="start" spacing={1}>
                         <Text color="white" fontWeight="bold" fontSize="lg">
                           {entrada.descricao}
                         </Text>
                         <HStack spacing={2} flexWrap="wrap">
-                          <Text fontSize="sm" color="whiteAlpha.700">
-                            📅 {formatDate(entrada.data)}
+                          <Text fontSize="sm" color="whiteAlpha.700">{formatDate(entrada.data)}
                           </Text>
                           <Badge
                             bg="whiteAlpha.150"
@@ -599,11 +594,10 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                             borderRadius="md"
                             fontSize="xs"
                           >
-                            {(categoriaConfig[entrada.categoria] || categoriaConfig.outros).icon} {(categoriaConfig[entrada.categoria] || categoriaConfig.outros).label}
+                            {(categoriaConfig[entrada.categoria] || categoriaConfig.outros).label}
                           </Badge>
                           {entrada.recorrenteId && (
-                            <Badge colorScheme="purple" px={2} py={1} borderRadius="md" fontSize="xs">
-                              🔁 Automática
+                            <Badge colorScheme="purple" px={2} py={1} borderRadius="md" fontSize="xs">>Automática
                             </Badge>
                           )}
                         </HStack>
@@ -625,9 +619,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                         _hover={{ transform: "scale(1.05)" }}
                         onClick={() => iniciarEdicao(entrada)}
                         borderRadius="lg"
-                      >
-                        ✏️
-                      </Button>
+                      >></Button>
                       <Button
                         size="sm"
                         bgGradient="linear(to-r, #7c5cff, #7c5cff)"
@@ -635,9 +627,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                         _hover={{ transform: "scale(1.05)" }}
                         onClick={() => confirmarExclusao(entrada.id)}
                         borderRadius="lg"
-                      >
-                        🗑️
-                      </Button>
+                      >></Button>
                     </HStack>
                   </Flex>
                 </GlassCard>
@@ -662,8 +652,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
             borderRadius="2xl"
             mx={4}
           >
-            <AlertDialogHeader fontSize="lg" fontWeight="bold" color="white">
-              🗑️ Confirmar Exclusão
+            <AlertDialogHeader fontSize="lg" fontWeight="bold" color="white">>Confirmar Exclusão
             </AlertDialogHeader>
 
             <AlertDialogBody color="whiteAlpha.800">
