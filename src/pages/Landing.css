@@ -9,9 +9,10 @@ html.lz-smooth { scroll-behavior: smooth; }
   --lz-bg: #050505; --lz-card: #0c0c0c; --lz-card2: #121212;
   --lz-border: #232323; --lz-border2: #2a2a2a;
   --lz-text: #f5f5f5; --lz-muted: #a3a3a3; --lz-faint: #737373;
-  --lz-accent: #2ee06f; --lz-accent-hover: #4ae887; --lz-on-accent: #04150a;
+  /* Acento violeta = paleta brand do app (src/index.js): 400/300 no escuro */
+  --lz-accent: #8b6cff; --lz-accent-hover: #a78bfa; --lz-on-accent: #0b0b0f;
   --lz-header-bg: rgba(12,12,12,.72); --lz-glass: rgba(20,20,20,.78);
-  --lz-bubble-user: #123324; --lz-track: #262626;
+  --lz-bubble-user: #241a3d; --lz-track: #262626;
   background: var(--lz-bg); color: var(--lz-text); width: 100%;
   font-family: inherit; transition: background-color .4s ease, color .4s ease;
   overflow-x: clip;
@@ -20,9 +21,10 @@ html.lz-smooth { scroll-behavior: smooth; }
   --lz-bg: #fafafa; --lz-card: #fff; --lz-card2: #f4f4f5;
   --lz-border: #e5e5e5; --lz-border2: #d4d4d4;
   --lz-text: #171717; --lz-muted: #525252; --lz-faint: #737373;
-  --lz-accent: #12b76a; --lz-accent-hover: #0e9f5c; --lz-on-accent: #fff;
+  /* Claro: brand 600/700 (contraste AA sobre fundo claro e com texto branco) */
+  --lz-accent: #6d4bd8; --lz-accent-hover: #5d3fc4; --lz-on-accent: #fff;
   --lz-header-bg: rgba(255,255,255,.78); --lz-glass: rgba(255,255,255,.82);
-  --lz-bubble-user: #e7f6ec; --lz-track: #e5e5e5;
+  --lz-bubble-user: #ede9fe; --lz-track: #e5e5e5;
 }
 html[data-tema="escuro"] body { background: #050505; }
 html[data-tema="claro"] body { background: #fafafa; }
@@ -131,9 +133,9 @@ html[data-tema="claro"] body { background: #fafafa; }
   font-weight: 600; animation: lz-float 7s ease-in-out infinite;
 }
 .lz-chip-a { left: 9%; top: 62%; background: #2a2140; color: #c9b8ff; animation-delay: -2s; }
-.lz-chip-b { right: 8%; top: 12%; background: #123324; color: #7ee2a8; animation-delay: -4.5s; }
+.lz-chip-b { right: 8%; top: 12%; background: #37257a; color: #ddd2ff; animation-delay: -4.5s; }
 .lz[data-tema="claro"] .lz-chip-a { background: #ede9fe; color: #6d4bd8; }
-.lz[data-tema="claro"] .lz-chip-b { background: #dcfce7; color: #15803d; }
+.lz[data-tema="claro"] .lz-chip-b { background: #ddd2ff; color: #4a32a0; }
 @media (max-width: 900px) { .lz-float-card, .lz-chip { display: none; } }
 
 /* Chat mock */
