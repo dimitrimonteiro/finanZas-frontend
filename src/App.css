@@ -19,8 +19,8 @@
 }
 
 @keyframes glow {
-  0%, 100% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.3); }
-  50% { box-shadow: 0 0 40px rgba(102, 126, 234, 0.6); }
+  0%, 100% { box-shadow: 0 0 20px rgba(124, 92, 255, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(124, 92, 255, 0.6); }
 }
 
 ::-webkit-scrollbar {
@@ -34,22 +34,22 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #7c5cff 0%, #7c5cff 100%);
   border-radius: 10px;
   border: 2px solid rgba(255, 255, 255, 0.1);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+  background: linear-gradient(135deg, #7c5cff 0%, #7c5cff 100%);
 }
 
 ::selection {
-  background: rgba(102, 126, 234, 0.3);
+  background: rgba(124, 92, 255, 0.3);
   color: white;
 }
 
 ::-moz-selection {
-  background: rgba(102, 126, 234, 0.3);
+  background: rgba(124, 92, 255, 0.3);
   color: white;
 }
 
@@ -63,7 +63,7 @@
 }
 
 .react-datepicker__header {
-  background: rgba(102, 126, 234, 0.1) !important;
+  background: rgba(124, 92, 255, 0.1) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 16px 16px 0 0 !important;
   padding: 16px 0 !important;
@@ -87,21 +87,21 @@
 }
 
 .react-datepicker__day:hover {
-  background: rgba(102, 126, 234, 0.2) !important;
+  background: rgba(124, 92, 255, 0.2) !important;
   transform: scale(1.05) !important;
 }
 
 .react-datepicker__day--selected,
 .react-datepicker__day--keyboard-selected {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  background: linear-gradient(135deg, #7c5cff 0%, #7c5cff 100%) !important;
   color: white !important;
   font-weight: bold !important;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4) !important;
+  box-shadow: 0 4px 12px rgba(124, 92, 255, 0.4) !important;
 }
 
 .react-datepicker__day--today {
-  border: 2px solid #667eea !important;
-  background: rgba(102, 126, 234, 0.1) !important;
+  border: 2px solid #7c5cff !important;
+  background: rgba(124, 92, 255, 0.1) !important;
   font-weight: bold !important;
 }
 
@@ -122,7 +122,7 @@
 }
 
 .react-datepicker__navigation:hover *::before {
-  border-color: #667eea !important;
+  border-color: #7c5cff !important;
 }
 
 .react-datepicker__month {
@@ -176,7 +176,7 @@
 }
 
 button, a, input, select {
-  -webkit-tap-highlight-color: rgba(102, 126, 234, 0.2);
+  -webkit-tap-highlight-color: rgba(124, 92, 255, 0.2);
   transition: all 0.3s ease;
 }
 
@@ -186,7 +186,7 @@ button:active, a:active {
 
 input:focus, select:focus, textarea:focus {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2) !important;
+  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.2) !important;
 }
 
 .glass-card {
@@ -204,7 +204,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .gradient-text {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #7c5cff 0%, #7c5cff 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -213,14 +213,14 @@ input:focus, select:focus, textarea:focus {
 @keyframes spin-glow {
   0% {
     transform: rotate(0deg);
-    filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.5));
+    filter: drop-shadow(0 0 10px rgba(124, 92, 255, 0.5));
   }
   50% {
-    filter: drop-shadow(0 0 20px rgba(102, 126, 234, 0.8));
+    filter: drop-shadow(0 0 20px rgba(124, 92, 255, 0.8));
   }
   100% {
     transform: rotate(360deg);
-    filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.5));
+    filter: drop-shadow(0 0 10px rgba(124, 92, 255, 0.5));
   }
 }
 
@@ -239,7 +239,7 @@ input:focus, select:focus, textarea:focus {
       background: linear-gradient(
     45deg,
     transparent,
-    rgba(102, 126, 234, 0.1),
+    rgba(124, 92, 255, 0.1),
     transparent
   );
   transition: all 0.5s;
@@ -253,7 +253,7 @@ input:focus, select:focus, textarea:focus {
 .btn-premium {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #7c5cff 0%, #7c5cff 100%);
   border-radius: 12px;
   padding: 12px 24px;
   font-weight: 600;
@@ -277,7 +277,7 @@ input:focus, select:focus, textarea:focus {
 
 .btn-premium:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 8px 24px rgba(124, 92, 255, 0.4);
 }
 
 @keyframes stat-appear {
@@ -308,9 +308,9 @@ input:focus, select:focus, textarea:focus {
   border-radius: 12px;
   font-size: 0.75rem;
   font-weight: 600;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
-  border: 1px solid rgba(102, 126, 234, 0.3);
-  color: #667eea;
+  background: linear-gradient(135deg, rgba(124, 92, 255, 0.2) 0%, rgba(124, 92, 255, 0.2) 100%);
+  border: 1px solid rgba(124, 92, 255, 0.3);
+  color: #7c5cff;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -379,7 +379,7 @@ input:focus, select:focus, textarea:focus {
   left: -2px;
   right: -2px;
   bottom: -2px;
-  background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+  background: linear-gradient(135deg, #7c5cff, #7c5cff, #7c5cff);
   border-radius: 50%;
   z-index: -1;
   animation: rotate-gradient 3s linear infinite;
@@ -398,7 +398,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .table-premium thead {
-  background: rgba(102, 126, 234, 0.1);
+  background: rgba(124, 92, 255, 0.1);
 }
 
 .table-premium tbody tr {
@@ -433,8 +433,8 @@ input:focus, select:focus, textarea:focus {
 .form-control-premium input:focus,
 .form-control-premium select:focus,
 .form-control-premium textarea:focus {
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+  border-color: #7c5cff;
+  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.2);
   background: rgba(255, 255, 255, 0.08);
 }
 
@@ -529,7 +529,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .focus-visible:focus {
-  outline: 3px solid #667eea;
+  outline: 3px solid #7c5cff;
   outline-offset: 2px;
 }
 
@@ -558,7 +558,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .text-shadow-premium {
-  text-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+  text-shadow: 0 2px 10px rgba(124, 92, 255, 0.3);
 }
 
 .box-shadow-premium {
@@ -580,7 +580,7 @@ input:focus, select:focus, textarea:focus {
   bottom: 0;
   border-radius: inherit;
   padding: 2px;
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, #7c5cff, #7c5cff);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -607,3 +607,44 @@ input:focus, select:focus, textarea:focus {
   max-height: 90vh !important;
   overflow-y: auto !important;
 }
+
+/* ===== Redesign minimalista (2026-12-18) =====
+   Neutros + um acento violeta. Remove brilho/gradiente decorativo e
+   achata sombras; verde/vermelho só como semântica. */
+.glass-card {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: none;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: none;
+}
+.glass-card:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.gradient-text {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: #f5f5f7;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border: none;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+::selection { background: rgba(124, 92, 255, 0.35); }
+:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 2px;
+}
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after {
+  content: "+";
+  float: right;
+  color: #6d4bd8;
+  font-weight: 700;
+}
+details[open] > summary::after { content: "–"; }

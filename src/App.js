@@ -43,6 +43,7 @@ import { WHATSAPP_URL } from './config';
 
 // Code splitting por rota: gráficos (Recharts) e PDF (jsPDF/html2canvas)
 // só baixam quando a página é aberta, não na tela de login.
+const Landing = lazy(() => import('./pages/Landing'));
 const Home = lazy(() => import('./pages/Home'));
 const Entradas = lazy(() => import('./pages/Entradas'));
 const Saidas = lazy(() => import('./pages/Saidas'));
@@ -59,17 +60,17 @@ const MotionBox = motion(Box);
 const MotionFlex = motion(Flex);
 
 const menuItems = [
-  { name: 'Dashboard', path: '/', icon: '📊', gradient: 'linear(to-r, #667eea, #764ba2)' },
-  { name: 'Entradas', path: '/entradas', icon: '💰', gradient: 'linear(to-r, #11998e, #38ef7d)' },
-  { name: 'Saídas', path: '/saidas', icon: '💸', gradient: 'linear(to-r, #ee0979, #ff6a00)' },
-  { name: 'Metas', path: '/metas', icon: '🎯', gradient: 'linear(to-r, #fc4a1a, #f7b733)' },
-  { name: 'Relatórios', path: '/relatorios', icon: '📈', gradient: 'linear(to-r, #4facfe, #00f2fe)' },
-  { name: 'Recorrências', path: '/recorrentes', icon: '🔁', gradient: 'linear(to-r, #a770ef, #cf8bf3)' },
-  { name: 'Orçamentos', path: '/orcamentos', icon: '🧮', gradient: 'linear(to-r, #f7971e, #ffd200)' },
+  { name: 'Dashboard', path: '/dashboard', icon: '📊', gradient: 'linear(to-r, #7c5cff, #7c5cff)' },
+  { name: 'Entradas', path: '/entradas', icon: '💰', gradient: 'linear(to-r, #2fbf71, #2fbf71)' },
+  { name: 'Saídas', path: '/saidas', icon: '💸', gradient: 'linear(to-r, #7c5cff, #7c5cff)' },
+  { name: 'Metas', path: '/metas', icon: '🎯', gradient: 'linear(to-r, #7c5cff, #7c5cff)' },
+  { name: 'Relatórios', path: '/relatorios', icon: '📈', gradient: 'linear(to-r, #7c5cff, #7c5cff)' },
+  { name: 'Recorrências', path: '/recorrentes', icon: '🔁', gradient: 'linear(to-r, #7c5cff, #7c5cff)' },
+  { name: 'Orçamentos', path: '/orcamentos', icon: '🧮', gradient: 'linear(to-r, #7c5cff, #7c5cff)' },
   
 ];
 
-const configItem = { name: 'Configurações', path: '/configuracoes', icon: '⚙️', gradient: 'linear(to-r, #a8edea, #fed6e3)' };
+const configItem = { name: 'Configurações', path: '/configuracoes', icon: '⚙️', gradient: 'linear(to-r, #7c5cff, #7c5cff)' };
 
 // Emoji decorativo: leitor de tela não precisa anunciar "gráfico de barras"
 // antes de cada item do menu.
@@ -80,7 +81,7 @@ const Emoji = ({ children, ...props }) => (
 // Quem já está logado não precisa ver login/cadastro de novo.
 function RotaPublica({ children }) {
   const { currentUser } = useAuth();
-  return currentUser ? <Navigate to="/" replace /> : children;
+  return currentUser ? <Navigate to="/dashboard" replace /> : children;
 }
 
 function PaginaNaoEncontrada() {
@@ -96,8 +97,8 @@ function PaginaNaoEncontrada() {
         </Text>
         <Button
           as={Link}
-          to="/"
-          bgGradient="linear(to-r, #667eea, #764ba2)"
+          to="/dashboard"
+          bgGradient="linear(to-r, #7c5cff, #7c5cff)"
           color="white"
           _hover={{ opacity: 0.9 }}
           borderRadius="xl"
@@ -157,7 +158,7 @@ function Navigation() {
     >
       <Flex
         as="nav"
-        bg="rgba(25, 25, 25, 0.8)"
+        bg="rgba(11, 11, 15, 0.92)"
         backdropFilter="blur(20px)"
         borderBottom="1px solid"
         borderColor="whiteAlpha.200"
@@ -172,7 +173,7 @@ function Navigation() {
         boxShadow="0 8px 32px 0 rgba(0, 0, 0, 0.37)"
       >
         {/* Logo com Gradiente */}
-        <Link to="/">
+        <Link to={currentUser ? "/dashboard" : "/"} aria-label="FinanZas — início">
           <MotionBox
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
@@ -180,8 +181,7 @@ function Navigation() {
             <Text
               fontSize={{ base: "2xl", md: "3xl" }}
               fontWeight="black"
-              bgGradient="linear(to-r, #667eea, #764ba2, #f093fb)"
-              bgClip="text"
+              color="white"
               letterSpacing="tight"
             >
               FinanZas
@@ -204,11 +204,8 @@ function Navigation() {
                   size="md"
                   color={location.pathname === item.path ? 'white' : 'whiteAlpha.700'}
                   fontWeight={location.pathname === item.path ? 'bold' : 'normal'}
-                  bgGradient={location.pathname === item.path ? item.gradient : 'none'}
-                  _hover={{
-                    bgGradient: item.gradient,
-                    transform: 'translateY(-2px)',
-                  }}
+                  bg={location.pathname === item.path ? 'whiteAlpha.200' : 'transparent'}
+                  _hover={{ bg: 'whiteAlpha.150' }}
                   transition="all 0.3s"
                   leftIcon={<Emoji fontSize="lg">{item.icon}</Emoji>}
                   borderRadius="xl"
@@ -232,7 +229,7 @@ function Navigation() {
                 <Avatar
                   size="sm"
                   name={currentUser?.email}
-                  bg="linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
+                  bg="linear-gradient(135deg, #7c5cff 0%, #7c5cff 100%)"
                 />
               </MenuButton>
               <MenuList bg="#2D2D2D" borderColor="whiteAlpha.200">
@@ -260,7 +257,7 @@ function Navigation() {
           <>
             <HStack>
               <Badge
-                bgGradient={currentPath?.gradient}
+                bg="whiteAlpha.200"
                 color="white"
                 px={3}
                 py={1}
@@ -286,7 +283,7 @@ function Navigation() {
             <Drawer isOpen={isOpen} placement="right" onClose={onClose} size="xs">
               <DrawerOverlay backdropFilter="blur(10px)" />
               <DrawerContent 
-                bg="linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" 
+                bg="#111116" 
                 color="white"
                 borderLeft="1px solid"
                 borderColor="whiteAlpha.200"
@@ -298,7 +295,7 @@ function Navigation() {
                       <Avatar
                         size="lg"
                         name={currentUser?.email}
-                        bg="linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
+                        bg="linear-gradient(135deg, #7c5cff 0%, #7c5cff 100%)"
                       />
                       <Text fontSize="sm" color="whiteAlpha.700">
                         {currentUser?.email}
@@ -328,8 +325,8 @@ function Navigation() {
                           justifyContent="flex-start"
                           color={location.pathname === item.path ? 'white' : 'whiteAlpha.700'}
                           fontWeight={location.pathname === item.path ? 'bold' : 'normal'}
-                          bgGradient={location.pathname === item.path ? item.gradient : 'none'}
-                          _hover={{ bgGradient: item.gradient }}
+                          bg={location.pathname === item.path ? 'whiteAlpha.200' : 'transparent'}
+                          _hover={{ bg: 'whiteAlpha.150' }}
                           onClick={onClose}
                           w="100%"
                           h="50px"
@@ -374,104 +371,86 @@ function Navigation() {
   );
 }
 
+function Shell() {
+  const location = useLocation();
+  const { currentUser } = useAuth();
+  const landing = location.pathname === '/' && !currentUser;
+
+  return (
+    <Box minHeight="100vh" bg={landing ? '#fafafa' : '#0b0b0f'} position="relative">
+      {!landing && <Navigation />}
+      <MotionFlex
+        justify="center"
+        align={landing ? 'stretch' : 'center'}
+        px={landing ? 0 : { base: 4, md: 8 }}
+        py={landing ? 0 : 8}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.4 }}
+      >
+        <Suspense fallback={carregandoPagina}>
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/login" element={<RotaPublica><LoginPage /></RotaPublica>} />
+            <Route path="/cadastro" element={<RotaPublica><CadastroPage /></RotaPublica>} />
+            <Route path="/esqueci-senha" element={<RotaPublica><EsqueciSenhaPage /></RotaPublica>} />
+            <Route element={<ProtectedRoutes />}>
+              <Route path="/dashboard" element={<Home />} />
+              <Route path="/entradas" element={<Entradas />} />
+              <Route path="/saidas" element={<Saidas />} />
+              <Route path="/metas" element={<Metas />} />
+              <Route path="/recorrentes" element={<Recorrentes />} />
+              <Route path="/orcamentos" element={<Orcamentos />} />
+              <Route path="/relatorios" element={<Relatorios />} />
+              <Route path="/configuracoes" element={<Configuracoes />} />
+            </Route>
+            <Route path="*" element={<PaginaNaoEncontrada />} />
+          </Routes>
+        </Suspense>
+      </MotionFlex>
+
+      {WHATSAPP_URL && !landing && (
+        <MotionBox
+          position="fixed"
+          bottom={{ base: '20px', md: '40px' }}
+          right={{ base: '20px', md: '40px' }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          <a
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Abrir o bot do FinanZas no WhatsApp"
+          >
+            <Flex
+              w={{ base: '50px', md: '56px' }}
+              h={{ base: '50px', md: '56px' }}
+              bg="#1fa855"
+              borderRadius="full"
+              align="center"
+              justify="center"
+              boxShadow="0 8px 24px rgba(0,0,0,0.35)"
+              transition="all 0.2s"
+            >
+              <Text fontSize={{ base: '24px', md: '28px' }} color="white">
+                <i className="fab fa-whatsapp" aria-hidden="true"></i>
+              </Text>
+            </Flex>
+          </a>
+        </MotionBox>
+      )}
+    </Box>
+  );
+}
+
 function App() {
   return (
-    <Box 
-      minHeight="100vh" 
-      bgGradient="linear(to-br, #0f0c29, #302b63, #24243e)"
-      position="relative"
-      overflow="hidden"
-    >
-      <Box
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.1}
-        bgImage="radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3), transparent 50%), radial-gradient(circle at 80% 80%, rgba(255, 102, 196, 0.3), transparent 50%)"
-        animation="pulse 8s ease-in-out infinite"
-        pointerEvents="none"
-      />
-
-      <Router>
-        <AuthProvider>
-          <Navigation />
-          <MotionFlex 
-            justify="center" 
-            align="center" 
-            px={{ base: 4, md: 8 }} 
-            py={8}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            <Suspense fallback={carregandoPagina}>
-            <Routes>
-              <Route path="/login" element={<RotaPublica><LoginPage /></RotaPublica>} />
-              <Route path="/cadastro" element={<RotaPublica><CadastroPage /></RotaPublica>} />
-              <Route path="/esqueci-senha" element={<RotaPublica><EsqueciSenhaPage /></RotaPublica>} />
-              <Route element={<ProtectedRoutes />}>
-                <Route path="/" element={<Home />} />
-                <Route path="/entradas" element={<Entradas />} />
-                <Route path="/saidas" element={<Saidas />} />
-                <Route path="/metas" element={<Metas />} />
-                <Route path="/recorrentes" element={<Recorrentes />} />
-                <Route path="/orcamentos" element={<Orcamentos />} />
-                <Route path="/relatorios" element={<Relatorios />} />
-                <Route path="/configuracoes" element={<Configuracoes />} />
-              </Route>
-              <Route path="*" element={<PaginaNaoEncontrada />} />
-            </Routes>
-            </Suspense>
-          </MotionFlex>
-        </AuthProvider>
-      </Router>
-
-      {WHATSAPP_URL && (
-      <MotionBox
-        position="fixed"
-        bottom={{ base: "20px", md: "40px" }}
-        right={{ base: "20px", md: "40px" }}
-        whileHover={{ scale: 1.1, rotate: 5 }}
-        whileTap={{ scale: 0.9 }}
-      >
-        <a
-          href={WHATSAPP_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Abrir o bot do FinanZas no WhatsApp"
-        >
-          <Flex
-            w={{ base: "50px", md: "60px" }}
-            h={{ base: "50px", md: "60px" }}
-            bg="linear-gradient(135deg, #25d366 0%, #128c7e 100%)"
-            borderRadius="full"
-            align="center"
-            justify="center"
-            boxShadow="0 8px 32px rgba(37, 211, 102, 0.4)"
-            _hover={{
-              boxShadow: "0 12px 48px rgba(37, 211, 102, 0.6)",
-            }}
-            transition="all 0.3s"
-          >
-            <Text fontSize={{ base: "25px", md: "30px" }}>
-              <i className="fab fa-whatsapp" aria-hidden="true"></i>
-            </Text>
-          </Flex>
-        </a>
-      </MotionBox>
-      )}
-
-      <style>
-        {`
-          @keyframes pulse {
-            0%, 100% { opacity: 0.1; }
-            50% { opacity: 0.2; }
-          }
-        `}
-      </style>
-    </Box>
+    <Router>
+      <AuthProvider>
+        <Shell />
+      </AuthProvider>
+    </Router>
   );
 }
 

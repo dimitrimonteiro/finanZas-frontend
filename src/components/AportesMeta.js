@@ -181,7 +181,7 @@ function AportesMeta({ meta, userId, onChange }) {
           size="sm"
           onClick={abrirModal}
           isDisabled={concluida}
-          bgGradient="linear(to-r, #11998e, #38ef7d)"
+          bgGradient="linear(to-r, #2fbf71, #2fbf71)"
           color="white"
           borderRadius="lg"
           leftIcon={<Text>{concluida ? "✅" : "💰"}</Text>}
@@ -226,7 +226,7 @@ function AportesMeta({ meta, userId, onChange }) {
                   </Text>
                   <Text color="whiteAlpha.700" fontSize="xs">📅 {formatDate(a.data)}</Text>
                 </VStack>
-                <Text color="#38ef7d" fontWeight="bold" fontSize="sm" whiteSpace="nowrap">
+                <Text color="#2fbf71" fontWeight="bold" fontSize="sm" whiteSpace="nowrap">
                   + {formatCurrency(a.valor)}
                 </Text>
                 <Button size="xs" variant="ghost" color="red.300" onClick={() => remover(a)} aria-label="Remover aporte">
@@ -312,7 +312,7 @@ function AportesMeta({ meta, userId, onChange }) {
             <Button
               onClick={salvar}
               isLoading={salvando}
-              bgGradient="linear(to-r, #11998e, #38ef7d)"
+              bgGradient="linear(to-r, #2fbf71, #2fbf71)"
               color="white"
               borderRadius="xl"
             >

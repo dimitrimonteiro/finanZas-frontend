@@ -25,7 +25,7 @@ const campo = {
   borderColor: "whiteAlpha.300",
   _placeholder: { color: "whiteAlpha.500" },
   _hover: { borderColor: "whiteAlpha.400" },
-  _focus: { borderColor: "blue.400", boxShadow: "0 0 0 1px #4facfe" },
+  _focus: { borderColor: "#7c5cff", boxShadow: "0 0 0 1px #7c5cff" },
   size: "lg",
   borderRadius: "xl",
 };
@@ -192,7 +192,7 @@ function InformacoesConta() {
       <Button
         onClick={salvarNome}
         isLoading={salvando === "nome"}
-        bgGradient="linear(to-r, #4facfe, #00f2fe)"
+        bgGradient="linear(to-r, #7c5cff, #7c5cff)"
         color="white"
         borderRadius="xl"
         fontWeight="bold"
@@ -264,7 +264,7 @@ function InformacoesConta() {
           <Button
             onClick={salvarSenha}
             isLoading={salvando === "senha"}
-            bgGradient="linear(to-r, #4facfe, #00f2fe)"
+            bgGradient="linear(to-r, #7c5cff, #7c5cff)"
             color="white"
             borderRadius="xl"
             fontWeight="bold"
