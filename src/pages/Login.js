@@ -96,7 +96,7 @@ function LoginPage() {
   };
 
   return (
-    <Center minH="80vh" w="100%">
+    <Center minH={{ base: '100dvh', md: '80vh' }} w="100%" py={{ base: 3, md: 0 }} sx={{ paddingTop: { base: 'max(0.75rem, env(safe-area-inset-top))' }, paddingBottom: { base: 'max(0.75rem, env(safe-area-inset-bottom))' } }}>
       <MotionBox
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -109,7 +109,7 @@ function LoginPage() {
           borderRadius="3xl"
           border="1px solid"
           borderColor="whiteAlpha.200"
-          p={{ base: 6, md: 10 }}
+          p={{ base: 5, md: 10 }}
           boxShadow="0 8px 32px 0 rgba(0, 0, 0, 0.37)"
           position="relative"
           overflow="hidden"
@@ -125,7 +125,7 @@ function LoginPage() {
             pointerEvents="none"
           />
 
-          <VStack spacing={6} align="stretch" position="relative" zIndex={1}>
+          <VStack spacing={{ base: 3, md: 6 }} align="stretch" position="relative" zIndex={1}>
             <Center>
               <MotionBox
                 whileHover={{ scale: 1.05, rotate: 5 }}
@@ -133,7 +133,7 @@ function LoginPage() {
               >
                 <Image 
                   src="./finanzas_logo.svg" 
-                  width={{ base: "170px", md: "200px" }} 
+                  width={{ base: "96px", md: "200px" }} 
                   alt="FinanZas"
                   filter="drop-shadow(0 0 20px rgba(124, 92, 255, 0.5))"
                 />
@@ -143,7 +143,7 @@ function LoginPage() {
             <VStack spacing={2}>
               <Heading 
                 as="h1" 
-                size={{ base: 'xl', md: '2xl' }} 
+                size={{ base: 'lg', md: '2xl' }} 
                 textAlign="center"
                 bgGradient="linear(to-r, #7c5cff, #7c5cff, #7c5cff)"
                 bgClip="text"
@@ -159,7 +159,7 @@ function LoginPage() {
             <Button
               onClick={handleGoogleLogin}
               isLoading={loading}
-              size="lg"
+              size={{ base: 'md', md: 'lg' }}
               bg="white"
               color="gray.800"
               _hover={{ transform: 'translateY(-2px)', boxShadow: 'xl' }}
@@ -186,7 +186,7 @@ function LoginPage() {
             </HStack>
 
             <form onSubmit={handleEmailLogin}>
-              <VStack spacing={4}>
+              <VStack spacing={{ base: 3, md: 4 }}>
                 <FormControl>
                   <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
                     Email
@@ -206,7 +206,7 @@ function LoginPage() {
                     _placeholder={{ color: 'whiteAlpha.500' }}
                     _hover={{ borderColor: 'whiteAlpha.400' }}
                     _focus={{ borderColor: 'purple.400', boxShadow: '0 0 0 1px #7c5cff' }}
-                    size="lg"
+                    size={{ base: 'md', md: 'lg' }}
                     borderRadius="xl"
                   />
                 </FormControl>
@@ -215,7 +215,7 @@ function LoginPage() {
                   <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
                     Senha
                   </FormLabel>
-                  <InputGroup size="lg">
+                  <InputGroup size={{ base: 'md', md: 'lg' }}>
                     <Input
                       type={showPassword ? 'text' : 'password'}
                       autoComplete="current-password"
@@ -249,7 +249,7 @@ function LoginPage() {
                 <Button 
                   type="submit" 
                   isLoading={loading}
-                  size="lg"
+                  size={{ base: 'md', md: 'lg' }}
                   w="100%"
                   bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                   color="white"
@@ -294,7 +294,7 @@ function LoginPage() {
               </Text>
             </Center>
 
-            <Center pt={4}>
+            <Center pt={4} display={{ base: 'none', md: 'flex' }}>
               <Text fontSize="xs" color="whiteAlpha.700" textAlign="center">
                 Seus dados ficam na sua conta e você pode<br />
                 exportá-los quando quiser em Configurações.

@@ -128,7 +128,7 @@ function CadastroPage() {
   };
 
   return (
-    <Center minH="80vh" w="100%">
+    <Center minH={{ base: '100dvh', md: '80vh' }} w="100%" py={{ base: 3, md: 0 }} sx={{ paddingTop: { base: 'max(0.75rem, env(safe-area-inset-top))' }, paddingBottom: { base: 'max(0.75rem, env(safe-area-inset-bottom))' } }}>
       <MotionBox
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -141,7 +141,7 @@ function CadastroPage() {
           borderRadius="3xl"
           border="1px solid"
           borderColor="whiteAlpha.200"
-          p={{ base: 6, md: 10 }}
+          p={{ base: 5, md: 10 }}
           boxShadow="0 8px 32px 0 rgba(0, 0, 0, 0.37)"
           position="relative"
           overflow="hidden"
@@ -157,7 +157,7 @@ function CadastroPage() {
             pointerEvents="none"
           />
 
-          <VStack spacing={6} align="stretch" position="relative" zIndex={1}>
+          <VStack spacing={{ base: 3, md: 6 }} align="stretch" position="relative" zIndex={1}>
             <Center>
               <MotionBox
                 whileHover={{ scale: 1.05, rotate: 5 }}
@@ -165,7 +165,7 @@ function CadastroPage() {
               >
                 <Image 
                   src="./finanzas_logo.svg" 
-                  width={{ base: "170px", md: "200px" }} 
+                  width={{ base: "80px", md: "200px" }} 
                   alt="FinanZas"
                   filter="drop-shadow(0 0 20px rgba(56, 239, 125, 0.5))"
                 />
@@ -175,7 +175,7 @@ function CadastroPage() {
             <VStack spacing={2}>
               <Heading 
                 as="h1" 
-                size={{ base: 'xl', md: '2xl' }} 
+                size={{ base: 'lg', md: '2xl' }} 
                 textAlign="center"
                 bgGradient="linear(to-r, #2fbf71, #2fbf71)"
                 bgClip="text"
@@ -191,7 +191,7 @@ function CadastroPage() {
             <Button
               onClick={handleGoogleSignup}
               isLoading={loading}
-              size="lg"
+              size={{ base: 'md', md: 'lg' }}
               bg="white"
               color="gray.800"
               _hover={{ transform: 'translateY(-2px)', boxShadow: 'xl' }}
@@ -218,7 +218,7 @@ function CadastroPage() {
             </HStack>
 
             <form onSubmit={handleCadastro}>
-              <VStack spacing={4}>
+              <VStack spacing={{ base: 3, md: 4 }}>
                 <FormControl>
                   <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
                     Email
@@ -237,7 +237,7 @@ function CadastroPage() {
                     _placeholder={{ color: 'whiteAlpha.500' }}
                     _hover={{ borderColor: 'whiteAlpha.400' }}
                     _focus={{ borderColor: 'green.400', boxShadow: '0 0 0 1px #2fbf71' }}
-                    size="lg"
+                    size={{ base: 'md', md: 'lg' }}
                     borderRadius="xl"
                     required
                   />
@@ -247,7 +247,7 @@ function CadastroPage() {
                   <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
                     Senha
                   </FormLabel>
-                  <InputGroup size="lg">
+                  <InputGroup size={{ base: 'md', md: 'lg' }}>
                     <Input
                       type={showPassword ? 'text' : 'password'}
                       autoComplete="new-password"
@@ -282,7 +282,7 @@ function CadastroPage() {
                   <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
                     Confirmar Senha
                   </FormLabel>
-                  <InputGroup size="lg">
+                  <InputGroup size={{ base: 'md', md: 'lg' }}>
                     <Input
                       type={showConfirmPassword ? 'text' : 'password'}
                       autoComplete="new-password"
@@ -313,7 +313,7 @@ function CadastroPage() {
                   </InputGroup>
                 </FormControl>
 
-                <Box w="100%" p={4} bg="rgba(255, 255, 255, 0.05)" borderRadius="xl">
+                <Box w="100%" p={4} bg="rgba(255, 255, 255, 0.05)" borderRadius="xl" display={{ base: 'none', md: 'block' }}>
                   <Text color="whiteAlpha.900" fontSize="sm" fontWeight="semibold" mb={2}>
                     ✨ Ao criar sua conta você terá:
                   </Text>
@@ -340,7 +340,7 @@ function CadastroPage() {
                 <Button 
                   type="submit" 
                   isLoading={loading}
-                  size="lg"
+                  size={{ base: 'md', md: 'lg' }}
                   w="100%"
                   bgGradient="linear(to-r, #2fbf71, #2fbf71)"
                   color="white"
@@ -373,7 +373,7 @@ function CadastroPage() {
               </Text>
             </Center>
 
-            <Center pt={4}>
+            <Center pt={4} display={{ base: 'none', md: 'flex' }}>
               <Text fontSize="xs" color="whiteAlpha.700" textAlign="center">
                 Seus dados ficam na sua conta e você pode<br />
                 exportá-los quando quiser em Configurações.

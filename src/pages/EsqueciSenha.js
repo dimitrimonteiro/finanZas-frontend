@@ -55,7 +55,7 @@ function EsqueciSenhaPage() {
   };
 
   return (
-    <Center minH="80vh" w="100%">
+    <Center minH={{ base: '100dvh', md: '80vh' }} w="100%" py={{ base: 3, md: 0 }} sx={{ paddingTop: { base: 'max(0.75rem, env(safe-area-inset-top))' }, paddingBottom: { base: 'max(0.75rem, env(safe-area-inset-bottom))' } }}>
       <MotionBox
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -68,14 +68,14 @@ function EsqueciSenhaPage() {
           borderRadius="3xl"
           border="1px solid"
           borderColor="whiteAlpha.200"
-          p={{ base: 6, md: 10 }}
+          p={{ base: 5, md: 10 }}
           boxShadow="0 8px 32px 0 rgba(0, 0, 0, 0.37)"
         >
-          <VStack spacing={6} align="stretch">
+          <VStack spacing={{ base: 3, md: 6 }} align="stretch">
             <Center>
               <Image
                 src="./finanzas_logo.svg"
-                width={{ base: "170px", md: "200px" }}
+                width={{ base: "96px", md: "200px" }}
                 alt="FinanZas"
                 filter="drop-shadow(0 0 20px rgba(124, 92, 255, 0.5))"
               />
@@ -100,7 +100,7 @@ function EsqueciSenhaPage() {
             </VStack>
 
             {enviado ? (
-              <VStack spacing={4}>
+              <VStack spacing={{ base: 3, md: 4 }}>
                 <Box p={4} bg="rgba(255, 255, 255, 0.08)" borderRadius="xl">
                   <Text color="whiteAlpha.900" fontSize="sm" textAlign="center">
                     📧 Se existir uma conta com <b>{email}</b>, enviamos um link para redefinir a senha.
@@ -110,7 +110,7 @@ function EsqueciSenhaPage() {
                 <Button
                   as={RouterLink}
                   to="/login"
-                  size="lg"
+                  size={{ base: 'md', md: 'lg' }}
                   w="100%"
                   bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                   color="white"
@@ -123,7 +123,7 @@ function EsqueciSenhaPage() {
               </VStack>
             ) : (
               <form onSubmit={handleSubmit}>
-                <VStack spacing={4}>
+                <VStack spacing={{ base: 3, md: 4 }}>
                   <FormControl isRequired>
                     <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
                       Email
@@ -143,7 +143,7 @@ function EsqueciSenhaPage() {
                       _placeholder={{ color: 'whiteAlpha.500' }}
                       _hover={{ borderColor: 'whiteAlpha.400' }}
                       _focus={{ borderColor: 'purple.400', boxShadow: '0 0 0 1px #7c5cff' }}
-                      size="lg"
+                      size={{ base: 'md', md: 'lg' }}
                       borderRadius="xl"
                     />
                   </FormControl>
@@ -151,7 +151,7 @@ function EsqueciSenhaPage() {
                   <Button
                     type="submit"
                     isLoading={loading}
-                    size="lg"
+                    size={{ base: 'md', md: 'lg' }}
                     w="100%"
                     bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                     color="white"
