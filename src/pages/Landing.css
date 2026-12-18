@@ -219,7 +219,9 @@ html[data-tema="claro"] body { background: #fafafa; }
 .lz-split-visual { position: relative; }
 .lz-ui-card {
   background: var(--lz-card); border: 1px solid var(--lz-border); border-radius: 24px;
-  padding: 28px; box-shadow: 0 30px 70px rgba(0,0,0,.35);
+  /* padding inferior reserva a faixa do balão flutuante: ele nunca cobre
+     a última linha nem o valor dela */
+  padding: 28px 28px 112px; box-shadow: 0 30px 70px rgba(0,0,0,.35);
 }
 .lz[data-tema="claro"] .lz-ui-card { box-shadow: 0 30px 70px rgba(23,23,23,.1); }
 .lz-ui-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--lz-border); font-size: 15px; }
@@ -228,12 +230,17 @@ html[data-tema="claro"] body { background: #fafafa; }
 .lz-ui-pos { color: var(--lz-accent); font-weight: 700; font-variant-numeric: tabular-nums; }
 .lz-ui-neg { font-weight: 700; font-variant-numeric: tabular-nums; }
 .lz-glass-overlap {
-  position: absolute; right: -8px; bottom: -26px; background: var(--lz-glass);
+  position: absolute; right: 18px; bottom: 16px; background: var(--lz-glass);
   border: 1px solid var(--lz-border2); border-radius: 18px; padding: 14px 18px;
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 24px 50px rgba(0,0,0,.35); animation: lz-float 6.5s ease-in-out infinite;
 }
-@media (max-width: 560px) { .lz-glass-overlap { right: 8px; } }
+@media (max-width: 560px) {
+  .lz-glass-overlap { right: 12px; bottom: 12px; padding: 12px 14px; }
+  .lz-ui-card { padding: 22px 22px 104px; }
+  .lz-ui-row { gap: 12px; }
+  .lz-ui-row > span:last-child { flex: none; text-align: right; }
+}
 
 /* Segurança: cards horizontais empilhados */
 .lz-security-list { max-width: 860px; margin: 64px auto 0; display: flex; flex-direction: column; gap: 16px; }

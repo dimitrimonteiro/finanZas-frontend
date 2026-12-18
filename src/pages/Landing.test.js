@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import Landing from "./Landing";
+import Landing, { proximoEstadoHeader } from "./Landing";
 
 jest.mock("@chakra-ui/icons", () => ({
   MoonIcon: () => null,
@@ -54,6 +54,24 @@ function renderLanding() {
     </MemoryRouter>
   );
 }
+
+describe("header no scroll", () => {
+  it("some ao rolar para baixo, só volta ao rolar para cima ou no topo", () => {
+    // descendo: some
+    let e = proximoEstadoHeader(false, 500, 300);
+    expect(e.oculto).toBe(true);
+    // parou de rolar (mesmo y / variação mínima): continua sumido
+    e = proximoEstadoHeader(e.oculto, 502, e.ultimoY);
+    expect(e.oculto).toBe(true);
+    e = proximoEstadoHeader(e.oculto, 500, e.ultimoY);
+    expect(e.oculto).toBe(true);
+    // rolou para cima: volta
+    e = proximoEstadoHeader(e.oculto, 420, e.ultimoY);
+    expect(e.oculto).toBe(false);
+    // no topo: sempre visível
+    expect(proximoEstadoHeader(true, 40, 420).oculto).toBe(false);
+  });
+});
 
 describe("Landing page pública", () => {
   it("mostra a proposta de valor e CTA para cadastro", () => {

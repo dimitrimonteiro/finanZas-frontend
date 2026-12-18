@@ -19,6 +19,16 @@ function temaInicial() {
   return "escuro";
 }
 
+// Header: some ao rolar para baixo e SÓ volta ao rolar para cima (ou no
+// topo). Parar de rolar mantém o estado — nenhum timer/idle o traz de volta.
+export function proximoEstadoHeader(oculto, y, ultimoY) {
+  if (y <= 140) return { oculto: false, ultimoY: y };
+  const delta = y - ultimoY;
+  if (delta > 6) return { oculto: true, ultimoY: y };
+  if (delta < -6) return { oculto: false, ultimoY: y };
+  return { oculto, ultimoY };
+}
+
 function useMovimentoReduzido() {
   const [reduzido, setReduzido] = useState(false);
   useEffect(() => {
@@ -268,9 +278,11 @@ export default function Landing() {
       raf = requestAnimationFrame(() => {
         raf = null;
         const y = window.scrollY;
-        // Header some ao rolar para baixo, volta ao rolar para cima.
-        setHeaderOculto(y > 140 && y > ultimoY + 4);
-        if (Math.abs(y - ultimoY) > 4) ultimoY = y;
+        setHeaderOculto((oculto) => {
+          const proximo = proximoEstadoHeader(oculto, y, ultimoY);
+          ultimoY = proximo.ultimoY;
+          return proximo.oculto;
+        });
         if (parallaxRef.current && !reduzido) {
           const limitado = Math.min(y, 700);
           parallaxRef.current.style.transform = `translateY(${limitado * -0.05}px)`;
