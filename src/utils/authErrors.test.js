@@ -34,9 +34,10 @@ describe("destinoPosLogin", () => {
   });
 
   it("cai no dashboard sem state, com rota de auth ou URL externa", () => {
-    expect(destinoPosLogin(undefined)).toBe("/");
-    expect(destinoPosLogin({ from: { pathname: "/login" } })).toBe("/");
-    expect(destinoPosLogin({ from: "https://exemplo.com" })).toBe("/");
-    expect(destinoPosLogin({ from: "//exemplo.com" })).toBe("/");
+    expect(destinoPosLogin(undefined)).toBe("/dashboard");
+    expect(destinoPosLogin({ from: { pathname: "/login" } })).toBe("/dashboard");
+    expect(destinoPosLogin({ from: "https://exemplo.com" })).toBe("/dashboard");
+    expect(destinoPosLogin({ from: "//exemplo.com" })).toBe("/dashboard");
+    expect(destinoPosLogin({ from: { pathname: "/" } })).toBe("/dashboard");
   });
 });
