@@ -163,9 +163,9 @@ function CadastroPage() {
                 transition={{ duration: 0.3 }}
               >
                 <Image 
-                  src="./finanzas_icon.png" 
-                  boxSize={{ base: "80px", md: "100px" }} 
-                  alt="FinanZas Icon"
+                  src="./finanzas_logo.png" 
+                  width={{ base: "170px", md: "200px" }} 
+                  alt="FinanZas"
                   filter="drop-shadow(0 0 20px rgba(56, 239, 125, 0.5))"
                 />
               </MotionBox>
