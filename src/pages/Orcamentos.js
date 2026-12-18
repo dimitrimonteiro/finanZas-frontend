@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import {
   Box,
   Button,
+  IconButton,
   Input,
   VStack,
   HStack,
@@ -15,6 +16,7 @@ import {
   InputLeftElement,
   Progress,
 } from "@chakra-ui/react";
+import { DeleteIcon } from "@chakra-ui/icons";
 import { motion } from "framer-motion";
 import axios from "axios";
 import { useAuth } from "../auth/AuthContext";
@@ -221,7 +223,7 @@ function Orcamentos() {
               <VStack align="stretch" spacing={3}>
                 <HStack justify="space-between">
                   <HStack>
-                    {cfg.icon && <cfg.icon boxSize={6} aria-hidden="true" />}
+                    {cfg.icon && <cfg.icon boxSize={6} color="white" aria-hidden="true" />}
                     <Text color="white" fontWeight="bold" fontSize="lg">{cfg.label}</Text>
                   </HStack>
                   {limite > 0 && (
@@ -286,7 +288,7 @@ function Orcamentos() {
                     Salvar limite
                   </Button>
                   {limite > 0 && (
-                    <Button size="sm" variant="ghost" color="red.300" onClick={() => removerLimite(key)} borderRadius="lg">></Button>
+                    <IconButton size="sm" variant="ghost" color="red.300" _hover={{ bg: "whiteAlpha.200" }} icon={<DeleteIcon boxSize={5} />} aria-label="Remover orçamento" onClick={() => removerLimite(key)} borderRadius="lg" />
                   )}
                 </HStack>
               </VStack>

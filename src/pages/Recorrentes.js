@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Box,
   Button,
+  IconButton,
   Input,
   VStack,
   HStack,
@@ -33,7 +34,7 @@ import { useAuth } from "../auth/AuthContext";
 import { categoriasSaida } from "../utils/categoriasSaida";
 import { ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
-import { AddIcon, ArrowDownIcon, ArrowUpIcon, CloseIcon, RepeatIcon } from "@chakra-ui/icons";
+import { AddIcon, ArrowDownIcon, ArrowUpIcon, CloseIcon, RepeatIcon, EditIcon, DeleteIcon } from "@chakra-ui/icons";
 
 const MotionBox = motion(Box);
 const BASE_URL = `${API_URL}/recorrentes`;
@@ -385,7 +386,7 @@ function Recorrentes() {
                     borderRadius="xl" align="center" justify="center" fontSize="2xl" flexShrink={0}
                     opacity={r.ativa ? 1 : 0.4}
                   >
-                    {r.tipoTransacao === "entrada" ? <ArrowUpIcon aria-hidden="true" /> : <ArrowDownIcon aria-hidden="true" />}
+                    {r.tipoTransacao === "entrada" ? <ArrowUpIcon boxSize={6} color="white" aria-hidden="true" /> : <ArrowDownIcon boxSize={6} color="white" aria-hidden="true" />}
                   </Flex>
                   <VStack align="start" spacing={1}>
                     <Text color="white" fontWeight="bold" fontSize="lg" opacity={r.ativa ? 1 : 0.5}>
@@ -403,8 +404,8 @@ function Recorrentes() {
                     {r.tipoTransacao === "entrada" ? "+" : "-"} {formatCurrency(r.valor)}
                   </Text>
                   <Switch isChecked={r.ativa} onChange={() => alternarAtiva(r)} colorScheme="purple" size="lg" />
-                  <Button size="sm" bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" onClick={() => iniciarEdicao(r)} borderRadius="lg"></Button>
-                  <Button size="sm" bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" onClick={() => confirmarExclusao(r.id)} borderRadius="lg"></Button>
+                  <IconButton size="sm" variant="ghost" color="gray.200" _hover={{ bg: "whiteAlpha.200" }} icon={<EditIcon boxSize={5} />} aria-label="Editar recorrência" onClick={() => iniciarEdicao(r)} borderRadius="lg" />
+                  <IconButton size="sm" variant="ghost" color="red.300" _hover={{ bg: "whiteAlpha.200" }} icon={<DeleteIcon boxSize={5} />} aria-label="Excluir recorrência" onClick={() => confirmarExclusao(r.id)} borderRadius="lg" />
                 </HStack>
               </Flex>
             </GlassCard>

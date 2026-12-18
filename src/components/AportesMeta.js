@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   Box,
   Button,
+  IconButton,
   Input,
   VStack,
   HStack,
@@ -24,7 +25,7 @@ import {
 } from "@chakra-ui/react";
 import axios from "axios";
 import { API_URL } from "../config";
-import { ArrowUpIcon, CheckCircleIcon } from "@chakra-ui/icons";
+import { ArrowUpIcon, CheckCircleIcon, DeleteIcon } from "@chakra-ui/icons";
 
 const API = `${API_URL}/metas`;
 
@@ -230,7 +231,7 @@ function AportesMeta({ meta, userId, onChange }) {
                 <Text color="#2fbf71" fontWeight="bold" fontSize="sm" whiteSpace="nowrap">
                   + {formatCurrency(a.valor)}
                 </Text>
-                <Button size="xs" variant="ghost" color="red.300" onClick={() => remover(a)} aria-label="Remover aporte">></Button>
+                <IconButton size="sm" variant="ghost" color="red.300" _hover={{ bg: "whiteAlpha.200" }} icon={<DeleteIcon boxSize={5} />} aria-label="Remover aporte" onClick={() => remover(a)} />
               </Flex>
             ))
           )}

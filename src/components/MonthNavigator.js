@@ -57,7 +57,7 @@ function MonthNavigator({ month, year, onChange, gradient = "linear(to-r, #7c5cf
       />
 
       <Box textAlign="center" cursor={!isCurrentMonth() ? "pointer" : "default"} onClick={!isCurrentMonth() ? irParaHoje : undefined}>
-        <Text color="white" fontWeight="bold" fontSize="lg" bg="whiteAlpha.100" bgClip="text">
+        <Text color="white" fontWeight="bold" fontSize="lg">
           {nomesMeses[month]} {year}
         </Text>
         {!isCurrentMonth() && (

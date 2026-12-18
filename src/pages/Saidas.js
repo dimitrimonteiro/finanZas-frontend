@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Box,
   Button,
+  IconButton,
   Input,
   VStack,
   HStack,
@@ -40,7 +41,7 @@ import { parseLocalDate, toISODateLocal, hojeISO } from "../utils/dates";
 import { categoriasSaida, categoriaDe } from "../utils/categoriasSaida";
 import { Sk, ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
-import { AddIcon, CheckCircleIcon, CheckIcon, CloseIcon, EmailIcon } from "@chakra-ui/icons";
+import { AddIcon, CheckCircleIcon, CheckIcon, CloseIcon, EmailIcon, EditIcon, DeleteIcon } from "@chakra-ui/icons";
 
 const MotionBox = motion(Box);
 
@@ -614,7 +615,7 @@ useEffect(() => {
                         fontSize="2xl"
                         flexShrink={0}
                       >
-                        {saida.tipo === "fixa" ? "" : saida.tipo === "aporte" ? "" : ""}
+                        {(() => { const Icone = categoriaDe(saida.categoria).icon; return Icone ? <Icone boxSize={6} color="white" aria-hidden="true" /> : null; })()}
                       </Flex>
                       <VStack align="start" spacing={1}>
                         <Text color="white" fontWeight="bold" fontSize="lg">
@@ -659,24 +660,14 @@ useEffect(() => {
                       >
                         -{formatCurrency(saida.valor)}
                       </Text>
-                      <Button
-                        size="sm"
-                        bgGradient="linear(to-r, #7c5cff, #7c5cff)"
-                        color="white"
-                        _hover={{ transform: "scale(1.05)" }}
-                        onClick={() => iniciarEdicao(saida)}
+                      <IconButton size="sm" variant="ghost" color="gray.200" _hover={{ bg: "whiteAlpha.200" }} icon={<EditIcon boxSize={5} />} aria-label="Editar saída" onClick={() => iniciarEdicao(saida)}
                         isDisabled={Boolean(saida.metaId)}
                         borderRadius="lg"
-                      >></Button>
-                      <Button
-                        size="sm"
-                        bgGradient="linear(to-r, #7c5cff, #7c5cff)"
-                        color="white"
-                        _hover={{ transform: "scale(1.05)" }}
-                        onClick={() => confirmarExclusao(saida.id)}
+                       />
+                      <IconButton size="sm" variant="ghost" color="red.300" _hover={{ bg: "whiteAlpha.200" }} icon={<DeleteIcon boxSize={5} />} aria-label="Excluir saída" onClick={() => confirmarExclusao(saida.id)}
                         isDisabled={Boolean(saida.metaId)}
                         borderRadius="lg"
-                      >></Button>
+                       />
                     </HStack>
                   </Flex>
                 </GlassCard>

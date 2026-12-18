@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Box,
   Button,
+  IconButton,
   Input,
   VStack,
   HStack,
@@ -38,7 +39,7 @@ import { ptBR } from "date-fns/locale";
 import { parseLocalDate, toISODateLocal, hojeISO } from "../utils/dates";
 import { Sk, ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
-import { AddIcon, ArrowUpIcon, CheckCircleIcon, CheckIcon, CloseIcon, EmailIcon, StarIcon, TriangleUpIcon, ViewIcon } from "@chakra-ui/icons";
+import { AddIcon, ArrowUpIcon, CheckCircleIcon, CheckIcon, CloseIcon, EmailIcon, StarIcon, TriangleUpIcon, ViewIcon, EditIcon, DeleteIcon } from "@chakra-ui/icons";
 
 const MotionBox = motion(Box);
 
@@ -86,7 +87,7 @@ const categoriaConfig = {
   freelance: { icon: ViewIcon, label: "Freelance", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
   investimento: { icon: TriangleUpIcon, label: "Investimento", gradient: "linear(to-r, #2fbf71, #2fbf71)", color: "#2fbf71" },
   presente: { icon: StarIcon, label: "Presente", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
-  reembolso: { icon: "↩️", label: "Reembolso", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
+  reembolso: { icon: CheckCircleIcon, label: "Reembolso", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
   outros: { icon: ArrowUpIcon, label: "Outros", gradient: "linear(to-r, #7c5cff, #7c5cff)", color: "#7c5cff" },
 };
 
@@ -577,7 +578,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                         fontSize="2xl"
                         flexShrink={0}
                       >
-                        {(() => { const Icone = (categoriaConfig[entrada.categoria] || categoriaConfig.outros).icon; return Icone ? <Icone boxSize={6} aria-hidden="true" /> : null; })()}
+                        {(() => { const Icone = (categoriaConfig[entrada.categoria] || categoriaConfig.outros).icon; return Icone ? <Icone boxSize={6} color="white" aria-hidden="true" /> : null; })()}
                       </Flex>
                       <VStack align="start" spacing={1}>
                         <Text color="white" fontWeight="bold" fontSize="lg">
@@ -612,22 +613,12 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                       >
                         {formatCurrency(entrada.valor)}
                       </Text>
-                      <Button
-                        size="sm"
-                        bgGradient="linear(to-r, #7c5cff, #7c5cff)"
-                        color="white"
-                        _hover={{ transform: "scale(1.05)" }}
-                        onClick={() => iniciarEdicao(entrada)}
+                      <IconButton size="sm" variant="ghost" color="gray.200" _hover={{ bg: "whiteAlpha.200" }} icon={<EditIcon boxSize={5} />} aria-label="Editar entrada" onClick={() => iniciarEdicao(entrada)}
                         borderRadius="lg"
-                      >></Button>
-                      <Button
-                        size="sm"
-                        bgGradient="linear(to-r, #7c5cff, #7c5cff)"
-                        color="white"
-                        _hover={{ transform: "scale(1.05)" }}
-                        onClick={() => confirmarExclusao(entrada.id)}
+                       />
+                      <IconButton size="sm" variant="ghost" color="red.300" _hover={{ bg: "whiteAlpha.200" }} icon={<DeleteIcon boxSize={5} />} aria-label="Excluir entrada" onClick={() => confirmarExclusao(entrada.id)}
                         borderRadius="lg"
-                      >></Button>
+                       />
                     </HStack>
                   </Flex>
                 </GlassCard>

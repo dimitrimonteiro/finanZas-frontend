@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Box,
   Button,
+  IconButton,
   Input,
   VStack,
   HStack,
@@ -37,7 +38,7 @@ import AportesMeta from "../components/AportesMeta";
 import { parseLocalDate } from "../utils/dates";
 import { Sk, ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
-import { AddIcon, CheckCircleIcon, CheckIcon, CloseIcon, ExternalLinkIcon, StarIcon, TriangleUpIcon } from "@chakra-ui/icons";
+import { AddIcon, CheckCircleIcon, CheckIcon, CloseIcon, ExternalLinkIcon, StarIcon, TriangleUpIcon, EditIcon, DeleteIcon } from "@chakra-ui/icons";
 
 const MotionBox = motion(Box);
 
@@ -580,7 +581,7 @@ function Metas() {
                           flexShrink={0}
                           boxShadow={`0 4px 12px ${config.color}40`}
                         >
-                          {config.icon && <config.icon boxSize={7} aria-hidden="true" />}
+                          {config.icon && <config.icon boxSize={7} color="white" aria-hidden="true" />}
                         </Flex>
                         <VStack align="start" spacing={1}>
                           <Text color="white" fontWeight="bold" fontSize="xl">
@@ -612,22 +613,12 @@ function Metas() {
                       </HStack>
 
                       <HStack spacing={2}>
-                        <Button
-                          size="sm"
-                          bgGradient="linear(to-r, #7c5cff, #7c5cff)"
-                          color="white"
-                          _hover={{ transform: "scale(1.05)" }}
-                          onClick={() => iniciarEdicao(meta)}
+                        <IconButton size="sm" variant="ghost" color="gray.200" _hover={{ bg: "whiteAlpha.200" }} icon={<EditIcon boxSize={5} />} aria-label="Editar meta" onClick={() => iniciarEdicao(meta)}
                           borderRadius="lg"
-                        >></Button>
-                        <Button
-                          size="sm"
-                          bgGradient="linear(to-r, #7c5cff, #7c5cff)"
-                          color="white"
-                          _hover={{ transform: "scale(1.05)" }}
-                          onClick={() => confirmarExclusao(meta.id)}
+                         />
+                        <IconButton size="sm" variant="ghost" color="red.300" _hover={{ bg: "whiteAlpha.200" }} icon={<DeleteIcon boxSize={5} />} aria-label="Excluir meta" onClick={() => confirmarExclusao(meta.id)}
                           borderRadius="lg"
-                        >></Button>
+                         />
                       </HStack>
                     </Flex>
 
