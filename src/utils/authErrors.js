@@ -9,7 +9,7 @@ const MENSAGENS = {
   "auth/invalid-email": "E-mail inválido. Confira o endereço digitado.",
   "auth/email-already-in-use":
     "Este e-mail já tem conta. Faça login ou use “Esqueci minha senha”.",
-  "auth/weak-password": "Senha fraca demais. Use no mínimo 8 caracteres, com letras e números.",
+  "auth/weak-password": "Senha fraca demais. Use no mínimo 10 caracteres, com maiúscula, minúscula e número.",
   "auth/too-many-requests":
     "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.",
   "auth/network-request-failed":

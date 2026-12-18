@@ -71,7 +71,12 @@ export const AuthProvider = ({ children }) => {
   const [, setVersion] = useState(0);
   const refreshUser = () => setVersion((v) => v + 1);
 
-  const resetPassword = (email) => sendPasswordResetEmail(auth, email);
+  const resetPassword = (email) =>
+    sendPasswordResetEmail(auth, email, {
+      // Depois de redefinir na página do Firebase, volta para o login do app.
+      url: `${window.location.origin}/login`,
+      handleCodeInApp: false,
+    });
 
   const atualizarNome = async (nome) => {
     await updateProfile(auth.currentUser, { displayName: nome });

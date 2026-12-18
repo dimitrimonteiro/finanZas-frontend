@@ -17,6 +17,7 @@ import {
 } from "@chakra-ui/react";
 import { ViewIcon, ViewOffIcon } from "@chakra-ui/icons";
 import { useAuth } from "../auth/AuthContext";
+import { senhaValida, MENSAGEM_POLITICA_SENHA } from "../utils/senha";
 
 const campo = {
   color: "white",
@@ -32,7 +33,6 @@ const campo = {
 
 const rotulo = { color: "whiteAlpha.900", fontSize: "sm", fontWeight: "semibold" };
 
-const senhaValida = (s) => s.length >= 8 && /[A-Za-z]/.test(s) && /\d/.test(s);
 
 const mensagemErro = (error) => {
   switch (error.code) {
@@ -115,7 +115,7 @@ function InformacoesConta() {
       return;
     }
     if (!senhaValida(novaSenha)) {
-      aviso("⚠️ Senha fraca", "warning", "Use no mínimo 8 caracteres, com letras e números.");
+      aviso("⚠️ Senha fraca", "warning", MENSAGEM_POLITICA_SENHA);
       return;
     }
     if (novaSenha !== confirmar) {
@@ -255,7 +255,7 @@ function InformacoesConta() {
           </FormControl>
           <FormControl>
             <FormLabel {...rotulo}>Nova senha</FormLabel>
-            {campoSenha(novaSenha, setNovaSenha, "Mínimo 8 caracteres, com letras e números")}
+            {campoSenha(novaSenha, setNovaSenha, "Mínimo 10 caracteres, maiúscula, minúscula e número")}
           </FormControl>
           <FormControl>
             <FormLabel {...rotulo}>Confirmar nova senha</FormLabel>

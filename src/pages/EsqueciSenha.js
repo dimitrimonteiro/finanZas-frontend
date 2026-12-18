@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   Button,
@@ -11,6 +11,7 @@ import {
   Center,
   Image,
   Link as ChakraLink,
+  FormErrorMessage,
   useToast,
 } from '@chakra-ui/react';
 import { Link as RouterLink } from 'react-router-dom';
@@ -24,22 +25,37 @@ function EsqueciSenhaPage() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [enviado, setEnviado] = useState(false);
+  const [erroEmail, setErroEmail] = useState('');
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return undefined;
+    const id = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(id);
+  }, [cooldown]);
   const toast = useToast();
   const { resetPassword } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading || cooldown > 0) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErroEmail('Confira o e-mail digitado — parece incompleto.');
+      return;
+    }
+    setErroEmail('');
     setLoading(true);
     try {
       await resetPassword(email.trim());
       setEnviado(true);
+      setCooldown(60);
     } catch (error) {
       // Só e-mail malformado e limite de tentativas viram aviso; qualquer
       // outro resultado mostra a mesma tela de "enviado" para não revelar
       // se o e-mail tem conta.
-      if (error.code === 'auth/invalid-email' || error.code === 'auth/too-many-requests') {
+      if (['auth/invalid-email', 'auth/too-many-requests', 'auth/network-request-failed'].includes(error.code)) {
         toast({
-          title: error.code === 'auth/invalid-email' ? '⚠️ E-mail inválido' : '⏳ Muitas tentativas',
+          title: error.code === 'auth/invalid-email' ? 'E-mail inválido' : error.code === 'auth/network-request-failed' ? 'Sem conexão' : 'Muitas tentativas',
           description: mensagemErroAuth(error),
           status: 'warning',
           duration: 4000,
@@ -48,6 +64,7 @@ function EsqueciSenhaPage() {
         });
       } else {
         setEnviado(true);
+        setCooldown(60);
       }
     } finally {
       setLoading(false);
@@ -110,6 +127,17 @@ function EsqueciSenhaPage() {
                   </Text>
                 </Box>
                 <Button
+                  variant="ghost"
+                  color="purple.300"
+                  size="sm"
+                  isDisabled={cooldown > 0 || loading}
+                  isLoading={loading}
+                  onClick={() => { setEnviado(false); }}
+                  _hover={{ color: 'purple.200' }}
+                >
+                  {cooldown > 0 ? `Reenviar e-mail em ${cooldown}s` : 'Não chegou? Reenviar e-mail'}
+                </Button>
+                <Button
                   as={RouterLink}
                   to="/login"
                   size={{ base: 'md', md: 'lg' }}
@@ -126,7 +154,7 @@ function EsqueciSenhaPage() {
             ) : (
               <form onSubmit={handleSubmit}>
                 <VStack spacing={{ base: 2, md: 3 }}>
-                  <FormControl isRequired>
+                  <FormControl isRequired isInvalid={!!erroEmail}>
                     <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
                       Email
                     </FormLabel>
@@ -136,7 +164,7 @@ function EsqueciSenhaPage() {
                       inputMode="email"
                       required
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => { setEmail(e.target.value); setErroEmail(''); }}
                       placeholder="seu@email.com"
                       color="white"
                       bg="rgba(255, 255, 255, 0.05)"
@@ -148,11 +176,13 @@ function EsqueciSenhaPage() {
                       size={{ base: 'md', md: 'lg' }}
                       borderRadius="xl"
                     />
+                    {erroEmail && <FormErrorMessage>{erroEmail}</FormErrorMessage>}
                   </FormControl>
 
                   <Button
                     type="submit"
                     isLoading={loading}
+                    loadingText="Enviando…"
                     size={{ base: 'md', md: 'lg' }}
                     w="100%"
                     bgGradient="linear(to-r, #7c5cff, #7c5cff)"

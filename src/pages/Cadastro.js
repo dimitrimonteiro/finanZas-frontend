@@ -27,6 +27,7 @@ import { motion } from 'framer-motion';
 import { useAuth } from '../auth/AuthContext';
 import { mensagemErroAuth } from '../utils/authErrors';
 import { destinoPosLogin } from '../utils/rotas';
+import { senhaValida, REQUISITOS_SENHA, MENSAGEM_POLITICA_SENHA } from '../utils/senha';
 
 const MotionBox = motion(Box);
 
@@ -58,10 +59,10 @@ function CadastroPage() {
       return;
     }
 
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    if (!senhaValida(password)) {
       toast({
         title: '⚠️ Senha fraca',
-        description: 'Use no mínimo 8 caracteres, com letras e números.',
+        description: MENSAGEM_POLITICA_SENHA,
         status: 'warning',
         duration: 3000,
         isClosable: true,
@@ -275,6 +276,17 @@ function CadastroPage() {
                     </InputRightElement>
                   </InputGroup>
                 </FormControl>
+
+                {password && (
+                  <List spacing={1} aria-label="Requisitos da senha">
+                    {REQUISITOS_SENHA.map((r) => (
+                      <ListItem key={r.id} fontSize="xs" color={r.ok(password) ? 'green.300' : 'whiteAlpha.600'}>
+                        <ListIcon as={CheckCircleIcon} color={r.ok(password) ? 'green.400' : 'whiteAlpha.400'} />
+                        {r.rotulo}
+                      </ListItem>
+                    ))}
+                  </List>
+                )}
 
                 <FormControl>
                   <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">
