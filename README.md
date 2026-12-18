@@ -77,7 +77,7 @@ The app runs at `http://localhost:3000`.
 
 | Variable | Description |
 |---|---|
-| `REACT_APP_API_URL` | Backend API base URL, including the `/api` suffix. Defaults to `http://localhost:8080/api` in development and the production Render URL in production builds. Committed `.env.development` / `.env.production` files set it explicitly. |
+| `REACT_APP_API_URL` | Backend API base URL, including the `/api` suffix. Defaults to `http://localhost:8080/api` in development and the production Fly.io URL in production builds. Committed `.env.development` / `.env.production` files set it explicitly. |
 | `REACT_APP_WHATSAPP_NUMBER` | WhatsApp number of the FinanZas bot, digits only with country + area code (e.g. `5511999999999`). When unset, every WhatsApp shortcut/button is hidden instead of pointing at a hardcoded number. |
 
 See `.env.example`.
