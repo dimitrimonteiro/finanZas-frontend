@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Box,
   Button,
@@ -15,6 +15,7 @@ import {
 import { Link as RouterLink, Navigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { WHATSAPP_URL } from "../config";
+import "./Landing.css";
 
 // Landing page pública (rota "/"). Claims honestas: só o que o produto faz
 // hoje — sem usuários, depoimentos ou preços inventados. O plano pago ainda
@@ -23,6 +24,52 @@ const ACENTO = "#6d4bd8"; // violeta da logo, escurecido p/ contraste AA no bran
 const TEXTO = "#17171c";
 const SUAVE = "#5b5b66";
 const BORDA = "#e7e7ec";
+
+function useMovimentoReduzido() {
+  const [reduzido, setReduzido] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return undefined;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduzido(mq.matches);
+    const ouvir = (e) => setReduzido(e.matches);
+    if (mq.addEventListener) mq.addEventListener("change", ouvir);
+    return () => mq.removeEventListener && mq.removeEventListener("change", ouvir);
+  }, []);
+  return reduzido;
+}
+
+// Revela ao entrar na tela (uma vez), com atraso opcional p/ escalonar.
+function Reveal({ children, atraso = 0, className = "" }) {
+  const ref = useRef(null);
+  const [visivel, setVisivel] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setVisivel(true);
+      return undefined;
+    }
+    const obs = new IntersectionObserver(
+      (entradas) => {
+        if (entradas.some((e) => e.isIntersecting)) {
+          setVisivel(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className={`lz-reveal ${visivel ? "is-visible" : ""} ${className}`}
+      style={{ transitionDelay: `${atraso}ms`, height: "100%" }}
+    >
+      {children}
+    </div>
+  );
+}
 
 const recursos = [
   {
@@ -95,10 +142,10 @@ const perguntas = [
   },
 ];
 
-function Bolha({ de, children }) {
+function Bolha({ de, children, visivel = true }) {
   const usuario = de === "usuario";
   return (
-    <Flex justify={usuario ? "flex-end" : "flex-start"}>
+    <Flex justify={usuario ? "flex-end" : "flex-start"} className={`lz-bubble ${visivel ? "is-visible" : ""}`} aria-hidden={!visivel}>
       <Box
         maxW="85%"
         bg={usuario ? "#e7f6ec" : "white"}
@@ -122,8 +169,9 @@ function Bolha({ de, children }) {
 
 function Secao({ id, rotulo, titulo, children }) {
   return (
-    <Box as="section" id={id} py={{ base: 14, md: 20 }}>
+    <Box as="section" id={id} className="lz-anchor" py={{ base: 14, md: 20 }}>
       <Container maxW="6xl">
+        <Reveal>
         <VStack align="flex-start" spacing={3} mb={10}>
           <Text
             fontSize="xs"
@@ -144,14 +192,161 @@ function Secao({ id, rotulo, titulo, children }) {
             {titulo}
           </Heading>
         </VStack>
+        </Reveal>
         {children}
       </Container>
     </Box>
   );
 }
 
+const conversa = [
+  { de: "usuario", conteudo: "gastei 42,90 no mercado" },
+  { de: "bot", conteudo: (<>Registrado ✓<br /><strong>− R$ 42,90</strong> · Alimentação · hoje</>) },
+  { de: "usuario", conteudo: "recebi 2 mil e 500 de salário" },
+  { de: "bot", conteudo: (<>Registrado ✓<br /><strong>+ R$ 2.500,00</strong> · Salário · hoje</>) },
+  { de: "usuario", conteudo: "paguei a luz, 187" },
+  { de: "bot", conteudo: (<>Registrado ✓<br /><strong>− R$ 187,00</strong> · Moradia · hoje</>) },
+];
+const SALDO_FINAL = 2270.1;
+
+function DemonstracaoChat() {
+  const reduzido = useMovimentoReduzido();
+  // passo = quantas mensagens já apareceram; entre usuário e bot há "digitando"
+  const [passo, setPasso] = useState(0);
+  const [saldo, setSaldo] = useState(0);
+
+  useEffect(() => {
+    if (reduzido) {
+      setPasso(conversa.length);
+      setSaldo(SALDO_FINAL);
+      return undefined;
+    }
+    let timer;
+    if (passo < conversa.length) {
+      const proximaEhBot = conversa[passo].de === "bot";
+      timer = setTimeout(() => setPasso((v) => v + 1), proximaEhBot ? 1150 : 750);
+    } else {
+      timer = setTimeout(() => {
+        setPasso(0);
+        setSaldo(0);
+      }, 5200);
+    }
+    return () => clearTimeout(timer);
+  }, [passo, reduzido]);
+
+  useEffect(() => {
+    if (reduzido || passo < conversa.length) return undefined;
+    let raf;
+    const inicio = performance.now();
+    const duracao = 1300;
+    const animar = (agora) => {
+      const t = Math.min((agora - inicio) / duracao, 1);
+      setSaldo(SALDO_FINAL * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) raf = requestAnimationFrame(animar);
+    };
+    raf = requestAnimationFrame(animar);
+    return () => cancelAnimationFrame(raf);
+  }, [passo, reduzido]);
+
+  const digitando = !reduzido && passo < conversa.length && conversa[passo].de === "bot";
+  const saldoTexto = saldo.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
+
+  return (
+    <Box
+      bg="white"
+      border="1px solid"
+      borderColor={BORDA}
+      borderRadius="3xl"
+      p={{ base: 5, md: 7 }}
+      boxShadow="0 24px 60px rgba(23,23,28,0.08)"
+      aria-label="Exemplo de conversa com o FinanZas no WhatsApp"
+    >
+      <HStack spacing={3} pb={5} borderBottom="1px solid" borderColor={BORDA}>
+        <Image src="/finanzas_icon.svg" alt="" boxSize="40px" />
+        <Box>
+          <Text fontWeight="bold" lineHeight="1.2">FinanZas</Text>
+          <Text fontSize="sm" color={SUAVE}>
+            {digitando ? "digitando…" : "registrando pelo WhatsApp"}
+          </Text>
+        </Box>
+      </HStack>
+      {/* Altura reservada: mensagens já estão no DOM, só a opacidade muda */}
+      <VStack align="stretch" spacing={3} py={5} position="relative">
+        {conversa.map((msg, i) => (
+          <Bolha key={i} de={msg.de} visivel={i < passo}>
+            {msg.conteudo}
+          </Bolha>
+        ))}
+        <Flex
+          justify="flex-start"
+          className={`lz-bubble ${digitando ? "is-visible" : ""}`}
+          aria-hidden="true"
+          position="absolute"
+          bottom={5}
+          left={0}
+        >
+          <HStack
+            spacing={1.5}
+            bg="white"
+            border="1px solid"
+            borderColor={BORDA}
+            borderRadius="2xl"
+            borderBottomLeftRadius="sm"
+            px={4}
+            py={3.5}
+          >
+            <span className="lz-typing-dot" />
+            <span className="lz-typing-dot" />
+            <span className="lz-typing-dot" />
+          </HStack>
+        </Flex>
+      </VStack>
+      <Box bg="#fafafa" border="1px solid" borderColor={BORDA} borderRadius="2xl" p={5}>
+        <Flex justify="space-between" align="baseline">
+          <Text color={SUAVE} fontSize="sm">Saldo do mês</Text>
+          <Text
+            fontWeight="extrabold"
+            fontSize="2xl"
+            letterSpacing="tight"
+            sx={{ fontVariantNumeric: "tabular-nums" }}
+            aria-label="Saldo do mês: R$ 2.270,10"
+          >
+            <span aria-hidden="true">{saldoTexto}</span>
+          </Text>
+        </Flex>
+        <Box mt={4} h="8px" bg="#ececf1" borderRadius="full" overflow="hidden">
+          <Box
+            className="lz-progress"
+            h="100%"
+            w={passo >= conversa.length ? "72%" : "0%"}
+            bg={ACENTO}
+            borderRadius="full"
+          />
+        </Box>
+        <Text mt={2} fontSize="sm" color={SUAVE}>
+          Dentro do orçamento de alimentação
+        </Text>
+      </Box>
+    </Box>
+  );
+}
+
 export default function Landing() {
   const { currentUser } = useAuth();
+  const [rolou, setRolou] = useState(false);
+  useEffect(() => {
+    document.documentElement.classList.add("lz-smooth");
+    const aoRolar = () => setRolou(window.scrollY > 8);
+    aoRolar();
+    window.addEventListener("scroll", aoRolar, { passive: true });
+    return () => {
+      document.documentElement.classList.remove("lz-smooth");
+      window.removeEventListener("scroll", aoRolar);
+    };
+  }, []);
   if (currentUser) return <Navigate to="/dashboard" replace />;
 
   return (
@@ -166,6 +361,7 @@ export default function Landing() {
         backdropFilter="blur(12px)"
         borderBottom="1px solid"
         borderColor={BORDA}
+        className={`lz-header ${rolou ? "is-scrolled" : ""}`}
       >
         <Container maxW="6xl">
           <Flex h="72px" align="center" justify="space-between" gap={4}>
@@ -202,6 +398,7 @@ export default function Landing() {
                 to="/cadastro"
                 bg={ACENTO}
                 color="white"
+                className="lz-cta"
                 _hover={{ bg: "#5d3fc4" }}
                 borderRadius="full"
                 px={6}
@@ -214,7 +411,10 @@ export default function Landing() {
       </Box>
 
       {/* Hero */}
-      <Container maxW="6xl" as="main">
+      <Box position="relative" overflow="hidden">
+        <div className="lz-blob" style={{ width: 420, height: 420, top: -160, right: -80, background: "rgba(124,92,255,0.16)" }} aria-hidden="true" />
+        <div className="lz-blob" style={{ width: 340, height: 340, bottom: -140, left: -100, background: "rgba(18,183,106,0.12)", animationDelay: "-6s" }} aria-hidden="true" />
+      <Container maxW="6xl" as="main" position="relative">
         <SimpleGrid
           columns={{ base: 1, lg: 2 }}
           spacing={{ base: 12, lg: 16 }}
@@ -223,30 +423,35 @@ export default function Landing() {
         >
           <VStack align="flex-start" spacing={6}>
             <Image
+              className="lz-hero-item lz-logo-float"
+              style={{ animationDelay: "0.05s" }}
               src="/finanzas_logo.svg"
               alt="FinanZas"
               w={{ base: "180px", md: "220px" }}
             />
             <Heading
+              className="lz-hero-item"
+              style={{ animationDelay: "0.18s" }}
               as="h1"
               fontSize={{ base: "4xl", md: "6xl" }}
               lineHeight="1.05"
               letterSpacing="tight"
             >
-              Seu dinheiro, registrado em segundos.
+              Seu dinheiro, registrado em <span className="lz-gradient-text">segundos.</span>
             </Heading>
-            <Text fontSize={{ base: "lg", md: "xl" }} color={SUAVE} lineHeight="1.6">
+            <Text className="lz-hero-item" style={{ animationDelay: "0.32s" }} fontSize={{ base: "lg", md: "xl" }} color={SUAVE} lineHeight="1.6">
               Controle financeiro pessoal sem planilha: lance gastos e ganhos
               escrevendo em português — no painel ou pelo WhatsApp — e veja o
               mês inteiro com clareza.
             </Text>
-            <Stack direction={{ base: "column", sm: "row" }} spacing={3} w={{ base: "100%", sm: "auto" }}>
+            <Stack className="lz-hero-item" style={{ animationDelay: "0.46s" }} direction={{ base: "column", sm: "row" }} spacing={3} w={{ base: "100%", sm: "auto" }}>
               <Button
                 as={RouterLink}
                 to="/cadastro"
                 size="lg"
                 bg={ACENTO}
                 color="white"
+                className="lz-cta"
                 _hover={{ bg: "#5d3fc4" }}
                 borderRadius="full"
                 px={8}
@@ -285,72 +490,29 @@ export default function Landing() {
                 </Button>
               )}
             </Stack>
-            <HStack spacing={5} flexWrap="wrap" color={SUAVE} fontSize="sm">
+            <HStack className="lz-hero-item" style={{ animationDelay: "0.6s" }} spacing={5} flexWrap="wrap" color={SUAVE} fontSize="sm">
               <Text>✓ Sem conectar banco</Text>
               <Text>✓ Sem cartão de crédito</Text>
               <Text>✓ Exporte seus dados</Text>
             </HStack>
           </VStack>
 
-          {/* Demonstração da conversa */}
-          <Box
-            bg="white"
-            border="1px solid"
-            borderColor={BORDA}
-            borderRadius="3xl"
-            p={{ base: 5, md: 7 }}
-            boxShadow="0 24px 60px rgba(23,23,28,0.08)"
-            aria-label="Exemplo de conversa com o FinanZas no WhatsApp"
-          >
-            <HStack spacing={3} pb={5} borderBottom="1px solid" borderColor={BORDA}>
-              <Image src="/finanzas_icon.svg" alt="" boxSize="40px" />
-              <Box>
-                <Text fontWeight="bold" lineHeight="1.2">FinanZas</Text>
-                <Text fontSize="sm" color={SUAVE}>registrando pelo WhatsApp</Text>
-              </Box>
-            </HStack>
-            <VStack align="stretch" spacing={3} py={5}>
-              <Bolha de="usuario">gastei 42,90 no mercado</Bolha>
-              <Bolha de="bot">
-                Registrado ✓<br />
-                <strong>− R$ 42,90</strong> · Alimentação · hoje
-              </Bolha>
-              <Bolha de="usuario">recebi 2 mil e 500 de salário</Bolha>
-              <Bolha de="bot">
-                Registrado ✓<br />
-                <strong>+ R$ 2.500,00</strong> · Salário · hoje
-              </Bolha>
-              <Bolha de="usuario">paguei a luz, 187</Bolha>
-              <Bolha de="bot">
-                Registrado ✓<br />
-                <strong>− R$ 187,00</strong> · Moradia · hoje
-              </Bolha>
-            </VStack>
-            <Box bg="#fafafa" border="1px solid" borderColor={BORDA} borderRadius="2xl" p={5}>
-              <Flex justify="space-between" align="baseline">
-                <Text color={SUAVE} fontSize="sm">Saldo do mês</Text>
-                <Text fontWeight="extrabold" fontSize="2xl" letterSpacing="tight">
-                  R$ 2.270,10
-                </Text>
-              </Flex>
-              <Box mt={4} h="8px" bg="#ececf1" borderRadius="full" overflow="hidden">
-                <Box h="100%" w="72%" bg={ACENTO} borderRadius="full" />
-              </Box>
-              <Text mt={2} fontSize="sm" color={SUAVE}>
-                Dentro do orçamento de alimentação
-              </Text>
-            </Box>
-          </Box>
+          <div className="lz-hero-chat">
+            <DemonstracaoChat />
+          </div>
         </SimpleGrid>
       </Container>
+      </Box>
 
       {/* Recursos */}
       <Box bg="white" borderTop="1px solid" borderBottom="1px solid" borderColor={BORDA}>
         <Secao id="recursos" rotulo="Recursos" titulo="Tudo que você precisa. Nada que atrapalhe.">
           <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={5}>
-            {recursos.map((r) => (
+            {recursos.map((r, i) => (
+              <Reveal key={r.titulo} atraso={i * 90}>
               <Box
-                key={r.titulo}
+                className="lz-card"
+                h="100%"
                 border="1px solid"
                 borderColor={BORDA}
                 borderRadius="2xl"
@@ -364,6 +526,7 @@ export default function Landing() {
                   {r.texto}
                 </Text>
               </Box>
+              </Reveal>
             ))}
           </SimpleGrid>
         </Secao>
@@ -373,7 +536,8 @@ export default function Landing() {
       <Secao id="como-funciona" rotulo="Como funciona" titulo="Três passos e o mês fica claro.">
         <SimpleGrid columns={{ base: 1, md: 3 }} spacing={5}>
           {passos.map((p, i) => (
-            <Box key={p.titulo} p={7} borderRadius="2xl" bg="white" border="1px solid" borderColor={BORDA}>
+            <Reveal key={p.titulo} atraso={i * 120}>
+            <Box className="lz-card" h="100%" p={7} borderRadius="2xl" bg="white" border="1px solid" borderColor={BORDA}>
               <Text
                 fontSize="sm"
                 fontWeight="extrabold"
@@ -390,6 +554,7 @@ export default function Landing() {
                 {p.texto}
               </Text>
             </Box>
+            </Reveal>
           ))}
         </SimpleGrid>
       </Secao>
@@ -416,11 +581,13 @@ export default function Landing() {
                 ["Sem acesso ao banco", "Nenhuma credencial bancária é pedida, vista ou guardada."],
                 ["Conta protegida", "Login com e-mail e senha ou Google, com verificação de identidade."],
                 ["Dados exportáveis", "CSV completo nas configurações, a qualquer momento."],
-              ].map(([t, d]) => (
-                <Box key={t} border="1px solid" borderColor="#2c2c33" borderRadius="2xl" p={6}>
+              ].map(([t, d], i) => (
+                <Reveal key={t} atraso={i * 110}>
+                <Box className="lz-card" border="1px solid" borderColor="#2c2c33" borderRadius="2xl" p={6}>
                   <Text fontWeight="bold" mb={1}>{t}</Text>
                   <Text color="#c9c9d1" lineHeight="1.6">{d}</Text>
                 </Box>
+                </Reveal>
               ))}
             </VStack>
           </SimpleGrid>
@@ -430,7 +597,7 @@ export default function Landing() {
       {/* Planos */}
       <Secao id="planos" rotulo="Planos" titulo="Comece grátis. Sem letra miúda.">
         <SimpleGrid columns={{ base: 1, md: 2 }} spacing={5} maxW="4xl">
-          <Box bg="white" border="2px solid" borderColor={ACENTO} borderRadius="3xl" p={8}>
+          <Reveal><Box className="lz-card" h="100%" bg="white" border="2px solid" borderColor={ACENTO} borderRadius="3xl" p={8}>
             <Text fontWeight="bold" color={ACENTO} fontSize="sm" textTransform="uppercase" letterSpacing="widest">
               Lançamento
             </Text>
@@ -453,13 +620,14 @@ export default function Landing() {
               size="lg"
               bg={ACENTO}
               color="white"
+              className="lz-cta"
               _hover={{ bg: "#5d3fc4" }}
               borderRadius="full"
             >
               Criar conta grátis
             </Button>
-          </Box>
-          <Box bg="white" border="1px solid" borderColor={BORDA} borderRadius="3xl" p={8}>
+          </Box></Reveal>
+          <Reveal atraso={140}><Box className="lz-card" h="100%" bg="white" border="1px solid" borderColor={BORDA} borderRadius="3xl" p={8}>
             <Text fontWeight="bold" color={SUAVE} fontSize="sm" textTransform="uppercase" letterSpacing="widest">
               Pro
             </Text>
@@ -484,7 +652,7 @@ export default function Landing() {
             >
               Entrar na lista pelo cadastro
             </Button>
-          </Box>
+          </Box></Reveal>
         </SimpleGrid>
       </Secao>
 
@@ -492,10 +660,11 @@ export default function Landing() {
       <Box bg="white" borderTop="1px solid" borderColor={BORDA}>
         <Secao id="faq" rotulo="Dúvidas frequentes" titulo="Perguntas de quem está chegando.">
           <VStack align="stretch" spacing={3} maxW="3xl">
-            {perguntas.map((item) => (
+            {perguntas.map((item, i) => (
+              <Reveal key={item.q} atraso={i * 70}>
               <Box
                 as="details"
-                key={item.q}
+                className="lz-faq"
                 border="1px solid"
                 borderColor={BORDA}
                 borderRadius="2xl"
@@ -505,11 +674,13 @@ export default function Landing() {
               >
                 <Box as="summary" fontWeight="bold" cursor="pointer" fontSize="lg">
                   {item.q}
+                  <span className="lz-faq-chevron" aria-hidden="true">▾</span>
                 </Box>
-                <Text color={SUAVE} lineHeight="1.7" mt={3}>
+                <Text className="lz-faq-body" color={SUAVE} lineHeight="1.7" mt={3}>
                   {item.a}
                 </Text>
               </Box>
+              </Reveal>
             ))}
           </VStack>
         </Secao>
@@ -518,10 +689,10 @@ export default function Landing() {
       {/* CTA final + rodapé */}
       <Container maxW="6xl" py={{ base: 16, md: 24 }} textAlign="center">
         <VStack spacing={6}>
-          <Image src="/finanzas_icon.svg" alt="" boxSize="64px" />
-          <Heading as="h2" fontSize={{ base: "3xl", md: "5xl" }} letterSpacing="tight" maxW="2xl">
+          <Reveal><Image className="lz-logo-float" src="/finanzas_icon.svg" alt="" boxSize="64px" /></Reveal>
+          <Reveal atraso={100}><Heading as="h2" fontSize={{ base: "3xl", md: "5xl" }} letterSpacing="tight" maxW="2xl">
             Pronto para saber para onde seu dinheiro vai?
-          </Heading>
+          </Heading></Reveal>
           <Text color={SUAVE} fontSize="lg" maxW="xl" lineHeight="1.65">
             Crie sua conta gratuita e faça o primeiro lançamento em segundos —
             escrevendo do seu jeito.

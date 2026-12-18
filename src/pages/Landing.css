@@ -1,0 +1,239 @@
+/* Animações da landing — implementação original, inspirada em padrões de
+   motion de LPs modernas. Só transform/opacity (GPU), sem layout shift. */
+
+html.lz-smooth {
+  scroll-behavior: smooth;
+}
+.lz-anchor {
+  scroll-margin-top: 88px;
+}
+
+/* ---------- Hero: entrada escalonada ---------- */
+@keyframes lz-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.lz-hero-item {
+  opacity: 0;
+  animation: lz-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.lz-hero-chat {
+  opacity: 0;
+  animation: lz-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+}
+
+/* Logo flutuando de leve, com brilho contido */
+@keyframes lz-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+.lz-logo-float {
+  animation: lz-float 5.5s ease-in-out infinite;
+  filter: drop-shadow(0 10px 24px rgba(109, 75, 216, 0.18));
+}
+
+/* Palavra em degradê animado (violeta -> verde da logo) */
+@keyframes lz-gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+.lz-gradient-text {
+  background: linear-gradient(90deg, #6d4bd8, #00a3b4, #12b76a, #6d4bd8);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: lz-gradient 7s ease-in-out infinite;
+}
+
+/* Bolhas de fundo do hero, bem sutis */
+@keyframes lz-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(36px, -28px) scale(1.08);
+  }
+}
+.lz-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  pointer-events: none;
+  animation: lz-drift 14s ease-in-out infinite;
+}
+
+/* ---------- Scroll-reveal ---------- */
+.lz-reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.lz-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- Chat mock ---------- */
+.lz-bubble {
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lz-bubble.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+@keyframes lz-typing {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+.lz-typing-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #5b5b66;
+  animation: lz-typing 1.1s ease-in-out infinite;
+}
+.lz-typing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.lz-typing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.lz-progress {
+  transition: width 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Micro-interações ---------- */
+.lz-cta {
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    background-color 0.25s ease !important;
+}
+.lz-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(109, 75, 216, 0.28);
+}
+.lz-cta:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 6px 16px rgba(109, 75, 216, 0.22);
+}
+.lz-card {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+.lz-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 44px rgba(23, 23, 28, 0.1);
+  border-color: #d9d2f5;
+}
+.lz-header {
+  transition: box-shadow 0.3s ease, background-color 0.3s ease;
+}
+.lz-header.is-scrolled {
+  box-shadow: 0 10px 34px rgba(23, 23, 28, 0.09);
+}
+
+/* ---------- FAQ ---------- */
+.lz-faq summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.lz-faq summary::-webkit-details-marker {
+  display: none;
+}
+.lz-faq .lz-faq-chevron {
+  flex: none;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lz-faq[open] .lz-faq-chevron {
+  transform: rotate(180deg);
+}
+@keyframes lz-faq-open {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.lz-faq[open] .lz-faq-body {
+  animation: lz-faq-open 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Acessibilidade: movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html.lz-smooth {
+    scroll-behavior: auto;
+  }
+  .lz-hero-item,
+  .lz-hero-chat,
+  .lz-logo-float,
+  .lz-gradient-text,
+  .lz-blob,
+  .lz-typing-dot,
+  .lz-faq[open] .lz-faq-body {
+    animation: none !important;
+  }
+  .lz-hero-item,
+  .lz-hero-chat,
+  .lz-reveal,
+  .lz-bubble {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .lz-reveal,
+  .lz-bubble,
+  .lz-progress,
+  .lz-cta,
+  .lz-card,
+  .lz-header,
+  .lz-faq .lz-faq-chevron {
+    transition: none !important;
+  }
+  .lz-cta:hover,
+  .lz-card:hover {
+    transform: none;
+  }
+}
