@@ -53,8 +53,11 @@ export const AuthProvider = ({ children }) => {
     return signInWithPopup(auth, googleProvider);
   };
 
-  const logout = () => {
-    return signOut(auth);
+  const logout = async () => {
+    await signOut(auth);
+    // Limpa já, sem esperar o onAuthStateChanged: quem navega logo
+    // depois (para a landing) não pode ver a sessão ainda ativa.
+    setCurrentUser(null);
   };
 
   useEffect(() => {

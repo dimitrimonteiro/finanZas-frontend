@@ -43,6 +43,7 @@ import ProtectedRoutes from './ProtectedRoutes';
 import NotificationBell from './components/NotificationBell';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { WHATSAPP_URL } from './config';
+import { DESTINO_POS_LOGOUT } from './utils/rotas';
 
 // Code splitting por rota: gráficos (Recharts) e PDF (jsPDF/html2canvas)
 // só baixam quando a página é aberta, não na tela de login.
@@ -131,7 +132,7 @@ function Navigation() {
         isClosable: true,
         position: 'top-right',
       });
-      navigate('/login');
+      navigate(DESTINO_POS_LOGOUT, { replace: true });
     } catch (error) {
       toast({
         title: 'Erro ao fazer logout.',

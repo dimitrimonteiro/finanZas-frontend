@@ -3,6 +3,10 @@
 // ProtectedRoutes), sem aceitar URLs externas nem as próprias telas de auth.
 const ROTAS_AUTH = new Set(["/login", "/cadastro", "/esqueci-senha"]);
 
+// Ao sair, a pessoa volta para a landing page (tela de venda), não
+// para a tela de login.
+export const DESTINO_POS_LOGOUT = "/";
+
 export function destinoPosLogin(state) {
   const from = state?.from;
   const pathname = typeof from === "string" ? from : from?.pathname;

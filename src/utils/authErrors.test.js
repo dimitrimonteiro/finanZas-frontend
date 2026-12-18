@@ -1,5 +1,5 @@
 import { mensagemErroAuth } from "./authErrors";
-import { destinoPosLogin } from "./rotas";
+import { destinoPosLogin, DESTINO_POS_LOGOUT } from "./rotas";
 
 describe("mensagemErroAuth", () => {
   it("traduz credencial inválida sem revelar se o e-mail existe", () => {
@@ -39,5 +39,11 @@ describe("destinoPosLogin", () => {
     expect(destinoPosLogin({ from: "https://exemplo.com" })).toBe("/dashboard");
     expect(destinoPosLogin({ from: "//exemplo.com" })).toBe("/dashboard");
     expect(destinoPosLogin({ from: { pathname: "/" } })).toBe("/dashboard");
+  });
+});
+
+describe("DESTINO_POS_LOGOUT", () => {
+  it("ao sair, volta para a landing page, não para o login", () => {
+    expect(DESTINO_POS_LOGOUT).toBe("/");
   });
 });
