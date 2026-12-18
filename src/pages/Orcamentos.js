@@ -50,7 +50,7 @@ const GlassCard = ({ children, gradient, ...props }) => (
     {...props}
   >
     {gradient && (
-      <Box position="absolute" top={0} left={0} right={0} bottom={0} bgGradient={gradient} opacity={0.1} pointerEvents="none" />
+      <Box position="absolute" top={0} left={0} right={0} bottom={0} bg="whiteAlpha.100" opacity={0.1} pointerEvents="none" />
     )}
     {children}
   </MotionBox>
@@ -152,7 +152,7 @@ function Orcamentos() {
     <Box w="100%" maxW="1400px" mx="auto">
       <MotionBox initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} mb={8}>
         <VStack align="start" spacing={1} mb={6}>
-          <Heading fontSize={{ base: "3xl", md: "4xl" }} fontWeight="black" bgGradient="linear(to-r, #f7971e, #ffd200)" bgClip="text">
+          <Heading fontSize={{ base: "3xl", md: "4xl" }} fontWeight="black" bgGradient="linear(to-r, #7c5cff, #7c5cff)" bgClip="text">
             Orçamentos
           </Heading>
           <Text color="whiteAlpha.700" fontSize={{ base: "sm", md: "md" }}>
@@ -167,10 +167,10 @@ function Orcamentos() {
             setSelectedMonth(m);
             setSelectedYear(y);
           }}
-          gradient="linear(to-r, #f7971e, #ffd200)"
+          gradient="linear(to-r, #7c5cff, #7c5cff)"
         />
 
-        <GlassCard gradient="linear(to-br, #f7971e, #ffd200)">
+        <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
           <VStack align="stretch" spacing={3}>
             <Text color="whiteAlpha.800" fontSize="sm" fontWeight="semibold">
               🧮 Resumo das categorias com limite
@@ -280,7 +280,7 @@ function Orcamentos() {
                     flex={1}
                     onClick={() => salvarLimite(key)}
                     isDisabled={!alterado}
-                    bgGradient="linear(to-r, #f7971e, #ffd200)"
+                    bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                     color="black"
                     borderRadius="lg"
                   >

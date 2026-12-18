@@ -79,7 +79,7 @@ const GlassCard = ({ children, gradient, ...props }) => (
         left={0}
         right={0}
         bottom={0}
-        bgGradient={gradient}
+        bg="whiteAlpha.100"
         opacity={0.1}
         pointerEvents="none"
       />
@@ -206,21 +206,21 @@ function Relatorios() {
   };
   
   const dataBarras = [
-    { name: "Entradas", valor: totalEntradas, fill: "#38ef7d" },
-    { name: "Saídas", valor: totalSaidas, fill: "#ff6a00" },
+    { name: "Entradas", valor: totalEntradas, fill: "#2fbf71" },
+    { name: "Saídas", valor: totalSaidas, fill: "#7c5cff" },
   ];
 
   const fixas = saidasMesAtual.filter((s) => s.tipo === "fixa").reduce((acc, s) => acc + Number(s.valor), 0);
   const variaveis = saidasMesAtual.filter((s) => s.tipo === "variável").reduce((acc, s) => acc + Number(s.valor), 0);
   
   const dataPizza = [
-    { name: "Fixas", value: fixas, color: "#667eea" },
-    { name: "Variáveis", value: variaveis, color: "#f7b733" },
+    { name: "Fixas", value: fixas, color: "#7c5cff" },
+    { name: "Variáveis", value: variaveis, color: "#7c5cff" },
   ].filter(d => d.value > 0);
   
   const dataFixasVariaveis = [
-    { name: "Fixas", valor: fixas, fill: "#667eea" },
-    { name: "Variáveis", valor: variaveis, fill: "#f7b733" },
+    { name: "Fixas", valor: fixas, fill: "#7c5cff" },
+    { name: "Variáveis", valor: variaveis, fill: "#7c5cff" },
   ];
 
   const dadosMensais = processarDadosMensais(allEntradas, allSaidas);
@@ -353,7 +353,7 @@ function Relatorios() {
             <Heading
               fontSize={{ base: "3xl", md: "4xl" }}
               fontWeight="black"
-              bgGradient="linear(to-r, #4facfe, #00f2fe)"
+              bgGradient="linear(to-r, #7c5cff, #7c5cff)"
               bgClip="text"
             >
               Relatórios e Análises
@@ -368,10 +368,10 @@ function Relatorios() {
             isLoading={isGenerating}
             loadingText="Gerando PDF"
             size="lg"
-            bgGradient="linear(to-r, #4facfe, #00f2fe)"
+            bgGradient="linear(to-r, #7c5cff, #7c5cff)"
             color="white"
             _hover={{ 
-              bgGradient: "linear(to-r, #00f2fe, #4facfe)",
+              bgGradient: "linear(to-r, #7c5cff, #7c5cff)",
               transform: "translateY(-2px)",
               boxShadow: "0 8px 24px rgba(79, 172, 254, 0.4)"
             }}
@@ -392,7 +392,7 @@ function Relatorios() {
         >
           <SimpleGrid columns={{ base: 1, md: 2, lg: 4 }} spacing={6} mb={8}>
             <MotionBox variants={itemVariants}>
-              <GlassCard gradient="linear(to-br, #11998e, #38ef7d)">
+              <GlassCard gradient="linear(to-br, #2fbf71, #2fbf71)">
                 <Stat>
                   <StatLabel color="whiteAlpha.800" fontSize="sm">💰 Total de Entradas</StatLabel>
                   <StatNumber fontSize="3xl" color="white">{formatCurrency(totalEntradas)}</StatNumber>
@@ -402,7 +402,7 @@ function Relatorios() {
             </MotionBox>
 
             <MotionBox variants={itemVariants}>
-              <GlassCard gradient="linear(to-br, #ee0979, #ff6a00)">
+              <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
                 <Stat>
                   <StatLabel color="whiteAlpha.800" fontSize="sm">💸 Total de Saídas</StatLabel>
                   <StatNumber fontSize="3xl" color="white">{formatCurrency(totalSaidas)}</StatNumber>
@@ -412,7 +412,7 @@ function Relatorios() {
             </MotionBox>
 
             <MotionBox variants={itemVariants}>
-              <GlassCard gradient={saldo >= 0 ? "linear(to-br, #667eea, #764ba2)" : "linear(to-br, #eb3349, #f45c43)"}>
+              <GlassCard gradient={saldo >= 0 ? "linear(to-br, #7c5cff, #7c5cff)" : "linear(to-br, #7c5cff, #7c5cff)"}>
                 <Stat>
                   <StatLabel color="whiteAlpha.800" fontSize="sm">💎 Saldo Atual</StatLabel>
                   <StatNumber fontSize="3xl" color="white">{formatCurrency(saldo)}</StatNumber>
@@ -424,11 +424,11 @@ function Relatorios() {
             </MotionBox>
 
             <MotionBox variants={itemVariants}>
-              <GlassCard gradient="linear(to-br, #fc4a1a, #f7b733)">
+              <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
                 <Stat>
                   <StatLabel color="whiteAlpha.800" fontSize="sm">📊 Taxa de Economia</StatLabel>
                   <StatNumber fontSize="3xl" color="white">{taxaEconomia.toFixed(1)}%</StatNumber>
-                  <StatHelpText color="orange.300" mb={0}>
+                  <StatHelpText color="whiteAlpha.800" mb={0}>
                     {taxaEconomia >= 20 ? "Excelente! 🎉" : taxaEconomia >= 10 ? "Bom trabalho 👍" : "Pode melhorar"}
                   </StatHelpText>
                 </Stat>
@@ -442,7 +442,7 @@ function Relatorios() {
                 <VStack align="stretch" spacing={4}>
                   <HStack justify="space-between">
                     <Heading size="md" color="white">💰 Entradas vs Saídas</Heading>
-                    <Badge bgGradient="linear(to-r, #4facfe, #00f2fe)" color="white" px={3} py={1} borderRadius="full">
+                    <Badge bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" px={3} py={1} borderRadius="full">
                       Comparativo
                     </Badge>
                   </HStack>
@@ -473,7 +473,7 @@ function Relatorios() {
                 <VStack align="stretch" spacing={4}>
                   <HStack justify="space-between">
                     <Heading size="md" color="white">🎯 Distribuição de Despesas</Heading>
-                    <Badge bgGradient="linear(to-r, #667eea, #764ba2)" color="white" px={3} py={1} borderRadius="full">
+                    <Badge bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" px={3} py={1} borderRadius="full">
                       Análise
                     </Badge>
                   </HStack>
@@ -518,7 +518,7 @@ function Relatorios() {
                 <VStack align="stretch" spacing={4}>
                   <HStack justify="space-between">
                     <Heading size="md" color="white">📊 Fixas vs Variáveis</Heading>
-                    <Badge bgGradient="linear(to-r, #fc4a1a, #f7b733)" color="white" px={3} py={1} borderRadius="full">
+                    <Badge bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" px={3} py={1} borderRadius="full">
                       Breakdown
                     </Badge>
                   </HStack>
@@ -542,7 +542,7 @@ function Relatorios() {
                   </Box>
                   <SimpleGrid columns={2} spacing={4}>
                     <HStack>
-                      <Box w={4} h={4} bg="#667eea" borderRadius="sm" />
+                      <Box w={4} h={4} bg="#7c5cff" borderRadius="sm" />
                       <VStack align="start" spacing={0}>
                         <Text fontSize="xs" color="whiteAlpha.700">Fixas</Text>
                         <Text fontSize="md" color="white" fontWeight="bold">
@@ -551,7 +551,7 @@ function Relatorios() {
                       </VStack>
                     </HStack>
                     <HStack>
-                      <Box w={4} h={4} bg="#f7b733" borderRadius="sm" />
+                      <Box w={4} h={4} bg="#7c5cff" borderRadius="sm" />
                       <VStack align="start" spacing={0}>
                         <Text fontSize="xs" color="whiteAlpha.700">Variáveis</Text>
                         <Text fontSize="md" color="white" fontWeight="bold">
@@ -569,7 +569,7 @@ function Relatorios() {
                 <VStack align="stretch" spacing={4}>
                   <HStack justify="space-between">
                     <Heading size="md" color="white">📈 Evolução Mensal</Heading>
-                    <Badge bgGradient="linear(to-r, #11998e, #38ef7d)" color="white" px={3} py={1} borderRadius="full">
+                    <Badge bgGradient="linear(to-r, #2fbf71, #2fbf71)" color="white" px={3} py={1} borderRadius="full">
                       Tendência
                     </Badge>
                   </HStack>
@@ -578,12 +578,12 @@ function Relatorios() {
                       <AreaChart data={dadosMensais}>
                         <defs>
                           <linearGradient id="colorEntrada" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#38ef7d" stopOpacity={0.8}/>
-                            <stop offset="95%" stopColor="#38ef7d" stopOpacity={0}/>
+                            <stop offset="5%" stopColor="#2fbf71" stopOpacity={0.8}/>
+                            <stop offset="95%" stopColor="#2fbf71" stopOpacity={0}/>
                           </linearGradient>
                           <linearGradient id="colorSaida" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#ff6a00" stopOpacity={0.8}/>
-                            <stop offset="95%" stopColor="#ff6a00" stopOpacity={0}/>
+                            <stop offset="5%" stopColor="#7c5cff" stopOpacity={0.8}/>
+                            <stop offset="95%" stopColor="#7c5cff" stopOpacity={0}/>
                           </linearGradient>
                         </defs>
                         <XAxis dataKey="mes" stroke="#fff" />
@@ -597,8 +597,8 @@ function Relatorios() {
                           }}
                           labelStyle={{ color: '#fff' }}
                         />
-                        <Area type="monotone" dataKey="entrada" stroke="#38ef7d" strokeWidth={3} fillOpacity={1} fill="url(#colorEntrada)" />
-                        <Area type="monotone" dataKey="saida" stroke="#ff6a00" strokeWidth={3} fillOpacity={1} fill="url(#colorSaida)" />
+                        <Area type="monotone" dataKey="entrada" stroke="#2fbf71" strokeWidth={3} fillOpacity={1} fill="url(#colorEntrada)" />
+                        <Area type="monotone" dataKey="saida" stroke="#7c5cff" strokeWidth={3} fillOpacity={1} fill="url(#colorSaida)" />
                       </AreaChart>
                     </ResponsiveContainer>
                   </Box>
@@ -608,7 +608,7 @@ function Relatorios() {
           </SimpleGrid>
 
           <MotionBox variants={itemVariants}>
-            <GlassCard gradient="linear(to-br, #667eea, #764ba2)">
+            <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="stretch" spacing={4}>
                 <Heading size="md" color="white">💡 Insights Financeiros</Heading>
                 <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={4}>

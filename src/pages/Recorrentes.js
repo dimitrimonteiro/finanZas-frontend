@@ -63,7 +63,7 @@ const GlassCard = ({ children, gradient, ...props }) => (
     {...props}
   >
     {gradient && (
-      <Box position="absolute" top={0} left={0} right={0} bottom={0} bgGradient={gradient} opacity={0.1} pointerEvents="none" />
+      <Box position="absolute" top={0} left={0} right={0} bottom={0} bg="whiteAlpha.100" opacity={0.1} pointerEvents="none" />
     )}
     {children}
   </MotionBox>
@@ -193,7 +193,7 @@ function Recorrentes() {
       <MotionBox initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} mb={8}>
         <Flex justify="space-between" align="center" mb={6} flexWrap="wrap" gap={4}>
           <VStack align="start" spacing={1}>
-            <Heading fontSize={{ base: "3xl", md: "4xl" }} fontWeight="black" bgGradient="linear(to-r, #a770ef, #cf8bf3)" bgClip="text">
+            <Heading fontSize={{ base: "3xl", md: "4xl" }} fontWeight="black" bgGradient="linear(to-r, #7c5cff, #7c5cff)" bgClip="text">
               Recorrências
             </Heading>
             <Text color="whiteAlpha.700" fontSize={{ base: "sm", md: "md" }}>
@@ -208,7 +208,7 @@ function Recorrentes() {
               setParaEditar(null);
             }}
             size="lg"
-            bgGradient="linear(to-r, #a770ef, #cf8bf3)"
+            bgGradient="linear(to-r, #7c5cff, #7c5cff)"
             color="white"
             _hover={{ transform: "translateY(-2px)", boxShadow: "xl" }}
             transition="all 0.3s"
@@ -223,7 +223,7 @@ function Recorrentes() {
       <AnimatePresence>
         {mostrarFormulario && (
           <MotionBox initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3 }} mb={8}>
-            <GlassCard gradient="linear(to-br, #a770ef, #cf8bf3)">
+            <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack spacing={5} align="stretch">
                 <Heading size="md" color="white">
                   {paraEditar ? "✏️ Editar Recorrência" : "➕ Nova Recorrência"}
@@ -346,7 +346,7 @@ function Recorrentes() {
                   onClick={salvar}
                   size="lg"
                   bg="white"
-                  color="#a770ef"
+                  color="#7c5cff"
                   _hover={{ transform: "translateY(-2px)", boxShadow: "xl" }}
                   transition="all 0.3s"
                   borderRadius="xl"
@@ -375,12 +375,12 @@ function Recorrentes() {
           </GlassCard>
         ) : (
           recorrentes.map((r) => (
-            <GlassCard key={r.id} gradient={r.tipoTransacao === "entrada" ? "linear(to-r, #11998e, #38ef7d)" : "linear(to-r, #ee0979, #ff6a00)"}>
+            <GlassCard key={r.id} gradient={r.tipoTransacao === "entrada" ? "linear(to-r, #2fbf71, #2fbf71)" : "linear(to-r, #7c5cff, #7c5cff)"}>
               <Flex justify="space-between" align="center" flexWrap="wrap" gap={4}>
                 <HStack spacing={4} flex={1}>
                   <Flex
                     w={12} h={12}
-                    bgGradient={r.tipoTransacao === "entrada" ? "linear(to-br, #11998e, #38ef7d)" : "linear(to-br, #ee0979, #ff6a00)"}
+                    bgGradient={r.tipoTransacao === "entrada" ? "linear(to-br, #2fbf71, #2fbf71)" : "linear(to-br, #7c5cff, #7c5cff)"}
                     borderRadius="xl" align="center" justify="center" fontSize="2xl" flexShrink={0}
                     opacity={r.ativa ? 1 : 0.4}
                   >
@@ -398,12 +398,12 @@ function Recorrentes() {
                 </HStack>
 
                 <HStack spacing={3}>
-                  <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="black" color={r.tipoTransacao === "entrada" ? "#38ef7d" : "#ff6a00"} opacity={r.ativa ? 1 : 0.5}>
+                  <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="black" color={r.tipoTransacao === "entrada" ? "#2fbf71" : "#7c5cff"} opacity={r.ativa ? 1 : 0.5}>
                     {r.tipoTransacao === "entrada" ? "+" : "-"} {formatCurrency(r.valor)}
                   </Text>
                   <Switch isChecked={r.ativa} onChange={() => alternarAtiva(r)} colorScheme="purple" size="lg" />
-                  <Button size="sm" bgGradient="linear(to-r, #fc4a1a, #f7b733)" color="white" onClick={() => iniciarEdicao(r)} borderRadius="lg">✏️</Button>
-                  <Button size="sm" bgGradient="linear(to-r, #ee0979, #ff6a00)" color="white" onClick={() => confirmarExclusao(r.id)} borderRadius="lg">🗑️</Button>
+                  <Button size="sm" bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" onClick={() => iniciarEdicao(r)} borderRadius="lg">✏️</Button>
+                  <Button size="sm" bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" onClick={() => confirmarExclusao(r.id)} borderRadius="lg">🗑️</Button>
                 </HStack>
               </Flex>
             </GlassCard>
@@ -420,7 +420,7 @@ function Recorrentes() {
             </AlertDialogBody>
             <AlertDialogFooter>
               <Button ref={cancelRef} onClick={onClose} borderRadius="xl">Cancelar</Button>
-              <Button bgGradient="linear(to-r, #ee0979, #ff6a00)" color="white" onClick={excluir} ml={3} borderRadius="xl">Excluir</Button>
+              <Button bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" onClick={excluir} ml={3} borderRadius="xl">Excluir</Button>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialogOverlay>

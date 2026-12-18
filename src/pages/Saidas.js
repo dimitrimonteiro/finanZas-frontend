@@ -73,7 +73,7 @@ const GlassCard = ({ children, gradient, ...props }) => (
         left={0}
         right={0}
         bottom={0}
-        bgGradient={gradient}
+        bg="whiteAlpha.100"
         opacity={0.1}
         pointerEvents="none"
       />
@@ -300,7 +300,7 @@ useEffect(() => {
             <Heading
               fontSize={{ base: "3xl", md: "4xl" }}
               fontWeight="black"
-              bgGradient="linear(to-r, #ee0979, #ff6a00)"
+              bgGradient="linear(to-r, #7c5cff, #7c5cff)"
               bgClip="text"
             >
               Saídas
@@ -317,10 +317,10 @@ useEffect(() => {
               setSaidaParaEditar(null);
             }}
             size="lg"
-            bgGradient="linear(to-r, #ee0979, #ff6a00)"
+            bgGradient="linear(to-r, #7c5cff, #7c5cff)"
             color="white"
             _hover={{ 
-              bgGradient: "linear(to-r, #ff6a00, #ee0979)",
+              bgGradient: "linear(to-r, #7c5cff, #7c5cff)",
               transform: "translateY(-2px)",
               boxShadow: "0 8px 24px rgba(238, 9, 121, 0.4)"
             }}
@@ -336,11 +336,11 @@ useEffect(() => {
           month={selectedMonth}
           year={selectedYear}
           onChange={(m, y) => { setSelectedMonth(m); setSelectedYear(y); }}
-          gradient="linear(to-r, #ee0979, #ff6a00)"
+          gradient="linear(to-r, #7c5cff, #7c5cff)"
         />
 
         <SimpleGrid columns={{ base: 1, md: 3 }} spacing={6}>
-          <GlassCard gradient="linear(to-br, #ee0979, #ff6a00)">
+          <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
             <Stat>
               <StatLabel color="whiteAlpha.800" fontSize="sm">Total de Saídas</StatLabel>
               <Sk isLoaded={!carregando}><StatNumber fontSize="3xl" color="white">{formatCurrency(totalSaidas)}</StatNumber></Sk>
@@ -350,7 +350,7 @@ useEffect(() => {
             </Stat>
           </GlassCard>
 
-          <GlassCard gradient="linear(to-br, #667eea, #764ba2)">
+          <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
             <Stat>
               <StatLabel color="whiteAlpha.800" fontSize="sm">📌 Despesas Fixas</StatLabel>
               <Sk isLoaded={!carregando}><StatNumber fontSize="3xl" color="white">{formatCurrency(saidasFixas)}</StatNumber></Sk>
@@ -360,11 +360,11 @@ useEffect(() => {
             </Stat>
           </GlassCard>
 
-          <GlassCard gradient="linear(to-br, #fc4a1a, #f7b733)">
+          <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
             <Stat>
               <StatLabel color="whiteAlpha.800" fontSize="sm">🔄 Despesas Variáveis</StatLabel>
               <Sk isLoaded={!carregando}><StatNumber fontSize="3xl" color="white">{formatCurrency(saidasVariaveis)}</StatNumber></Sk>
-              <StatHelpText color="orange.300" mb={0}>
+              <StatHelpText color="whiteAlpha.800" mb={0}>
                 {saidas.filter(s => s.tipo === "variável").length} despesa(s) variáveis
               </StatHelpText>
             </Stat>
@@ -376,7 +376,7 @@ useEffect(() => {
             <VStack align="stretch" spacing={3}>
               <HStack justify="space-between">
                 <Text color="white" fontWeight="semibold">📊 Distribuição de Gastos</Text>
-                <Badge bgGradient="linear(to-r, #667eea, #764ba2)" color="white" px={3} py={1} borderRadius="full">
+                <Badge bgGradient="linear(to-r, #7c5cff, #7c5cff)" color="white" px={3} py={1} borderRadius="full">
                   {percentualFixas.toFixed(0)}% Fixas
                 </Badge>
               </HStack>
@@ -405,7 +405,7 @@ useEffect(() => {
             transition={{ duration: 0.3 }}
             mb={8}
           >
-            <GlassCard gradient="linear(to-br, #ee0979, #ff6a00)">
+            <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack as="form" onSubmit={adicionarSaida} spacing={5} align="stretch">
                 <Heading size="md" color="white">
                   {saidaParaEditar ? "✏️ Editar Saída" : "➕ Nova Saída"}
@@ -427,7 +427,7 @@ useEffect(() => {
                     borderColor="whiteAlpha.300"
                     _placeholder={{ color: 'whiteAlpha.500' }}
                     _hover={{ borderColor: 'whiteAlpha.400' }}
-                    _focus={{ borderColor: 'red.400', boxShadow: '0 0 0 1px #ff6a00' }}
+                    _focus={{ borderColor: 'red.400', boxShadow: '0 0 0 1px #7c5cff' }}
                     size="lg"
                     borderRadius="xl"
                   />
@@ -455,7 +455,7 @@ useEffect(() => {
                       borderColor="whiteAlpha.300"
                       _placeholder={{ color: 'whiteAlpha.500' }}
                       _hover={{ borderColor: 'whiteAlpha.400' }}
-                      _focus={{ borderColor: 'red.400', boxShadow: '0 0 0 1px #ff6a00' }}
+                      _focus={{ borderColor: 'red.400', boxShadow: '0 0 0 1px #7c5cff' }}
                       borderRadius="xl"
                       pl={12}
                     />
@@ -507,7 +507,7 @@ useEffect(() => {
                     border="1px solid"
                     borderColor="whiteAlpha.300"
                     _hover={{ borderColor: 'whiteAlpha.400' }}
-                    _focus={{ borderColor: 'red.400', boxShadow: '0 0 0 1px #ff6a00' }}
+                    _focus={{ borderColor: 'red.400', boxShadow: '0 0 0 1px #7c5cff' }}
                     size="lg"
                     borderRadius="xl"
                     icon={<Text>▼</Text>}
@@ -530,7 +530,7 @@ useEffect(() => {
                     border="1px solid"
                     borderColor="whiteAlpha.300"
                     _hover={{ borderColor: 'whiteAlpha.400' }}
-                    _focus={{ borderColor: 'red.400', boxShadow: '0 0 0 1px #ff6a00' }}
+                    _focus={{ borderColor: 'red.400', boxShadow: '0 0 0 1px #7c5cff' }}
                     size="lg"
                     borderRadius="xl"
                   >
@@ -548,7 +548,7 @@ useEffect(() => {
                   loadingText="Salvando..."
                   size="lg"
                   bg="white"
-                  color="#ee0979"
+                  color="#7c5cff"
                   _hover={{ 
                     transform: "translateY(-2px)",
                     boxShadow: "xl"
@@ -584,7 +584,7 @@ useEffect(() => {
                 </Text>
                 <Button
                   onClick={() => setMostrarFormulario(true)}
-                  bgGradient="linear(to-r, #ee0979, #ff6a00)"
+                  bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                   color="white"
                   size="lg"
                   borderRadius="xl"
@@ -612,7 +612,7 @@ useEffect(() => {
                       <Flex
                         w={12}
                         h={12}
-                        bgGradient={saida.tipo === "fixa" ? "linear(to-br, #667eea, #764ba2)" : "linear(to-br, #fc4a1a, #f7b733)"}
+                        bgGradient={saida.tipo === "fixa" ? "linear(to-br, #7c5cff, #7c5cff)" : "linear(to-br, #7c5cff, #7c5cff)"}
                         borderRadius="xl"
                         align="center"
                         justify="center"
@@ -630,7 +630,7 @@ useEffect(() => {
                             📅 {formatDate(saida.data)}
                           </Text>
                       <Badge
-                      bgGradient={categoriaDe(saida.categoria).gradient}
+                      bg="whiteAlpha.150"
                       color="white"
                       px={2}
                       py={1}
@@ -640,7 +640,7 @@ useEffect(() => {
                       {categoriaDe(saida.categoria).icon} {categoriaDe(saida.categoria).label}
                     </Badge>
                           <Badge
-                            bgGradient={saida.tipo === "fixa" ? "linear(to-r, #667eea, #764ba2)" : "linear(to-r, #fc4a1a, #f7b733)"}
+                            bgGradient={saida.tipo === "fixa" ? "linear(to-r, #7c5cff, #7c5cff)" : "linear(to-r, #7c5cff, #7c5cff)"}
                             color="white"
                             px={2}
                             py={1}
@@ -662,13 +662,13 @@ useEffect(() => {
                       <Text
                         fontSize={{ base: "xl", md: "2xl" }}
                         fontWeight="black"
-                        color="#ff6a00"
+                        color="#7c5cff"
                       >
                         -{formatCurrency(saida.valor)}
                       </Text>
                       <Button
                         size="sm"
-                        bgGradient="linear(to-r, #fc4a1a, #f7b733)"
+                        bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                         color="white"
                         _hover={{ transform: "scale(1.05)" }}
                         onClick={() => iniciarEdicao(saida)}
@@ -679,7 +679,7 @@ useEffect(() => {
                       </Button>
                       <Button
                         size="sm"
-                        bgGradient="linear(to-r, #ee0979, #ff6a00)"
+                        bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                         color="white"
                         _hover={{ transform: "scale(1.05)" }}
                         onClick={() => confirmarExclusao(saida.id)}
@@ -725,7 +725,7 @@ useEffect(() => {
                 Cancelar
               </Button>
               <Button
-                bgGradient="linear(to-r, #ee0979, #ff6a00)"
+                bgGradient="linear(to-r, #7c5cff, #7c5cff)"
                 color="white"
                 onClick={excluirSaida}
                 ml={3}
