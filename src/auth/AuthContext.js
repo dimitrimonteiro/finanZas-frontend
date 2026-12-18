@@ -3,6 +3,11 @@ import { initializeApp } from 'firebase/app';
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, updatePassword, reauthenticateWithCredential, EmailAuthProvider, verifyBeforeUpdateEmail } from 'firebase/auth';
 import axios from 'axios';
 import { API_URL } from "../config";
+import {
+  aguardarServidorAcordar,
+  ehServidorAcordando,
+  podeRepetir,
+} from "../utils/servidor";
 
 const firebaseConfig = {
   apiKey: "AIzaSyACJziOGGZFkBEzez29Ye8GIBDle6ONJ3U", 
@@ -27,9 +32,49 @@ axios.interceptors.request.use(async (config) => {
   if (user && config.url && config.url.startsWith(API_BASE_URL)) {
     const token = await user.getIdToken();
     config.headers.Authorization = `Bearer ${token}`;
+    // Sem timeout, a requisição fica pendurada o cold start inteiro e
+    // parece erro. Com ele, detectamos "acordando", mostramos o overlay
+    // e repetimos sozinhos quando o servidor responder.
+    if (!config.timeout && !(config.data instanceof FormData)) {
+      config.timeout = 20000;
+    }
   }
   return config;
 });
+
+// Sonda leve: qualquer resposta HTTP (mesmo 401/404) significa "acordou".
+async function sondarServidor() {
+  try {
+    await fetch(`${API_BASE_URL}/entradas`, { method: "GET" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+axios.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const config = error.config;
+    const daApi = config?.url?.startsWith(API_BASE_URL);
+    if (
+      !daApi ||
+      config.__aposAcordar ||
+      !ehServidorAcordando(error) ||
+      !podeRepetir(config)
+    ) {
+      return Promise.reject(error);
+    }
+    const acordou = await aguardarServidorAcordar(sondarServidor);
+    if (!acordou) {
+      // Janela de espera estourou: agora sim é erro de verdade.
+      error.servidorIndisponivel = true;
+      return Promise.reject(error);
+    }
+    config.__aposAcordar = true;
+    return axios(config);
+  }
+);
 
 const AuthContext = createContext();
 
