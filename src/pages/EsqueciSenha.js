@@ -73,12 +73,14 @@ function EsqueciSenhaPage() {
         >
           <VStack spacing={{ base: 2, md: 4 }} align="stretch">
             <Center>
+              <ChakraLink as={RouterLink} to="/" aria-label="Voltar para a página inicial do FinanZas" cursor="pointer" borderRadius="2xl" _focusVisible={{ outline: '2px solid #7c5cff', outlineOffset: '4px' }}>
               <Image
                 src="./finanzas_logo.svg"
                 width={{ base: "72px", md: "150px" }} sx={{ '@media (max-height: 820px)': { width: "96px" }, '@media (max-height: 700px)': { width: "64px" } }}
-                alt="FinanZas"
+                alt=""
                 filter="drop-shadow(0 0 20px rgba(124, 92, 255, 0.5))"
               />
+              </ChakraLink>
             </Center>
 
             <VStack spacing={2}>

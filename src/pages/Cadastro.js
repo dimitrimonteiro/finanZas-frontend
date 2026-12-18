@@ -128,7 +128,7 @@ function CadastroPage() {
   };
 
   return (
-    <Center h="100dvh" w="100%" py={2} overflowY="auto" sx={{ paddingTop: { base: 'max(0.75rem, env(safe-area-inset-top))' }, paddingBottom: { base: 'max(0.75rem, env(safe-area-inset-bottom))' } }}>
+    <Center minH="100dvh" w="100%" px={4} py={{ base: 6, md: 10 }} sx={{ paddingTop: { base: 'max(1.5rem, env(safe-area-inset-top))' }, paddingBottom: { base: 'max(1.5rem, env(safe-area-inset-bottom))' } }}>
       <MotionBox
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -141,7 +141,7 @@ function CadastroPage() {
           borderRadius="3xl"
           border="1px solid"
           borderColor="whiteAlpha.200"
-          p={{ base: 4, md: 8 }} sx={{ '@media (max-height: 820px)': { padding: '1.25rem' }, '@media (max-height: 700px)': { padding: '1rem' } }}
+          p={{ base: 5, md: 8 }}
           boxShadow="0 8px 32px 0 rgba(0, 0, 0, 0.37)"
           position="relative"
           overflow="hidden"
@@ -159,17 +159,15 @@ function CadastroPage() {
 
           <VStack spacing={{ base: 2, md: 4 }} align="stretch" position="relative" zIndex={1}>
             <Center>
-              <MotionBox
-                whileHover={{ scale: 1.05, rotate: 5 }}
-                transition={{ duration: 0.3 }}
-              >
+              <ChakraLink as={RouterLink} to="/" aria-label="Voltar para a página inicial do FinanZas" cursor="pointer" borderRadius="2xl" _focusVisible={{ outline: '2px solid #7c5cff', outlineOffset: '4px' }}>
+              <MotionBox whileHover={{ scale: 1.05, rotate: 5 }} transition={{ duration: 0.3 }}>
                 <Image 
                   src="./finanzas_logo.svg" 
-                  width={{ base: "72px", md: "150px" }} sx={{ '@media (max-height: 820px)': { width: "96px" }, '@media (max-height: 700px)': { width: "64px" } }} 
-                  alt="FinanZas"
+                  width={{ base: "96px", md: "150px" }} 
+                  alt=""
                   filter="drop-shadow(0 0 20px rgba(56, 239, 125, 0.5))"
-                />
-              </MotionBox>
+                />              </MotionBox>
+              </ChakraLink>
             </Center>
 
             <VStack spacing={2}>
@@ -313,7 +311,7 @@ function CadastroPage() {
                   </InputGroup>
                 </FormControl>
 
-                <Box w="100%" p={4} bg="rgba(255, 255, 255, 0.05)" borderRadius="xl" display={{ base: 'none', md: 'block' }} sx={{ '@media (max-height: 980px)': { display: 'none' } }}>
+                <Box w="100%" p={4} bg="rgba(255, 255, 255, 0.05)" borderRadius="xl" >
                   <Text color="whiteAlpha.900" fontSize="sm" fontWeight="semibold" mb={2}>
                     ✨ Ao criar sua conta você terá:
                   </Text>
@@ -373,7 +371,7 @@ function CadastroPage() {
               </Text>
             </Center>
 
-            <Center pt={4} display={{ base: 'none', md: 'flex' }}>
+            <Center pt={4}>
               <Text fontSize="xs" color="whiteAlpha.700" textAlign="center">
                 Seus dados ficam na sua conta e você pode<br />
                 exportá-los quando quiser em Configurações.
