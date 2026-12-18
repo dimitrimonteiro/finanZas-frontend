@@ -6,6 +6,17 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0b0b0f" />
+    <script>
+      // Tema antes do primeiro paint (sem flash): escolha salva > sistema.
+      try {
+        var t = localStorage.getItem("finanzas-tema");
+        if (t !== "escuro" && t !== "claro") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+        }
+        document.documentElement.dataset.tema = t;
+        document.documentElement.style.background = t === "escuro" ? "#070709" : "#fafafa";
+      } catch (e) {}
+    </script>
     <title>FinanZas — controle financeiro pessoal em português, sem planilha</title>
     <meta
       name="description"

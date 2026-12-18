@@ -1,7 +1,12 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Landing from "./Landing";
+
+jest.mock("@chakra-ui/icons", () => ({
+  MoonIcon: () => null,
+  SunIcon: () => null,
+}));
 
 jest.mock("../auth/AuthContext", () => ({
   useAuth: () => ({ currentUser: null }),
@@ -14,10 +19,10 @@ jest.mock("@chakra-ui/react", () => {
   const { Link } = require("react-router-dom");
   const passthrough = (tag) =>
     function Mock({ children, ...props }) {
-      const { as, href, to, src, alt, ...rest } = props;
+      const { as, href, to, src, alt, onClick, ...rest } = props;
       const domProps = {};
       Object.keys(rest).forEach((k) => {
-        if (k.startsWith("aria-") || k === "id" || k === "role") domProps[k] = rest[k];
+        if (k.startsWith("aria-") || k === "id" || k === "role" || k === "title") domProps[k] = rest[k];
       });
       if (tag === "img") return React.createElement("img", { src, alt, ...domProps });
       if (as && as !== "a" && as !== "details" && as !== "summary" && as !== "section" && as !== "header" && as !== "footer" && as !== "main") {
@@ -25,7 +30,7 @@ jest.mock("@chakra-ui/react", () => {
       }
       const element = as || tag;
       const extra = element === "a" ? { href } : {};
-      return React.createElement(element, { ...extra, ...domProps }, children);
+      return React.createElement(element, { ...extra, ...domProps, onClick }, children);
     };
   return {
     Box: passthrough("div"),
@@ -68,6 +73,16 @@ describe("Landing page pública", () => {
     renderLanding();
     expect(screen.getAllByText(/gastei 42,90 no mercado/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/recebi 2 mil e 500 de salário/i).length).toBeGreaterThan(0);
+  });
+
+  it("alterna tema escuro/claro e persiste a escolha", () => {
+    window.localStorage.clear();
+    renderLanding();
+    const botao = screen.getByRole("button", { name: /usar tema (escuro|claro)/i });
+    const antes = botao.getAttribute("aria-label");
+    fireEvent.click(botao);
+    expect(botao.getAttribute("aria-label")).not.toBe(antes);
+    expect(["escuro", "claro"]).toContain(window.localStorage.getItem("finanzas-tema"));
   });
 
   it("é honesta sobre preço: grátis no lançamento, Pro em breve sem valor inventado", () => {

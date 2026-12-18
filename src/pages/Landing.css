@@ -237,3 +237,58 @@ html.lz-smooth {
     transform: none;
   }
 }
+
+/* ---------- Tema claro/escuro ---------- */
+.lz-tema {
+  transition: background-color 0.45s ease, color 0.45s ease;
+}
+.lz-tema .lz-card {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease,
+    border-color 0.35s ease, background-color 0.45s ease;
+}
+html[data-tema="escuro"] body { background: #070709; }
+html[data-tema="claro"] body { background: #fafafa; }
+
+/* Barra de progresso de leitura no topo */
+.lz-progresso-scroll {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #7c5cff, #00a3b4, #12b76a);
+  transform: scaleX(0);
+  transform-origin: left;
+  will-change: transform;
+}
+
+/* Parallax contido do mock no hero */
+.lz-parallax { will-change: transform; }
+
+/* Variantes de reveal (direção alternada, como storytelling de LP) */
+.lz-reveal-left { transform: translateX(-36px); }
+.lz-reveal-right { transform: translateX(36px); }
+.lz-reveal-scale { transform: translateY(24px) scale(0.96); }
+.lz-reveal-left.is-visible,
+.lz-reveal-right.is-visible,
+.lz-reveal-scale.is-visible { transform: translate(0, 0) scale(1); }
+
+/* Faixa marquee infinita */
+@keyframes lz-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.lz-marquee {
+  display: flex;
+  width: max-content;
+  animation: lz-marquee 28s linear infinite;
+  will-change: transform;
+}
+.lz-marquee:hover { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lz-marquee { animation: none !important; }
+  .lz-parallax { transform: none !important; }
+  .lz-reveal-left, .lz-reveal-right, .lz-reveal-scale {
+    opacity: 1 !important; transform: none !important;
+  }
+  .lz-tema, .lz-tema .lz-card { transition: none !important; }
+}
