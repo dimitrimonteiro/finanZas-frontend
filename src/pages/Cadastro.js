@@ -177,7 +177,7 @@ function CadastroPage() {
                 as="h1" 
                 size={{ base: 'xl', md: '2xl' }} 
                 textAlign="center"
-                bgGradient="linear(to-r, #11998e, #38ef7d)"
+                bgGradient="linear(to-r, #2fbf71, #2fbf71)"
                 bgClip="text"
                 fontWeight="black"
               >
@@ -236,7 +236,7 @@ function CadastroPage() {
                     borderColor="whiteAlpha.200"
                     _placeholder={{ color: 'whiteAlpha.500' }}
                     _hover={{ borderColor: 'whiteAlpha.400' }}
-                    _focus={{ borderColor: 'green.400', boxShadow: '0 0 0 1px #38ef7d' }}
+                    _focus={{ borderColor: 'green.400', boxShadow: '0 0 0 1px #2fbf71' }}
                     size="lg"
                     borderRadius="xl"
                     required
@@ -260,7 +260,7 @@ function CadastroPage() {
                       borderColor="whiteAlpha.200"
                       _placeholder={{ color: 'whiteAlpha.500' }}
                       _hover={{ borderColor: 'whiteAlpha.400' }}
-                      _focus={{ borderColor: 'green.400', boxShadow: '0 0 0 1px #38ef7d' }}
+                      _focus={{ borderColor: 'green.400', boxShadow: '0 0 0 1px #2fbf71' }}
                       borderRadius="xl"
                       required
                     />
@@ -295,7 +295,7 @@ function CadastroPage() {
                       borderColor="whiteAlpha.200"
                       _placeholder={{ color: 'whiteAlpha.500' }}
                       _hover={{ borderColor: 'whiteAlpha.400' }}
-                      _focus={{ borderColor: 'green.400', boxShadow: '0 0 0 1px #38ef7d' }}
+                      _focus={{ borderColor: 'green.400', boxShadow: '0 0 0 1px #2fbf71' }}
                       borderRadius="xl"
                       required
                     />
@@ -342,10 +342,10 @@ function CadastroPage() {
                   isLoading={loading}
                   size="lg"
                   w="100%"
-                  bgGradient="linear(to-r, #11998e, #38ef7d)"
+                  bgGradient="linear(to-r, #2fbf71, #2fbf71)"
                   color="white"
                   _hover={{ 
-                    bgGradient: "linear(to-r, #38ef7d, #11998e)",
+                    bgGradient: "linear(to-r, #2fbf71, #2fbf71)",
                     transform: 'translateY(-2px)', 
                     boxShadow: '0 8px 24px rgba(56, 239, 125, 0.4)' 
                   }}

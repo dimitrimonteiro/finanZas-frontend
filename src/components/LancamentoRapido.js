@@ -136,7 +136,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
             bg="rgba(255,255,255,0.08)"
             borderColor="whiteAlpha.300"
             _placeholder={{ color: "whiteAlpha.500" }}
-            _focus={{ borderColor: "#667eea", boxShadow: "0 0 0 1px #667eea" }}
+            _focus={{ borderColor: "#7c5cff", boxShadow: "0 0 0 1px #7c5cff" }}
             aria-label="Descreva o lançamento"
           />
           <Button
@@ -144,7 +144,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
             isLoading={interpretando}
             loadingText="Interpretando..."
             isDisabled={!texto.trim()}
-            bgGradient="linear(to-r, #667eea, #764ba2)"
+            bgGradient="linear(to-r, #7c5cff, #7c5cff)"
             color="white"
             _hover={{ opacity: 0.9 }}
             borderRadius="xl"

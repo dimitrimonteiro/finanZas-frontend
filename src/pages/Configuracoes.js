@@ -55,7 +55,7 @@ const GlassCard = ({ children, gradient, ...props }) => (
         left={0}
         right={0}
         bottom={0}
-        bgGradient={gradient}
+        bg="whiteAlpha.100"
         opacity={0.1}
         pointerEvents="none"
       />
@@ -233,7 +233,7 @@ function Configuracoes() {
           <Heading
             fontSize={{ base: "3xl", md: "4xl" }}
             fontWeight="black"
-            bgGradient="linear(to-r, #a8edea, #fed6e3)"
+            bgGradient="linear(to-r, #7c5cff, #7c5cff)"
             bgClip="text"
           >
             ⚙️ Configurações
@@ -251,7 +251,7 @@ function Configuracoes() {
       >
         {currentUser && (
           <MotionBox variants={itemVariants} mb={6}>
-            <GlassCard gradient="linear(to-br, #667eea, #764ba2)">
+            <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <Flex
                 direction={{ base: "column", md: "row" }}
                 align="center"
@@ -260,10 +260,10 @@ function Configuracoes() {
                 <Avatar
                   size="2xl"
                   name={currentUser?.email}
-                  bg="linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
+                  bg="linear-gradient(135deg, #7c5cff 0%, #7c5cff 100%)"
                   border="4px solid"
                   borderColor="whiteAlpha.300"
-                  boxShadow="0 8px 24px rgba(102, 126, 234, 0.4)"
+                  boxShadow="0 8px 24px rgba(124, 92, 255, 0.4)"
                 />
                 <VStack align={{ base: "center", md: "start" }} spacing={2} flex={1}>
                   <Heading size="lg" color="white">
@@ -273,7 +273,7 @@ function Configuracoes() {
                     {currentUser?.email}
                   </Text>
                   <HStack spacing={2} mt={2}>
-                    <Badge bgGradient="linear(to-r, #11998e, #38ef7d)" color="white" px={3} py={1} borderRadius="full">
+                    <Badge bgGradient="linear(to-r, #2fbf71, #2fbf71)" color="white" px={3} py={1} borderRadius="full">
                       ✓ Conta Ativa
                     </Badge>
                   </HStack>
@@ -292,13 +292,13 @@ function Configuracoes() {
         )}
 
         <MotionBox variants={itemVariants} mb={6}>
-          <GlassCard gradient="linear(to-br, #4facfe, #00f2fe)">
+          <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
             <InformacoesConta />
           </GlassCard>
         </MotionBox>
 
         <MotionBox variants={itemVariants} mb={6}>
-          <GlassCard gradient="linear(to-br, #fc4a1a, #f7b733)">
+          <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
             <VStack align="stretch" spacing={4}>
               <HStack>
                 <Text fontSize="2xl">🔐</Text>
@@ -318,7 +318,7 @@ function Configuracoes() {
                   </Text>
                   <Button
                     size="sm"
-                    colorScheme="orange"
+                    colorScheme="gray"
                     borderRadius="lg"
                     w="full"
                     onClick={handleExportData}
@@ -339,7 +339,7 @@ function Configuracoes() {
                   </Text>
                   <Button
                     size="sm"
-                    colorScheme="orange"
+                    colorScheme="gray"
                     borderRadius="lg"
                     w="full"
                     onClick={handleExportCsv}
@@ -362,7 +362,7 @@ function Configuracoes() {
                     as="label"
                     htmlFor="importar-csv"
                     size="sm"
-                    colorScheme="orange"
+                    colorScheme="gray"
                     variant="outline"
                     borderRadius="lg"
                     w="full"
@@ -430,7 +430,7 @@ function Configuracoes() {
 
         {WHATSAPP_URL && (
         <MotionBox variants={itemVariants} mb={6}>
-          <GlassCard gradient="linear(to-br, #f093fb, #f5576c)">
+          <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
             <VStack align="stretch" spacing={4}>
               <HStack>
                 <Text fontSize="2xl">💬</Text>

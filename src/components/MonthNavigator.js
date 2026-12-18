@@ -7,7 +7,7 @@ const nomesMeses = [
   "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
 ];
 
-function MonthNavigator({ month, year, onChange, gradient = "linear(to-r, #667eea, #764ba2)" }) {
+function MonthNavigator({ month, year, onChange, gradient = "linear(to-r, #7c5cff, #7c5cff)" }) {
   const goPrev = () => {
     if (month === 0) {
       onChange(11, year - 1);
@@ -57,7 +57,7 @@ function MonthNavigator({ month, year, onChange, gradient = "linear(to-r, #667ee
       />
 
       <Box textAlign="center" cursor={!isCurrentMonth() ? "pointer" : "default"} onClick={!isCurrentMonth() ? irParaHoje : undefined}>
-        <Text color="white" fontWeight="bold" fontSize="lg" bgGradient={gradient} bgClip="text">
+        <Text color="white" fontWeight="bold" fontSize="lg" bg="whiteAlpha.100" bgClip="text">
           {nomesMeses[month]} {year}
         </Text>
         {!isCurrentMonth() && (

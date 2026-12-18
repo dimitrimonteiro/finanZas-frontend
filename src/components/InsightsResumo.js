@@ -124,7 +124,7 @@ function InsightsResumo() {
               </Box>
               <Box p={4} bg="rgba(255,255,255,0.05)" borderRadius="xl">
                 <Text color="whiteAlpha.700" fontSize="xs">Saídas</Text>
-                <Text color="orange.300" fontWeight="black" fontSize="lg">
+                <Text color="whiteAlpha.800" fontWeight="black" fontSize="lg">
                   {formatCurrency(insights.totalSaidas)}
                 </Text>
                 <Text color="whiteAlpha.700" fontSize="xs">
