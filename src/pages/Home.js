@@ -255,8 +255,8 @@ function Dashboard() {
           <AlertIcon boxSize="36px" mr={0} />
           <Heading size="md">Não consegui carregar suas finanças</Heading>
           <Text color="whiteAlpha.800">
-            O servidor pode estar acordando (plano gratuito demora alguns
-            segundos) ou fora do ar. Seus dados estão salvos — tente de novo.
+            Esperamos o servidor acordar e ele não respondeu. Seus dados
+            estão salvos — tente de novo em instantes.
           </Text>
           <Button
             colorScheme="purple"

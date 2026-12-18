@@ -41,6 +41,7 @@ import { motion } from 'framer-motion';
 
 import ProtectedRoutes from './ProtectedRoutes';
 import NotificationBell from './components/NotificationBell';
+import AcordandoServidor from './components/AcordandoServidor';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { WHATSAPP_URL } from './config';
 import { DESTINO_POS_LOGOUT } from './utils/rotas';
@@ -452,6 +453,7 @@ function App() {
     <Router>
       <AuthProvider>
         <Shell />
+        <AcordandoServidor />
       </AuthProvider>
     </Router>
   );
