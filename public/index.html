@@ -10,11 +10,9 @@
       // Tema antes do primeiro paint (sem flash): escolha salva > sistema.
       try {
         var t = localStorage.getItem("finanzas-tema");
-        if (t !== "escuro" && t !== "claro") {
-          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
-        }
+        if (t !== "escuro" && t !== "claro") t = "escuro"; // padrão: página preta
         document.documentElement.dataset.tema = t;
-        document.documentElement.style.background = t === "escuro" ? "#070709" : "#fafafa";
+        document.documentElement.style.background = t === "escuro" ? "#050505" : "#fafafa";
       } catch (e) {}
     </script>
     <title>FinanZas — controle financeiro pessoal em português, sem planilha</title>
