@@ -3,19 +3,9 @@
   "name": "FinanZas - Gestor Financeiro",
   "icons": [
     {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
-    },
-    {
-      "src": "finanzas_icon.png",
-      "type": "image/png",
-      "sizes": "192x192"
-    },
-    {
-      "src": "finanzas_icon.png",
-      "type": "image/png",
-      "sizes": "512x512"
+      "src": "finanzas_icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
     }
   ],
   "start_url": ".",

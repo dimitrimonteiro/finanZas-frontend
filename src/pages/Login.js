@@ -126,7 +126,7 @@ function LoginPage() {
                 transition={{ duration: 0.3 }}
               >
                 <Image 
-                  src="./finanzas_logo.png" 
+                  src="./finanzas_logo.svg" 
                   width={{ base: "170px", md: "200px" }} 
                   alt="FinanZas"
                   filter="drop-shadow(0 0 20px rgba(102, 126, 234, 0.5))"
