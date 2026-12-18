@@ -324,7 +324,7 @@ function CadastroPage() {
                 </FormControl>
 
                 <Box w="100%" p={4} bg="rgba(255, 255, 255, 0.05)" borderRadius="xl" >
-                  <Text color="whiteAlpha.900" fontSize="sm" fontWeight="semibold" mb={2}>>Ao criar sua conta você terá:
+                  <Text color="whiteAlpha.900" fontSize="sm" fontWeight="semibold" mb={2}>Ao criar sua conta você terá:
                   </Text>
                   <List spacing={2}>
                     <ListItem fontSize="sm" color="whiteAlpha.700">

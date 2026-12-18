@@ -172,7 +172,7 @@ function Orcamentos() {
 
         <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
           <VStack align="stretch" spacing={3}>
-            <Text color="whiteAlpha.800" fontSize="sm" fontWeight="semibold">>Resumo das categorias com limite
+            <Text color="whiteAlpha.800" fontSize="sm" fontWeight="semibold">Resumo das categorias com limite
             </Text>
             {carregando ? (
               <Sk h="60px" />

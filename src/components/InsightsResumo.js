@@ -79,7 +79,7 @@ function InsightsResumo() {
     >
       <VStack align="stretch" spacing={5}>
         <Flex justify="space-between" align="center" flexWrap="wrap" gap={3}>
-          <Heading size="md" color="white">>Insights do mês
+          <Heading size="md" color="white">Insights do mês
           </Heading>
           <Input
             type="month"

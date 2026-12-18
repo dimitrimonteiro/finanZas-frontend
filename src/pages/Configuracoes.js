@@ -236,7 +236,7 @@ function Configuracoes() {
             fontWeight="black"
             bgGradient="linear(to-r, #7c5cff, #7c5cff)"
             bgClip="text"
-          >>Configurações
+          >Configurações
           </Heading>
           <Text color="whiteAlpha.700" fontSize={{ base: "sm", md: "md" }}>
             Personalize sua experiência no FinanZas
@@ -273,7 +273,7 @@ function Configuracoes() {
                     {currentUser?.email}
                   </Text>
                   <HStack spacing={2} mt={2}>
-                    <Badge bgGradient="linear(to-r, #2fbf71, #2fbf71)" color="white" px={3} py={1} borderRadius="full">>Conta Ativa
+                    <Badge bgGradient="linear(to-r, #2fbf71, #2fbf71)" color="white" px={3} py={1} borderRadius="full">Conta Ativa
                     </Badge>
                   </HStack>
                 </VStack>

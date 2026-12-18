@@ -477,7 +477,7 @@ function Dashboard() {
           <GlassCard>
             <VStack spacing={4} align="stretch">
               <HStack justify="space-between">
-                <Heading size="md" color="white">>Ações Rápidas
+                <Heading size="md" color="white">Ações Rápidas
                 </Heading>
               </HStack>
               <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4}>
@@ -542,7 +542,7 @@ function Dashboard() {
           <MotionBox variants={itemVariants}>
             <GlassCard>
               <VStack align="stretch" spacing={4}>
-                <Heading size="md" color="white">>Distribuição Financeira
+                <Heading size="md" color="white">Distribuição Financeira
                 </Heading>
                 <Box h={{ base: "250px", md: "300px" }}>
                   <ResponsiveContainer width="100%" height="100%">
@@ -600,7 +600,7 @@ function Dashboard() {
           <MotionBox variants={itemVariants}>
             <GlassCard>
               <VStack align="stretch" spacing={4}>
-                <Heading size="md" color="white">>Evolução Mensal
+                <Heading size="md" color="white">Evolução Mensal
                 </Heading>
                 <Box h={{ base: "250px", md: "355px" }}>
                   <ResponsiveContainer width="100%" height="100%">
@@ -640,7 +640,7 @@ function Dashboard() {
           <GlassCard>
             <VStack align="stretch" spacing={4}>
               <HStack justify="space-between">
-                <Heading size="md" color="white">>Últimas Transações
+                <Heading size="md" color="white">Últimas Transações
                 </Heading>
                 <Button
                   size="sm"

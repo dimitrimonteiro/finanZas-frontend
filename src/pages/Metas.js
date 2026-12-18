@@ -322,7 +322,7 @@ function Metas() {
         <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
           <Flex justify="space-between" align="center" flexWrap="wrap" gap={6}>
             <VStack align="start" spacing={2} flex={1}>
-              <Text color="whiteAlpha.800" fontSize="sm" fontWeight="semibold">>Progresso Total das Metas
+              <Text color="whiteAlpha.800" fontSize="sm" fontWeight="semibold">Progresso Total das Metas
               </Text>
               <Heading size="lg" color="white">
                 <Sk as="span" display="inline-block" minW="220px" isLoaded={!carregando}>
@@ -374,7 +374,7 @@ function Metas() {
                 </Heading>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Nome da Meta
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Nome da Meta
                   </FormLabel>
                   <Input
                     placeholder="Ex: Viagem para Europa, Reserva de Emergência..."
@@ -395,7 +395,7 @@ function Metas() {
 
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
                   <FormControl>
-                    <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Valor Objetivo
+                    <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Valor Objetivo
                     </FormLabel>
                     <InputGroup size="lg">
                       <InputLeftElement pointerEvents="none" color="whiteAlpha.700">
@@ -421,7 +421,7 @@ function Metas() {
                   </FormControl>
 
                   <FormControl>
-                    <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Valor inicial já economizado
+                    <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Valor inicial já economizado
                     </FormLabel>
                     <InputGroup size="lg">
                       <InputLeftElement pointerEvents="none" color="whiteAlpha.700">
@@ -448,7 +448,7 @@ function Metas() {
                 </SimpleGrid>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Categoria
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Categoria
                   </FormLabel>
                   <Select
                     name="categoria"
@@ -473,7 +473,7 @@ function Metas() {
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Data Limite
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Data Limite
                   </FormLabel>
                   <DatePicker
                     selected={novaMeta.dataLimite ? parseLocalDate(novaMeta.dataLimite) : null}
@@ -548,7 +548,7 @@ function Metas() {
                   color="white"
                   size="lg"
                   borderRadius="xl"
-                >>Criar Primeira Meta
+                >Criar Primeira Meta
                 </Button>
               </VStack>
             </GlassCard>
@@ -597,7 +597,7 @@ function Metas() {
                             >
                               {meta.categoria.charAt(0).toUpperCase() + meta.categoria.slice(1)}
                             </Badge>
-                            <Text fontSize="xs" color="whiteAlpha.700">>até {formatDate(meta.dataLimite)}
+                            <Text fontSize="xs" color="whiteAlpha.700">até {formatDate(meta.dataLimite)}
                             </Text>
                             {diasRestantes > 0 && (
                               <Badge
@@ -668,7 +668,7 @@ function Metas() {
                             borderRadius="full"
                             fontSize="sm"
                             fontWeight="bold"
-                          >>Meta Alcançada!
+                          >Meta Alcançada!
                           </Badge>
                         )}
                       </Flex>
@@ -697,7 +697,7 @@ function Metas() {
             borderRadius="2xl"
             mx={4}
           >
-            <AlertDialogHeader fontSize="lg" fontWeight="bold" color="white">>Confirmar Exclusão
+            <AlertDialogHeader fontSize="lg" fontWeight="bold" color="white">Confirmar Exclusão
             </AlertDialogHeader>
 
             <AlertDialogBody color="whiteAlpha.800">

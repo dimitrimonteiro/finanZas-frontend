@@ -121,7 +121,7 @@ function EsqueciSenhaPage() {
             {enviado ? (
               <VStack spacing={{ base: 2, md: 3 }}>
                 <Box p={4} bg="rgba(255, 255, 255, 0.08)" borderRadius="xl">
-                  <Text color="whiteAlpha.900" fontSize="sm" textAlign="center">>Se existir uma conta com <b>{email}</b>, enviamos um link para redefinir a senha.
+                  <Text color="whiteAlpha.900" fontSize="sm" textAlign="center">Se existir uma conta com <b>{email}</b>, enviamos um link para redefinir a senha.
                     Confira também a caixa de <b>spam</b>.
                   </Text>
                 </Box>

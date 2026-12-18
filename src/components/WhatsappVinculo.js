@@ -220,7 +220,7 @@ function WhatsappVinculo() {
         </Button>
       )}
 
-      <Text color="whiteAlpha.700" fontSize="xs">>Por segurança, o código expira em 10 minutos e só pode ser usado uma vez. Nunca compartilhe o código com ninguém.
+      <Text color="whiteAlpha.700" fontSize="xs">Por segurança, o código expira em 10 minutos e só pode ser usado uma vez. Nunca compartilhe o código com ninguém.
       </Text>
 
       {WHATSAPP_URL && (

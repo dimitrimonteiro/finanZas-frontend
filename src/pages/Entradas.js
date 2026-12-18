@@ -398,7 +398,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                 </Heading>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Descrição
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Descrição
                   </FormLabel>
                   <Input
                     placeholder="Ex: Salário, Freelance, Investimento..."
@@ -419,7 +419,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Valor
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Valor
                   </FormLabel>
                   <InputGroup size="lg">
                     <InputLeftElement pointerEvents="none" color="whiteAlpha.700">
@@ -447,7 +447,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Data *
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Data *
                   </FormLabel>
                   <DatePicker
                     selected={novaEntrada.data ? parseLocalDate(novaEntrada.data) : null}
@@ -478,7 +478,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                 </FormControl>
 
         <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Categoria
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Categoria
                   </FormLabel>
                   <Select
                     name="categoria"
@@ -547,7 +547,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                   color="white"
                   size="lg"
                   borderRadius="xl"
-                >>Adicionar Primeira Entrada
+                >Adicionar Primeira Entrada
                 </Button>
               </VStack>
             </GlassCard>
@@ -597,7 +597,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                             {(categoriaConfig[entrada.categoria] || categoriaConfig.outros).label}
                           </Badge>
                           {entrada.recorrenteId && (
-                            <Badge colorScheme="purple" px={2} py={1} borderRadius="md" fontSize="xs">>Automática
+                            <Badge colorScheme="purple" px={2} py={1} borderRadius="md" fontSize="xs">Automática
                             </Badge>
                           )}
                         </HStack>
@@ -652,7 +652,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
             borderRadius="2xl"
             mx={4}
           >
-            <AlertDialogHeader fontSize="lg" fontWeight="bold" color="white">>Confirmar Exclusão
+            <AlertDialogHeader fontSize="lg" fontWeight="bold" color="white">Confirmar Exclusão
             </AlertDialogHeader>
 
             <AlertDialogBody color="whiteAlpha.800">

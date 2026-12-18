@@ -413,7 +413,7 @@ useEffect(() => {
                 </Heading>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Descrição
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Descrição
                   </FormLabel>
                   <Input
                     placeholder="Ex: Aluguel, Mercado, Conta de Luz..."
@@ -434,7 +434,7 @@ useEffect(() => {
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Valor
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Valor
                   </FormLabel>
                   <InputGroup size="lg">
                     <InputLeftElement pointerEvents="none" color="whiteAlpha.700">
@@ -462,7 +462,7 @@ useEffect(() => {
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Data *
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Data *
                   </FormLabel>
                   <DatePicker
                     selected={novaSaida.data ? parseLocalDate(novaSaida.data) : null}
@@ -493,7 +493,7 @@ useEffect(() => {
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Tipo de Despesa
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Tipo de Despesa
                   </FormLabel>
                   <Select
                     name="tipo"
@@ -515,7 +515,7 @@ useEffect(() => {
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">>Categoria
+                  <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">Categoria
                   </FormLabel>
                   <Select
                     name="categoria"
@@ -584,7 +584,7 @@ useEffect(() => {
                   color="white"
                   size="lg"
                   borderRadius="xl"
-                >>Adicionar Primeira Saída
+                >Adicionar Primeira Saída
                 </Button>
               </VStack>
             </GlassCard>
@@ -644,7 +644,7 @@ useEffect(() => {
                             {saida.tipo === "fixa" ? "Fixa" : saida.tipo === "aporte" ? "Aporte" : "Variável"}
                           </Badge>
                           {saida.recorrenteId && (
-                            <Badge colorScheme="purple" px={2} py={1} borderRadius="md" fontSize="xs">>Automática
+                            <Badge colorScheme="purple" px={2} py={1} borderRadius="md" fontSize="xs">Automática
                             </Badge>
                           )}
                         </HStack>
@@ -701,7 +701,7 @@ useEffect(() => {
             borderRadius="2xl"
             mx={4}
           >
-            <AlertDialogHeader fontSize="lg" fontWeight="bold" color="white">>Confirmar Exclusão
+            <AlertDialogHeader fontSize="lg" fontWeight="bold" color="white">Confirmar Exclusão
             </AlertDialogHeader>
 
             <AlertDialogBody color="whiteAlpha.800">

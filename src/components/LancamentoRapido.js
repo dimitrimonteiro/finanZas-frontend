@@ -111,7 +111,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
     >
       <VStack align="stretch" spacing={4}>
         <VStack align="start" spacing={1}>
-          <Heading size="md" color="white">>Lançamento rápido
+          <Heading size="md" color="white">Lançamento rápido
           </Heading>
           <Text color="whiteAlpha.700" fontSize="sm">
             Digite como você falaria: “gastei 50 no mercado”, “paguei 120 de luz
