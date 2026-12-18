@@ -123,14 +123,14 @@ function NotificationBell() {
           <PopoverBody maxH="420px" overflowY="auto" p={3}>
             <VStack spacing={2} align="stretch">
               {carregando ? (
-                <Text color="whiteAlpha.600" fontSize="sm" textAlign="center" py={6}>
+                <Text color="whiteAlpha.700" fontSize="sm" textAlign="center" py={6}>
                   Carregando...
                 </Text>
               ) : notificacoes.length === 0 ? (
                 <VStack py={6} spacing={1}>
                   <Text fontSize="3xl">🎉</Text>
                   <Text color="white" fontWeight="semibold">Tudo certo por aqui!</Text>
-                  <Text color="whiteAlpha.600" fontSize="sm" textAlign="center">
+                  <Text color="whiteAlpha.700" fontSize="sm" textAlign="center">
                     Nenhum alerta no momento.
                   </Text>
                 </VStack>

@@ -6,8 +6,9 @@ import {
   Text,
   useToast,
   Heading,
-  Switch,
-  useColorMode,
+  Input,
+  Alert,
+  AlertIcon,
   HStack,
   Link,
   Avatar,
@@ -23,6 +24,12 @@ import { hojeISO } from "../utils/dates";
 import WhatsappVinculo from "../components/WhatsappVinculo";
 import InformacoesConta from "../components/InformacoesConta";
 import { API_URL, WHATSAPP_URL } from "../config";
+import {
+  CSV_FORMATO_EXEMPLO,
+  resumirImportacao,
+  textoResumoImportacao,
+  validarArquivoCsv,
+} from "../utils/csv";
 
 const MotionBox = motion(Box);
 
@@ -59,9 +66,11 @@ const GlassCard = ({ children, gradient, ...props }) => (
 
 function Configuracoes() {
   const [isExporting, setIsExporting] = useState(false);
+  const [exportandoCsv, setExportandoCsv] = useState(false);
+  const [importandoCsv, setImportandoCsv] = useState(false);
+  const [resultadoImportacao, setResultadoImportacao] = useState(null);
   const toast = useToast();
-  const { colorMode, toggleColorMode } = useColorMode();
-  
+
   const { currentUser } = useAuth();
 
   const handleExportData = async () => {
@@ -118,15 +127,85 @@ function Configuracoes() {
     }
   };
 
-  const handleToggleColorMode = () => {
-    toggleColorMode();
-    toast({
-      title: `🎨 Modo ${colorMode === 'light' ? 'Escuro' : 'Claro'} ativado`,
-      status: "info",
-      duration: 2000,
-      isClosable: true,
-      position: "top-right",
-    });
+  // CSV é o formato de portabilidade (LGPD): exporta tudo e importa de
+  // volta no mesmo formato. O download passa pelo axios para levar o
+  // token de autenticação (link direto não levaria o header).
+  const handleExportCsv = async () => {
+    setExportandoCsv(true);
+    try {
+      const { data } = await axios.get(`${API_URL}/export/transacoes.csv`, {
+        responseType: "blob",
+      });
+      const url = URL.createObjectURL(data);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `finanzas-transacoes-${hojeISO()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      toast({
+        title: "📥 CSV baixado!",
+        description: "Suas entradas e saídas em planilha, prontas para abrir no Excel.",
+        status: "success",
+        duration: 4000,
+        isClosable: true,
+        position: "top-right",
+      });
+    } catch (error) {
+      console.error("Erro ao exportar CSV:", error);
+      toast({
+        title: "❌ Erro ao exportar CSV",
+        description: "Não foi possível baixar agora. Tente de novo em instantes.",
+        status: "error",
+        duration: 4000,
+        isClosable: true,
+        position: "top-right",
+      });
+    } finally {
+      setExportandoCsv(false);
+    }
+  };
+
+  const handleImportCsv = async (event) => {
+    const arquivo = event.target.files?.[0];
+    event.target.value = ""; // permite escolher o mesmo arquivo de novo
+    const problema = validarArquivoCsv(arquivo);
+    if (problema) {
+      toast({ title: "⚠️ Arquivo inválido", description: problema, status: "warning", duration: 4000, isClosable: true, position: "top-right" });
+      return;
+    }
+    setImportandoCsv(true);
+    setResultadoImportacao(null);
+    try {
+      const form = new FormData();
+      form.append("file", arquivo);
+      const { data } = await axios.post(`${API_URL}/import/transacoes`, form);
+      const resumo = resumirImportacao(data);
+      setResultadoImportacao(resumo);
+      toast({
+        title: resumo.importadas > 0 ? "✅ Importação concluída" : "⚠️ Nada foi importado",
+        description: textoResumoImportacao(resumo),
+        status: resumo.importadas > 0 ? "success" : "warning",
+        duration: 6000,
+        isClosable: true,
+        position: "top-right",
+      });
+    } catch (error) {
+      console.error("Erro ao importar CSV:", error);
+      toast({
+        title: "❌ Erro ao importar",
+        description:
+          error.response?.data?.message ||
+          "Confira se o arquivo segue o formato esperado e tente de novo.",
+        status: "error",
+        duration: 5000,
+        isClosable: true,
+        position: "top-right",
+      });
+    } finally {
+      setImportandoCsv(false);
+    }
   };
 
   const containerVariants = {
@@ -218,123 +297,6 @@ function Configuracoes() {
           </GlassCard>
         </MotionBox>
 
-        <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6} mb={6}>
-          <MotionBox variants={itemVariants}>
-            <GlassCard gradient="linear(to-br, #667eea, #764ba2)">
-              <VStack align="stretch" spacing={4}>
-                <HStack>
-                  <Text fontSize="2xl">🎨</Text>
-                  <Heading size="md" color="white">
-                    Aparência
-                  </Heading>
-                </HStack>
-
-                <Flex
-                  p={4}
-                  bg="rgba(255, 255, 255, 0.1)"
-                  borderRadius="xl"
-                  justify="space-between"
-                  align="center"
-                >
-                  <VStack align="start" spacing={0}>
-                    <Text color="white" fontWeight="semibold">
-                      {colorMode === 'dark' ? '🌙' : '☀️'} Modo {colorMode === 'dark' ? 'Escuro' : 'Claro'}
-                    </Text>
-                    <Text fontSize="xs" color="whiteAlpha.600">
-                      Alterne entre temas
-                    </Text>
-                  </VStack>
-                  <Switch
-                    size="lg"
-                    colorScheme="purple"
-                    isChecked={colorMode === 'dark'}
-                    onChange={handleToggleColorMode}
-                  />
-                </Flex>
-
-                <Flex
-                  p={4}
-                  bg="rgba(255, 255, 255, 0.1)"
-                  borderRadius="xl"
-                  justify="space-between"
-                  align="center"
-                >
-                  <VStack align="start" spacing={0}>
-                    <Text color="white" fontWeight="semibold">
-                      ✨ Animações
-                    </Text>
-                    <Text fontSize="xs" color="whiteAlpha.600">
-                      Efeitos visuais
-                    </Text>
-                  </VStack>
-                  <Switch
-                    size="lg"
-                    colorScheme="purple"
-                    defaultChecked
-                  />
-                </Flex>
-              </VStack>
-            </GlassCard>
-          </MotionBox>
-
-          <MotionBox variants={itemVariants}>
-            <GlassCard gradient="linear(to-br, #11998e, #38ef7d)">
-              <VStack align="stretch" spacing={4}>
-                <HStack>
-                  <Text fontSize="2xl">🔔</Text>
-                  <Heading size="md" color="white">
-                    Notificações
-                  </Heading>
-                </HStack>
-
-                <Flex
-                  p={4}
-                  bg="rgba(255, 255, 255, 0.1)"
-                  borderRadius="xl"
-                  justify="space-between"
-                  align="center"
-                >
-                  <VStack align="start" spacing={0}>
-                    <Text color="white" fontWeight="semibold">
-                      📧 Email
-                    </Text>
-                    <Text fontSize="xs" color="whiteAlpha.600">
-                      Resumos financeiros
-                    </Text>
-                  </VStack>
-                  <Switch
-                    size="lg"
-                    colorScheme="green"
-                    defaultChecked
-                  />
-                </Flex>
-
-                <Flex
-                  p={4}
-                  bg="rgba(255, 255, 255, 0.1)"
-                  borderRadius="xl"
-                  justify="space-between"
-                  align="center"
-                >
-                  <VStack align="start" spacing={0}>
-                    <Text color="white" fontWeight="semibold">
-                      💬 WhatsApp
-                    </Text>
-                    <Text fontSize="xs" color="whiteAlpha.600">
-                      Alertas de metas
-                    </Text>
-                  </VStack>
-                  <Switch
-                    size="lg"
-                    colorScheme="green"
-                    defaultChecked
-                  />
-                </Flex>
-              </VStack>
-            </GlassCard>
-          </MotionBox>
-        </SimpleGrid>
-
         <MotionBox variants={itemVariants} mb={6}>
           <GlassCard gradient="linear(to-br, #fc4a1a, #f7b733)">
             <VStack align="stretch" spacing={4}>
@@ -345,29 +307,123 @@ function Configuracoes() {
                 </Heading>
               </HStack>
 
-              <SimpleGrid columns={{ base: 1, md: 1 }} spacing={4}>
-                
+              <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
                 <Box p={4} bg="rgba(255, 255, 255, 0.1)" borderRadius="xl" textAlign="center">
-                  <Text fontSize="3xl" mb={2}>📥</Text>
+                  <Text fontSize="3xl" mb={2} aria-hidden="true">📥</Text>
                   <Text color="white" fontWeight="semibold" mb={1}>
                     Exportar Dados (JSON)
                   </Text>
-                  <Text fontSize="xs" color="whiteAlpha.600" mb={3}>
+                  <Text fontSize="xs" color="whiteAlpha.700" mb={3}>
                     Baixe suas entradas e saídas em JSON.
                   </Text>
-                  <Button 
-                    size="sm" 
-                    colorScheme="orange" 
-                    borderRadius="lg" 
+                  <Button
+                    size="sm"
+                    colorScheme="orange"
+                    borderRadius="lg"
                     w="full"
                     onClick={handleExportData}
-                    isLoading={isExporting}  
+                    isLoading={isExporting}
                     loadingText="Baixando..."
                   >
-                    Baixar
+                    Baixar JSON
                   </Button>
                 </Box>
+
+                <Box p={4} bg="rgba(255, 255, 255, 0.1)" borderRadius="xl" textAlign="center">
+                  <Text fontSize="3xl" mb={2} aria-hidden="true">🧾</Text>
+                  <Text color="white" fontWeight="semibold" mb={1}>
+                    Exportar Planilha (CSV)
+                  </Text>
+                  <Text fontSize="xs" color="whiteAlpha.700" mb={3}>
+                    Todos os lançamentos em CSV, para Excel ou backup.
+                  </Text>
+                  <Button
+                    size="sm"
+                    colorScheme="orange"
+                    borderRadius="lg"
+                    w="full"
+                    onClick={handleExportCsv}
+                    isLoading={exportandoCsv}
+                    loadingText="Baixando..."
+                  >
+                    Baixar CSV
+                  </Button>
+                </Box>
+
+                <Box p={4} bg="rgba(255, 255, 255, 0.1)" borderRadius="xl" textAlign="center">
+                  <Text fontSize="3xl" mb={2} aria-hidden="true">📤</Text>
+                  <Text color="white" fontWeight="semibold" mb={1}>
+                    Importar Planilha (CSV)
+                  </Text>
+                  <Text fontSize="xs" color="whiteAlpha.700" mb={3}>
+                    Mesmo formato da exportação, até 2 MB. Linhas inválidas são ignoradas e listadas.
+                  </Text>
+                  <Button
+                    as="label"
+                    htmlFor="importar-csv"
+                    size="sm"
+                    colorScheme="orange"
+                    variant="outline"
+                    borderRadius="lg"
+                    w="full"
+                    cursor="pointer"
+                    isLoading={importandoCsv}
+                    loadingText="Importando..."
+                  >
+                    Escolher arquivo
+                  </Button>
+                  <Input
+                    id="importar-csv"
+                    type="file"
+                    accept=".csv,text/csv"
+                    display="none"
+                    onChange={handleImportCsv}
+                    aria-label="Arquivo CSV para importar"
+                  />
+                </Box>
               </SimpleGrid>
+
+              <Text fontSize="xs" color="whiteAlpha.700">
+                Formato do CSV (uma linha por lançamento):
+              </Text>
+              <Box
+                as="pre"
+                p={3}
+                bg="rgba(0, 0, 0, 0.3)"
+                borderRadius="lg"
+                color="whiteAlpha.800"
+                fontSize="xs"
+                overflowX="auto"
+              >
+                {CSV_FORMATO_EXEMPLO}
+              </Box>
+
+              {resultadoImportacao && (
+                <Alert
+                  status={resultadoImportacao.ignoradas > 0 ? "warning" : "success"}
+                  borderRadius="xl"
+                  bg="rgba(255,255,255,0.08)"
+                  color="white"
+                  alignItems="flex-start"
+                >
+                  <AlertIcon />
+                  <VStack align="start" spacing={1}>
+                    <Text fontSize="sm" fontWeight="semibold">
+                      {textoResumoImportacao(resultadoImportacao)}
+                    </Text>
+                    {resultadoImportacao.erros.slice(0, 10).map((e, i) => (
+                      <Text key={i} fontSize="xs" color="whiteAlpha.800">
+                        Linha {e.linha ?? "?"}: {e.motivo}
+                      </Text>
+                    ))}
+                    {resultadoImportacao.erros.length > 10 && (
+                      <Text fontSize="xs" color="whiteAlpha.800">
+                        …e mais {resultadoImportacao.erros.length - 10} linha(s) com problema.
+                      </Text>
+                    )}
+                  </VStack>
+                </Alert>
+              )}
             </VStack>
           </GlassCard>
         </MotionBox>
@@ -417,19 +473,19 @@ function Configuracoes() {
 
               <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4} textAlign="center">
                 <Box>
-                  <Text color="whiteAlpha.600" fontSize="xs" mb={1}>Plataforma</Text>
+                  <Text color="whiteAlpha.700" fontSize="xs" mb={1}>Plataforma</Text>
                   <Text color="white" fontWeight="bold">Web + WhatsApp</Text>
                 </Box>
                 <Box>
-                  <Text color="whiteAlpha.600" fontSize="xs" mb={1}>Idioma</Text>
+                  <Text color="whiteAlpha.700" fontSize="xs" mb={1}>Idioma</Text>
                   <Text color="white" fontWeight="bold">Português (BR)</Text>
                 </Box>
                 <Box>
-                  <Text color="whiteAlpha.600" fontSize="xs" mb={1}>Moeda</Text>
+                  <Text color="whiteAlpha.700" fontSize="xs" mb={1}>Moeda</Text>
                   <Text color="white" fontWeight="bold">Real (BRL)</Text>
                 </Box>
                 <Box>
-                  <Text color="whiteAlpha.600" fontSize="xs" mb={1}>Conta</Text>
+                  <Text color="whiteAlpha.700" fontSize="xs" mb={1}>Conta</Text>
                   <Text color="white" fontWeight="bold">{currentUser?.email || "—"}</Text>
                 </Box>
               </SimpleGrid>
@@ -437,7 +493,7 @@ function Configuracoes() {
               <Divider borderColor="whiteAlpha.300" />
 
 
-              <Text textAlign="center" color="whiteAlpha.600" fontSize="xs" pt={2}>
+              <Text textAlign="center" color="whiteAlpha.700" fontSize="xs" pt={2}>
                 FinanZas — controle financeiro pessoal
               </Text>
             </VStack>

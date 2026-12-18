@@ -14,6 +14,8 @@ import {
   HStack,
   Progress,
   Heading,
+  Alert,
+  AlertIcon,
 } from "@chakra-ui/react";
 import {
   PieChart,
@@ -31,12 +33,12 @@ import { motion } from 'framer-motion';
 import axios from "axios";
 import { useAuth } from '../auth/AuthContext';
 import { parseLocalDate, formatDateBR } from '../utils/dates';
-import { format } from 'date-fns';
 import { categoriaDe } from '../utils/categoriasSaida';
 import { PageSkeleton } from '../components/Skeletons';
 import { API_URL } from "../config";
 import LancamentoRapido from "../components/LancamentoRapido";
 import InsightsResumo from "../components/InsightsResumo";
+import { processarDadosMensais } from "../utils/mensal";
 
 const MotionBox = motion(Box);
 
@@ -78,47 +80,20 @@ const GlassCard = ({ children, gradient, ...props }) => (
   </MotionBox>
 );
 
-const processarDadosMensais = (allEntradas, allSaidas) => {
-  const data = new Date();
-  const meses = [];
-  const dadosAgregados = {};
-
-  for (let i = 5; i >= 0; i--) {
-    const mesData = new Date(data.getFullYear(), data.getMonth() - i, 1);
-    const mesChave = format(mesData, 'yyyy-MM');
-    const nomeMes = format(mesData, 'MMM'); 
-    meses.push({ mesChave, nomeMes });
-    dadosAgregados[mesChave] = { mes: nomeMes, entrada: 0, saida: 0 };
-  }
-
-  allEntradas.forEach(e => {
-    const mesChave = format(parseLocalDate(e.data), 'yyyy-MM');
-    if (dadosAgregados[mesChave]) {
-      dadosAgregados[mesChave].entrada += Number(e.valor);
-    }
-  });
-
-  allSaidas.forEach(s => {
-    const mesChave = format(parseLocalDate(s.data), 'yyyy-MM');
-    if (dadosAgregados[mesChave]) {
-      dadosAgregados[mesChave].saida += Number(s.valor);
-    }
-  });
-
-  return meses.map(m => dadosAgregados[m.mesChave]);
-};
-
-const formatPercentual = (percentual) => {
+// aumentoBom=false para saídas: gastar mais que no mês passado é alerta,
+// não comemoração (antes a seta de saídas em alta ficava verde).
+const formatPercentual = (percentual, aumentoBom = true) => {
   if (percentual === 0 || !isFinite(percentual)) {
     return (
-      <StatHelpText color="whiteAlpha.600" mb={0}>
+      <StatHelpText color="whiteAlpha.700" mb={0}>
         Sem alteração vs mês anterior
       </StatHelpText>
     );
   }
   const isIncrease = percentual >= 0;
   const arrow = isIncrease ? <StatArrow type="increase" /> : <StatArrow type="decrease" />;
-  const color = isIncrease ? "green.300" : "red.300";
+  const bom = isIncrease === aumentoBom;
+  const color = bom ? "green.300" : "red.300";
   const text = `${isIncrease ? '+' : ''}${Math.abs(percentual).toFixed(1)}% vs mês anterior`;
   
   return (
@@ -130,6 +105,7 @@ const formatPercentual = (percentual) => {
 
 function Dashboard() {
   const [carregando, setCarregando] = useState(true);
+  const [erroCarregar, setErroCarregar] = useState(false);
   const [entradas, setEntradas] = useState([]);
   const [saidas, setSaidas] = useState([]);
   const [dadosMesAtual, setDadosMesAtual] = useState({
@@ -146,12 +122,17 @@ function Dashboard() {
 
   const fetchDados = useCallback(async () => {
     if (!currentUser) return;
+    setErroCarregar(false);
     try {
       const userId = currentUser.uid;
-      
+
+      // Gera as recorrências do mês antes de listar (elas viram lançamentos);
+      // entradas/saídas depois vão em paralelo.
       await axios.post(`${API_URL}/recorrentes/gerar?userId=${userId}`);
-      const allEntradasResponse = await axios.get(`${API_URL}/entradas?userId=${userId}`);
-      const allSaidasResponse = await axios.get(`${API_URL}/saidas?userId=${userId}`);
+      const [allEntradasResponse, allSaidasResponse] = await Promise.all([
+        axios.get(`${API_URL}/entradas?userId=${userId}`),
+        axios.get(`${API_URL}/saidas?userId=${userId}`),
+      ]);
       
       const allEntradas = allEntradasResponse.data;
       const allSaidas = allSaidasResponse.data;
@@ -226,7 +207,10 @@ function Dashboard() {
       }
 
     } catch (error) {
+      // Sem isto o dashboard abria zerado e a pessoa achava que perdeu o
+      // dinheiro; melhor mostrar o erro com botão de tentar de novo.
       console.error("Erro ao buscar dados do dashboard:", error);
+      setErroCarregar(true);
       setCarregando(false);
     }
   }, [currentUser]);
@@ -252,6 +236,38 @@ function Dashboard() {
   const dadosLinha = processarDadosMensais(entradas, saidas);
   if (carregando) {
     return <PageSkeleton cards={4} charts={2} />;
+  }
+
+  if (erroCarregar) {
+    return (
+      <Box w="100%" maxW="700px" mx="auto">
+        <Alert
+          status="error"
+          borderRadius="2xl"
+          bg="rgba(254, 178, 178, 0.12)"
+          color="white"
+          flexDirection="column"
+          alignItems="center"
+          textAlign="center"
+          py={8}
+          gap={3}
+        >
+          <AlertIcon boxSize="36px" mr={0} />
+          <Heading size="md">Não consegui carregar suas finanças</Heading>
+          <Text color="whiteAlpha.800">
+            O servidor pode estar acordando (plano gratuito demora alguns
+            segundos) ou fora do ar. Seus dados estão salvos — tente de novo.
+          </Text>
+          <Button
+            colorScheme="purple"
+            borderRadius="xl"
+            onClick={() => { setCarregando(true); fetchDados(); }}
+          >
+            Tentar de novo
+          </Button>
+        </Alert>
+      </Box>
+    );
   }
 
   const containerVariants = {
@@ -383,7 +399,7 @@ function Dashboard() {
                   <StatNumber fontSize={{ base: "2xl", md: "3xl" }} color="white" fontWeight="black">
                     {formatCurrency(totalSaidas)}
                   </StatNumber>
-{formatPercentual(percentualSaidas)}
+{formatPercentual(percentualSaidas, false)}
                 </Stat>
               </VStack>
             </GlassCard>
@@ -402,18 +418,18 @@ function Dashboard() {
                     py={1}
                     borderRadius="md"
                   >
-                    Atual
+                    Este mês
                   </Text>
                 </HStack>
                 <Stat>
                   <StatLabel color="whiteAlpha.800" fontSize="sm">
-                    Saldo Disponível
+                    Saldo do Mês
                   </StatLabel>
                   <StatNumber fontSize={{ base: "2xl", md: "3xl" }} color="white" fontWeight="black">
                     {formatCurrency(saldo)}
                   </StatNumber>
                   <StatHelpText color={saldo >= 0 ? "green.300" : "red.300"} mb={0}>
-                    {saldo >= 0 ? "Saldo positivo!" : "Atenção ao orçamento"}
+                    {saldo >= 0 ? "Sobrou neste mês" : "Gastou mais do que entrou"}
                   </StatHelpText>
                 </Stat>
               </VStack>
@@ -562,7 +578,7 @@ function Dashboard() {
                   <HStack>
                     <Box w={4} h={4} bg="#38ef7d" borderRadius="sm" />
                     <VStack align="start" spacing={0}>
-                      <Text fontSize="xs" color="whiteAlpha.600">Entradas</Text>
+                      <Text fontSize="xs" color="whiteAlpha.700">Entradas</Text>
                       <Text fontSize="md" color="white" fontWeight="bold">
                         {formatCurrency(totalEntradas)}
                       </Text>
@@ -571,7 +587,7 @@ function Dashboard() {
                   <HStack>
                     <Box w={4} h={4} bg="#ff6a00" borderRadius="sm" />
                     <VStack align="start" spacing={0}>
-                      <Text fontSize="xs" color="whiteAlpha.600">Saídas</Text>
+                      <Text fontSize="xs" color="whiteAlpha.700">Saídas</Text>
                       <Text fontSize="md" color="white" fontWeight="bold">
                         {formatCurrency(totalSaidas)}
                       </Text>
@@ -680,7 +696,7 @@ function Dashboard() {
                               <Text color="white" fontWeight="semibold">
                                 {item.descricao || 'Sem descrição'}
                               </Text>
-                              <Text fontSize="xs" color="whiteAlpha.600">
+                              <Text fontSize="xs" color="whiteAlpha.700">
                                 {formatDateBR(item.data)}
                               </Text>
                             </VStack>
@@ -700,7 +716,7 @@ function Dashboard() {
                 {[...entradas, ...saidas].length === 0 && (
                   <VStack py={8} spacing={4}>
                     <Text fontSize="4xl">📭</Text>
-                    <Text color="whiteAlpha.600" textAlign="center">
+                    <Text color="whiteAlpha.700" textAlign="center">
                       Nenhuma transação ainda.
                       <br />
                       Comece adicionando uma entrada ou saída!

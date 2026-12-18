@@ -204,9 +204,9 @@ function AportesMeta({ meta, userId, onChange }) {
       <Collapse in={historicoAberto} animateOpacity>
         <VStack align="stretch" spacing={2} mt={3}>
           {carregando ? (
-            <Text color="whiteAlpha.600" fontSize="sm">Carregando...</Text>
+            <Text color="whiteAlpha.700" fontSize="sm">Carregando...</Text>
           ) : aportes.length === 0 ? (
-            <Text color="whiteAlpha.600" fontSize="sm">
+            <Text color="whiteAlpha.700" fontSize="sm">
               Nenhum aporte registrado ainda. Use "Novo aporte" para começar.
             </Text>
           ) : (
@@ -224,7 +224,7 @@ function AportesMeta({ meta, userId, onChange }) {
                   <Text color="white" fontSize="sm" fontWeight="semibold" noOfLines={1}>
                     {a.descricao}
                   </Text>
-                  <Text color="whiteAlpha.600" fontSize="xs">📅 {formatDate(a.data)}</Text>
+                  <Text color="whiteAlpha.700" fontSize="xs">📅 {formatDate(a.data)}</Text>
                 </VStack>
                 <Text color="#38ef7d" fontWeight="bold" fontSize="sm" whiteSpace="nowrap">
                   + {formatCurrency(a.valor)}
@@ -259,7 +259,7 @@ function AportesMeta({ meta, userId, onChange }) {
               <FormControl>
                 <FormLabel fontSize="sm" fontWeight="semibold">💵 Valor</FormLabel>
                 <InputGroup size="lg">
-                  <InputLeftElement pointerEvents="none" color="whiteAlpha.600">R$</InputLeftElement>
+                  <InputLeftElement pointerEvents="none" color="whiteAlpha.700">R$</InputLeftElement>
                   <Input
                     placeholder="0,00"
                     value={formatInputCurrency(valor)}

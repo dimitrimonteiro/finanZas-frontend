@@ -61,7 +61,7 @@ function MonthNavigator({ month, year, onChange, gradient = "linear(to-r, #667ee
           {nomesMeses[month]} {year}
         </Text>
         {!isCurrentMonth() && (
-          <Text fontSize="xs" color="whiteAlpha.500">
+          <Text fontSize="xs" color="whiteAlpha.700">
             Toque para voltar ao mês atual
           </Text>
         )}

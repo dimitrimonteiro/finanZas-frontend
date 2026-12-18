@@ -123,7 +123,10 @@ function LancamentoRapido({ onLancamentoCriado }) {
         <Flex gap={3} flexDirection={{ base: "column", md: "row" }}>
           <Input
             value={texto}
-            onChange={(e) => setTexto(e.target.value)}
+            onChange={(e) => {
+              setTexto(e.target.value);
+              setRascunho(null);
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter") interpretar();
             }}
@@ -153,7 +156,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
         </Flex>
 
         {rascunho && (
-          <Box p={4} bg="rgba(255,255,255,0.08)" borderRadius="xl">
+          <Box p={4} bg="rgba(255,255,255,0.08)" borderRadius="xl" role="status" aria-live="polite">
             <VStack align="stretch" spacing={3}>
               <HStack justify="space-between" flexWrap="wrap" gap={2}>
                 <Text color="white" fontWeight="semibold">

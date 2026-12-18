@@ -101,6 +101,7 @@ const [novaEntrada, setNovaEntrada] = useState({
     categoria: "outros",
   });
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
+  const [salvando, setSalvando] = useState(false);
   const [entradaParaExcluir, setEntradaParaExcluir] = useState(null);
   const [entradaParaEditar, setEntradaParaEditar] = useState(null);
 
@@ -155,7 +156,9 @@ useEffect(() => {
     });
   };
 
-  const adicionarEntrada = async () => {
+  const adicionarEntrada = async (e) => {
+    e?.preventDefault();
+    if (salvando) return;
     if (!currentUser) return;
     const userId = currentUser.uid;
 
@@ -187,6 +190,7 @@ useEffect(() => {
       valor: Number(novaEntrada.valor),
     };
 
+    setSalvando(true);
     try {
       if (entradaParaEditar) {
         await axios.put(`${API_URL}/entradas/${entradaParaEditar.id}?userId=${userId}`, payload);
@@ -217,6 +221,8 @@ useEffect(() => {
         duration: 3000,
         position: "top-right",
       });
+    } finally {
+      setSalvando(false);
     }
   };
 
@@ -385,7 +391,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
             mb={8}
           >
             <GlassCard gradient="linear(to-br, #11998e, #38ef7d)">
-              <VStack spacing={5} align="stretch">
+              <VStack as="form" onSubmit={adicionarEntrada} spacing={5} align="stretch">
                 <Heading size="md" color="white">
                   {entradaParaEditar ? "✏️ Editar Entrada" : "➕ Nova Entrada"}
                 </Heading>
@@ -397,6 +403,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                   <Input
                     placeholder="Ex: Salário, Freelance, Investimento..."
                     name="descricao"
+                    maxLength={120}
                     value={novaEntrada.descricao}
                     onChange={handleChange}
                     color="white"
@@ -416,13 +423,15 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                     💵 Valor
                   </FormLabel>
                   <InputGroup size="lg">
-                    <InputLeftElement pointerEvents="none" color="whiteAlpha.600">
+                    <InputLeftElement pointerEvents="none" color="whiteAlpha.700">
                       R$
                     </InputLeftElement>
                     <Input
                       placeholder="0,00"
                       name="valor"
                       type="text"
+                      inputMode="numeric"
+                      autoComplete="off"
                       value={formatInputCurrency(novaEntrada.valor)}
                       onChange={handleChange}
                       color="white"
@@ -496,7 +505,9 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                 </FormControl>
 
                 <Button
-                  onClick={adicionarEntrada}
+                  type="submit"
+                  isLoading={salvando}
+                  loadingText="Salvando..."
                   size="lg"
                   bg="white"
                   color="#11998e"
@@ -530,7 +541,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
               <VStack py={12} spacing={4}>
                 <Text fontSize="6xl">📭</Text>
                 <Heading size="md" color="white">Nenhuma entrada registrada</Heading>
-                <Text color="whiteAlpha.600" textAlign="center">
+                <Text color="whiteAlpha.700" textAlign="center">
                   Nenhuma entrada registrada neste mês.
                 </Text>
                 <Button
@@ -577,7 +588,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                           {entrada.descricao}
                         </Text>
                         <HStack spacing={2} flexWrap="wrap">
-                          <Text fontSize="sm" color="whiteAlpha.600">
+                          <Text fontSize="sm" color="whiteAlpha.700">
                             📅 {formatDate(entrada.data)}
                           </Text>
                           <Badge

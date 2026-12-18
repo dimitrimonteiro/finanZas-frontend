@@ -1,3 +1,4 @@
+import React, { Suspense, lazy } from 'react';
 import {
   Box,
   Flex,
@@ -20,6 +21,8 @@ import {
   MenuButton,
   MenuList,
   MenuItem,
+  Spinner,
+  Center,
 } from '@chakra-ui/react';
 import {
   BrowserRouter as Router,
@@ -28,26 +31,29 @@ import {
   useLocation,
   Link,
   useNavigate,
+  Navigate,
 } from 'react-router-dom';
 import { HamburgerIcon, ChevronDownIcon } from '@chakra-ui/icons';
 import { motion } from 'framer-motion';
 
-import Home from './pages/Home';
-import Entradas from './pages/Entradas';
-import Saidas from './pages/Saidas';
-import Relatorios from './pages/Relatorios';
-import Configuracoes from './pages/Configuracoes';
-import LoginPage from './pages/Login'; 
-import CadastroPage from './pages/Cadastro';
 import ProtectedRoutes from './ProtectedRoutes';
-import Metas from './pages/Metas';
-import Recorrentes from './pages/Recorrentes';
-import Orcamentos from './pages/Orcamentos';
 import NotificationBell from './components/NotificationBell';
-import EsqueciSenhaPage from './pages/EsqueciSenha';
-
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { WHATSAPP_URL } from './config';
+
+// Code splitting por rota: gráficos (Recharts) e PDF (jsPDF/html2canvas)
+// só baixam quando a página é aberta, não na tela de login.
+const Home = lazy(() => import('./pages/Home'));
+const Entradas = lazy(() => import('./pages/Entradas'));
+const Saidas = lazy(() => import('./pages/Saidas'));
+const Relatorios = lazy(() => import('./pages/Relatorios'));
+const Configuracoes = lazy(() => import('./pages/Configuracoes'));
+const LoginPage = lazy(() => import('./pages/Login'));
+const CadastroPage = lazy(() => import('./pages/Cadastro'));
+const EsqueciSenhaPage = lazy(() => import('./pages/EsqueciSenha'));
+const Metas = lazy(() => import('./pages/Metas'));
+const Recorrentes = lazy(() => import('./pages/Recorrentes'));
+const Orcamentos = lazy(() => import('./pages/Orcamentos'));
 
 const MotionBox = motion(Box);
 const MotionFlex = motion(Flex);
@@ -64,6 +70,51 @@ const menuItems = [
 ];
 
 const configItem = { name: 'Configurações', path: '/configuracoes', icon: '⚙️', gradient: 'linear(to-r, #a8edea, #fed6e3)' };
+
+// Emoji decorativo: leitor de tela não precisa anunciar "gráfico de barras"
+// antes de cada item do menu.
+const Emoji = ({ children, ...props }) => (
+  <Text as="span" aria-hidden="true" {...props}>{children}</Text>
+);
+
+// Quem já está logado não precisa ver login/cadastro de novo.
+function RotaPublica({ children }) {
+  const { currentUser } = useAuth();
+  return currentUser ? <Navigate to="/" replace /> : children;
+}
+
+function PaginaNaoEncontrada() {
+  return (
+    <Center minH="60vh" w="100%">
+      <VStack spacing={4} textAlign="center" px={4}>
+        <Text fontSize="6xl" aria-hidden="true">🧭</Text>
+        <Text fontSize="3xl" fontWeight="black" color="white">
+          Página não encontrada
+        </Text>
+        <Text color="whiteAlpha.700">
+          O endereço que você abriu não existe no FinanZas.
+        </Text>
+        <Button
+          as={Link}
+          to="/"
+          bgGradient="linear(to-r, #667eea, #764ba2)"
+          color="white"
+          _hover={{ opacity: 0.9 }}
+          borderRadius="xl"
+          size="lg"
+        >
+          Voltar ao dashboard
+        </Button>
+      </VStack>
+    </Center>
+  );
+}
+
+const carregandoPagina = (
+  <Center minH="60vh" w="100%" role="status" aria-label="Carregando página">
+    <Spinner size="xl" color="purple.300" thickness="4px" />
+  </Center>
+);
 
 function Navigation() {
   const location = useLocation();
@@ -159,7 +210,7 @@ function Navigation() {
                     transform: 'translateY(-2px)',
                   }}
                   transition="all 0.3s"
-                  leftIcon={<Text fontSize="lg">{item.icon}</Text>}
+                  leftIcon={<Emoji fontSize="lg">{item.icon}</Emoji>}
                   borderRadius="xl"
                   px={6}
                 >
@@ -186,7 +237,7 @@ function Navigation() {
               </MenuButton>
               <MenuList bg="#2D2D2D" borderColor="whiteAlpha.200">
                <MenuItem 
-                  icon={<Text>⚙️</Text>}
+                  icon={<Emoji>⚙️</Emoji>}
                   bg="#2D2D2D" 
                   _hover={{ bg: 'whiteAlpha.200' }}
                   onClick={() => navigate('/configuracoes')}
@@ -194,7 +245,7 @@ function Navigation() {
                   Configurações
                 </MenuItem>
                 <MenuItem 
-                  icon={<Text>🚪</Text>}
+                  icon={<Emoji>🚪</Emoji>}
                   bg="#2D2D2D" 
                   _hover={{ bg: 'whiteAlpha.200' }}
                   onClick={handleLogout}
@@ -256,7 +307,7 @@ function Navigation() {
                         size="sm"
                         variant="ghost"
                         color="whiteAlpha.700"
-                        leftIcon={<Text>⚙️</Text>}
+                        leftIcon={<Emoji>⚙️</Emoji>}
                         onClick={() => { navigate('/configuracoes'); onClose(); }}
                         _hover={{ bg: 'whiteAlpha.200' }}
                       >
@@ -283,7 +334,7 @@ function Navigation() {
                           w="100%"
                           h="50px"
                           borderRadius="xl"
-                          leftIcon={<Text fontSize="xl">{item.icon}</Text>}
+                          leftIcon={<Emoji fontSize="xl">{item.icon}</Emoji>}
                           size="lg"
                         >
                           {item.name}
@@ -306,7 +357,7 @@ function Navigation() {
                         w="100%"
                         h="50px"
                         borderRadius="xl"
-                        leftIcon={<Text fontSize="xl">🚪</Text>}
+                        leftIcon={<Emoji fontSize="xl">🚪</Emoji>}
                         size="lg"
                       >
                         Sair
@@ -355,21 +406,24 @@ function App() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
+            <Suspense fallback={carregandoPagina}>
             <Routes>
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/cadastro" element={<CadastroPage />} />
-              <Route path="/esqueci-senha" element={<EsqueciSenhaPage />} />
+              <Route path="/login" element={<RotaPublica><LoginPage /></RotaPublica>} />
+              <Route path="/cadastro" element={<RotaPublica><CadastroPage /></RotaPublica>} />
+              <Route path="/esqueci-senha" element={<RotaPublica><EsqueciSenhaPage /></RotaPublica>} />
               <Route element={<ProtectedRoutes />}>
                 <Route path="/" element={<Home />} />
                 <Route path="/entradas" element={<Entradas />} />
                 <Route path="/saidas" element={<Saidas />} />
                 <Route path="/metas" element={<Metas />} />
-                 <Route path="/recorrentes" element={<Recorrentes />} />
-                 <Route path="/orcamentos" element={<Orcamentos />} />
+                <Route path="/recorrentes" element={<Recorrentes />} />
+                <Route path="/orcamentos" element={<Orcamentos />} />
                 <Route path="/relatorios" element={<Relatorios />} />
                 <Route path="/configuracoes" element={<Configuracoes />} />
               </Route>
+              <Route path="*" element={<PaginaNaoEncontrada />} />
             </Routes>
+            </Suspense>
           </MotionFlex>
         </AuthProvider>
       </Router>
@@ -383,9 +437,10 @@ function App() {
         whileTap={{ scale: 0.9 }}
       >
         <a
-          href={WHATSAPP_URL} 
-          target="_blank" 
+          href={WHATSAPP_URL}
+          target="_blank"
           rel="noopener noreferrer"
+          aria-label="Abrir o bot do FinanZas no WhatsApp"
         >
           <Flex
             w={{ base: "50px", md: "60px" }}
@@ -401,7 +456,7 @@ function App() {
             transition="all 0.3s"
           >
             <Text fontSize={{ base: "25px", md: "30px" }}>
-              <i className="fab fa-whatsapp"></i>
+              <i className="fab fa-whatsapp" aria-hidden="true"></i>
             </Text>
           </Flex>
         </a>

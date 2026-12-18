@@ -95,6 +95,7 @@ function Saidas() {
     categoria: "outros",
   });
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
+  const [salvando, setSalvando] = useState(false);
   const [saidaParaExcluir, setSaidaParaExcluir] = useState(null);
   const [saidaParaEditar, setSaidaParaEditar] = useState(null);
 
@@ -146,7 +147,9 @@ useEffect(() => {
     setNovaSaida({ ...novaSaida, [name]: value });
   };
 
-  const adicionarSaida = async () => {
+  const adicionarSaida = async (e) => {
+    e?.preventDefault();
+    if (salvando) return;
     if (!currentUser) return;
     const userId = currentUser.uid;
 
@@ -178,6 +181,7 @@ useEffect(() => {
       valor: Number(novaSaida.valor),
     };
 
+    setSalvando(true);
     try {
       if (saidaParaEditar) {
         await axios.put(`${API_URL}/saidas/${saidaParaEditar.id}?userId=${userId}`, payload);
@@ -209,6 +213,8 @@ useEffect(() => {
         duration: 3000,
         position: "top-right",
       });
+    } finally {
+      setSalvando(false);
     }
   };
 
@@ -400,7 +406,7 @@ useEffect(() => {
             mb={8}
           >
             <GlassCard gradient="linear(to-br, #ee0979, #ff6a00)">
-              <VStack spacing={5} align="stretch">
+              <VStack as="form" onSubmit={adicionarSaida} spacing={5} align="stretch">
                 <Heading size="md" color="white">
                   {saidaParaEditar ? "✏️ Editar Saída" : "➕ Nova Saída"}
                 </Heading>
@@ -412,6 +418,7 @@ useEffect(() => {
                   <Input
                     placeholder="Ex: Aluguel, Mercado, Conta de Luz..."
                     name="descricao"
+                    maxLength={120}
                     value={novaSaida.descricao}
                     onChange={handleChange}
                     color="white"
@@ -431,13 +438,15 @@ useEffect(() => {
                     💵 Valor
                   </FormLabel>
                   <InputGroup size="lg">
-                    <InputLeftElement pointerEvents="none" color="whiteAlpha.600">
+                    <InputLeftElement pointerEvents="none" color="whiteAlpha.700">
                       R$
                     </InputLeftElement>
                     <Input
                       placeholder="0,00"
                       name="valor"
                       type="text"
+                      inputMode="numeric"
+                      autoComplete="off"
                       value={formatInputCurrency(novaSaida.valor)}
                       onChange={handleChange}
                       color="white"
@@ -534,7 +543,9 @@ useEffect(() => {
                 </FormControl>
 
                 <Button
-                  onClick={adicionarSaida}
+                  type="submit"
+                  isLoading={salvando}
+                  loadingText="Salvando..."
                   size="lg"
                   bg="white"
                   color="#ee0979"
@@ -568,7 +579,7 @@ useEffect(() => {
               <VStack py={12} spacing={4}>
                 <Text fontSize="6xl">📭</Text>
                 <Heading size="md" color="white">Nenhuma saída registrada</Heading>
-                <Text color="whiteAlpha.600" textAlign="center">
+                <Text color="whiteAlpha.700" textAlign="center">
                   Nenhuma saída registrada neste mês.
                 </Text>
                 <Button
@@ -615,7 +626,7 @@ useEffect(() => {
                           {saida.descricao}
                         </Text>
                         <HStack spacing={2}>
-                          <Text fontSize="sm" color="whiteAlpha.600">
+                          <Text fontSize="sm" color="whiteAlpha.700">
                             📅 {formatDate(saida.data)}
                           </Text>
                       <Badge

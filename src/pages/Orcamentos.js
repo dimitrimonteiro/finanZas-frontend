@@ -234,7 +234,7 @@ function Orcamentos() {
 
                 <Flex justify="space-between" align="baseline">
                   <Text color="white" fontSize="xl" fontWeight="semibold">{formatCurrency(gasto)}</Text>
-                  <Text color="whiteAlpha.600" fontSize="sm">
+                  <Text color="whiteAlpha.700" fontSize="sm">
                     {limite > 0 ? `de ${formatCurrency(limite)}` : "sem limite"}
                   </Text>
                 </Flex>
@@ -259,7 +259,7 @@ function Orcamentos() {
                 )}
 
                 <InputGroup size="md">
-                  <InputLeftElement pointerEvents="none" color="whiteAlpha.600">R$</InputLeftElement>
+                  <InputLeftElement pointerEvents="none" color="whiteAlpha.700">R$</InputLeftElement>
                   <Input
                     placeholder="Limite mensal"
                     value={formatInputCurrency(limites[key])}

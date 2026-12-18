@@ -118,7 +118,7 @@ function InsightsResumo() {
                 <Text color="green.300" fontWeight="black" fontSize="lg">
                   {formatCurrency(insights.totalEntradas)}
                 </Text>
-                <Text color="whiteAlpha.600" fontSize="xs">
+                <Text color="whiteAlpha.700" fontSize="xs">
                   {variacaoTexto(insights.comparativo.entradasPercentual, "Variação") || " "}
                 </Text>
               </Box>
@@ -127,7 +127,7 @@ function InsightsResumo() {
                 <Text color="orange.300" fontWeight="black" fontSize="lg">
                   {formatCurrency(insights.totalSaidas)}
                 </Text>
-                <Text color="whiteAlpha.600" fontSize="xs">
+                <Text color="whiteAlpha.700" fontSize="xs">
                   {variacaoTexto(insights.comparativo.saidasPercentual, "Variação") || " "}
                 </Text>
               </Box>
@@ -148,7 +148,7 @@ function InsightsResumo() {
                     ? "—"
                     : formatCurrency(insights.podeGastar)}
                 </Text>
-                <Text color="whiteAlpha.600" fontSize="xs">
+                <Text color="whiteAlpha.700" fontSize="xs">
                   sem estourar o mês
                 </Text>
               </Box>
@@ -175,6 +175,7 @@ function InsightsResumo() {
                         </Text>
                       </Flex>
                       <Progress
+                        aria-label={`Gasto em ${cfg.label}: ${formatCurrency(c.total)}`}
                         value={maiorCategoria > 0 ? (c.total / maiorCategoria) * 100 : 0}
                         size="sm"
                         borderRadius="full"
@@ -213,6 +214,7 @@ function InsightsResumo() {
                         </Text>
                       </Flex>
                       <Progress
+                        aria-label={`Orçamento de ${cfg.label}: ${status.label}`}
                         value={Math.min(o.percentual ?? 0, 100)}
                         size="sm"
                         borderRadius="full"

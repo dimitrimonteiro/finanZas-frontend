@@ -32,7 +32,11 @@ for the whole ecosystem.
 - **Budgets (orçamentos)** — monthly limit per category with progress bars and
   80%/100% alerts.
 - **Reports** — comparisons, fixed vs. variable breakdown, savings rate and
-  PDF export; JSON export of income/expenses from Settings.
+  PDF export.
+- **Data portability** — JSON export plus CSV export/import of all
+  transactions from Settings (`GET /api/export/transacoes.csv`,
+  `POST /api/import/transacoes`; invalid import rows are skipped and
+  reported line by line).
 - **WhatsApp linking** — generate a single-use 6-digit code in Settings and
   send `CONECTAR <code>` to the bot to link your number.
 - **Account** — e-mail/password and Google sign-in, password reset, profile
@@ -84,7 +88,7 @@ See `.env.example`.
 |---|---|
 | `npm start` | Development server |
 | `npm run build` | Production build (ESLint warnings fail CI builds) |
-| `npm test` | Jest unit tests (date utils, insights/quick-add payload normalization) |
+| `npm test` | Jest unit tests (date/monthly utils, insights/quick-add normalization, auth error messages, CSV import helpers, post-login redirect) |
 
 ## Project structure
 
@@ -101,10 +105,9 @@ src/
 
 ## Roadmap
 
-- Migrate Create React App → Vite (CRA is unmaintained; bundle is ~600 kB gzip)
-- TypeScript, route-level code splitting
+- Migrate Create React App → Vite (CRA is unmaintained)
+- TypeScript
 - Server-side month filtering/pagination instead of loading full history
-- CI with GitHub Actions (build + test)
 
 ## Related repositories
 

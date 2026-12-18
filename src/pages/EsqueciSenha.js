@@ -16,6 +16,7 @@ import {
 import { Link as RouterLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../auth/AuthContext';
+import { mensagemErroAuth } from '../utils/authErrors';
 
 const MotionBox = motion(Box);
 
@@ -33,19 +34,13 @@ function EsqueciSenhaPage() {
       await resetPassword(email.trim());
       setEnviado(true);
     } catch (error) {
-      if (error.code === 'auth/invalid-email') {
+      // Só e-mail malformado e limite de tentativas viram aviso; qualquer
+      // outro resultado mostra a mesma tela de "enviado" para não revelar
+      // se o e-mail tem conta.
+      if (error.code === 'auth/invalid-email' || error.code === 'auth/too-many-requests') {
         toast({
-          title: '⚠️ E-mail inválido',
-          description: 'Confira o endereço digitado.',
-          status: 'warning',
-          duration: 3000,
-          isClosable: true,
-          position: 'top-right',
-        });
-      } else if (error.code === 'auth/too-many-requests') {
-        toast({
-          title: '⏳ Muitas tentativas',
-          description: 'Aguarde alguns minutos e tente de novo.',
+          title: error.code === 'auth/invalid-email' ? '⚠️ E-mail inválido' : '⏳ Muitas tentativas',
+          description: mensagemErroAuth(error),
           status: 'warning',
           duration: 4000,
           isClosable: true,
@@ -135,6 +130,9 @@ function EsqueciSenhaPage() {
                     </FormLabel>
                     <Input
                       type="email"
+                      autoComplete="email"
+                      inputMode="email"
+                      required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="seu@email.com"

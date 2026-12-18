@@ -11,6 +11,8 @@ import {
   Link,
   useToast,
   useClipboard,
+  Alert,
+  AlertIcon,
 } from "@chakra-ui/react";
 import axios from "axios";
 import { API_URL, WHATSAPP_URL } from "../config";
@@ -23,6 +25,7 @@ const formatarTempo = (s) =>
 function WhatsappVinculo() {
   const toast = useToast();
   const [carregado, setCarregado] = useState(false);
+  const [erroCarregar, setErroCarregar] = useState(false);
   const [numeros, setNumeros] = useState([]);
   const [codigo, setCodigo] = useState(null);
   const [expiraEm, setExpiraEm] = useState(null);
@@ -35,9 +38,12 @@ function WhatsappVinculo() {
     try {
       const { data } = await axios.get(`${API}/whatsapp/vinculos`);
       setNumeros(data.numeros || []);
+      setErroCarregar(false);
       return data;
     } catch (error) {
+      // Não confundir falha de rede com "não conectado".
       console.error("Erro ao buscar vínculos do WhatsApp:", error);
+      setErroCarregar(true);
       return null;
     } finally {
       setCarregado(true);
@@ -120,7 +126,7 @@ function WhatsappVinculo() {
             <Text fontSize="sm" color="whiteAlpha.700">Gerencie suas finanças pelo WhatsApp</Text>
           </VStack>
         </HStack>
-        {carregado && (
+        {carregado && !erroCarregar && (
           <Badge colorScheme={conectado ? "green" : "gray"} fontSize="xs" px={3} py={1} borderRadius="full">
             {conectado ? "Conectado" : "Não conectado"}
           </Badge>
@@ -128,6 +134,31 @@ function WhatsappVinculo() {
       </HStack>
 
       <Divider borderColor="whiteAlpha.300" />
+
+      {erroCarregar && (
+        <Alert status="error" borderRadius="xl" bg="rgba(254, 178, 178, 0.12)" color="white">
+          <AlertIcon />
+          <VStack align="start" spacing={2}>
+            <Text fontSize="sm">
+              Não consegui verificar a conexão com o WhatsApp agora.
+            </Text>
+            <Button size="sm" colorScheme="red" variant="outline" borderRadius="lg" onClick={carregar}>
+              Tentar de novo
+            </Button>
+          </VStack>
+        </Alert>
+      )}
+
+      {!WHATSAPP_URL && (
+        <Alert status="warning" borderRadius="xl" bg="rgba(251, 211, 141, 0.12)" color="white">
+          <AlertIcon />
+          <Text fontSize="sm">
+            O número do bot não está configurado neste ambiente
+            (REACT_APP_WHATSAPP_NUMBER), então ainda não dá para conectar
+            pelo WhatsApp por aqui.
+          </Text>
+        </Alert>
+      )}
 
       {conectado && (
         <Box p={4} bg="rgba(255, 255, 255, 0.1)" borderRadius="xl">
@@ -149,17 +180,34 @@ function WhatsappVinculo() {
           <Text color="green.300" fontFamily="mono" fontSize="2xl" fontWeight="bold" letterSpacing="widest">
             CONECTAR {codigo}
           </Text>
-          <Text color="whiteAlpha.600" fontSize="xs" mt={2}>
+          <Text color="whiteAlpha.700" fontSize="xs" mt={2}>
             ⏱️ Expira em {formatarTempo(segundos)}. O código vale uma única vez.
           </Text>
-          <Button mt={3} size="sm" onClick={onCopy} borderRadius="lg">
-            {hasCopied ? "✓ Copiado" : "Copiar mensagem"}
-          </Button>
+          <HStack mt={3} justify="center" flexWrap="wrap">
+            {WHATSAPP_URL && (
+              <Button
+                as={Link}
+                href={`${WHATSAPP_URL}?text=${encodeURIComponent(`CONECTAR ${codigo}`)}`}
+                isExternal
+                size="sm"
+                bg="#25d366"
+                color="white"
+                _hover={{ bg: "#1eb856", textDecoration: "none" }}
+                borderRadius="lg"
+              >
+                Enviar pelo WhatsApp
+              </Button>
+            )}
+            <Button size="sm" onClick={onCopy} borderRadius="lg">
+              {hasCopied ? "✓ Copiado" : "Copiar mensagem"}
+            </Button>
+          </HStack>
         </Box>
       ) : (
         <Button
           onClick={gerarCodigo}
           isLoading={gerando}
+          isDisabled={!WHATSAPP_URL}
           size="lg"
           bg="white"
           color="#25d366"
@@ -171,7 +219,7 @@ function WhatsappVinculo() {
         </Button>
       )}
 
-      <Text color="whiteAlpha.600" fontSize="xs">
+      <Text color="whiteAlpha.700" fontSize="xs">
         🔒 Por segurança, o código expira em 10 minutos e só pode ser usado uma vez. Nunca compartilhe o código com ninguém.
       </Text>
 

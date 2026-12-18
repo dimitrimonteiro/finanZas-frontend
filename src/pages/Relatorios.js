@@ -37,10 +37,10 @@ import { useAuth } from '../auth/AuthContext';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import 'jspdf-autotable';
-import { format } from "date-fns";
 import { parseLocalDate, hojeISO } from "../utils/dates";
 import { PageSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
+import { processarDadosMensais } from "../utils/mensal";
 
 const MotionBox = motion(Box);
 
@@ -87,36 +87,6 @@ const GlassCard = ({ children, gradient, ...props }) => (
     {children}
   </MotionBox>
 );
-
-const processarDadosMensais = (allEntradas, allSaidas) => {
-  const data = new Date();
-  const meses = [];
-  const dadosAgregados = {};
-
-  for (let i = 5; i >= 0; i--) {
-    const mesData = new Date(data.getFullYear(), data.getMonth() - i, 1);
-    const mesChave = format(mesData, 'yyyy-MM');
-    const nomeMes = format(mesData, 'MMM'); 
-    meses.push({ mesChave, nomeMes });
-    dadosAgregados[mesChave] = { mes: nomeMes, entrada: 0, saida: 0 };
-  }
-
-  allEntradas.forEach(e => {
-    const mesChave = format(parseLocalDate(e.data), 'yyyy-MM');
-    if (dadosAgregados[mesChave]) {
-      dadosAgregados[mesChave].entrada += Number(e.valor);
-    }
-  });
-
-  allSaidas.forEach(s => {
-    const mesChave = format(parseLocalDate(s.data), 'yyyy-MM');
-    if (dadosAgregados[mesChave]) {
-      dadosAgregados[mesChave].saida += Number(s.valor);
-    }
-  });
-
-  return meses.map(m => dadosAgregados[m.mesChave]);
-};
 
 function Relatorios() {
   const [carregando, setCarregando] = useState(true);
@@ -218,7 +188,7 @@ function Relatorios() {
   const formatPercentual = (percentual) => {
     if (percentual === 0) {
       return (
-        <StatHelpText color="whiteAlpha.600" mb={0}>
+        <StatHelpText color="whiteAlpha.700" mb={0}>
           Sem alteração vs mês anterior
         </StatHelpText>
       );
@@ -285,7 +255,7 @@ function Relatorios() {
             data: formatDate(e.data),
             descricao: e.descricao || '',
             valor: formatCurrency(e.valor),
-            salario: e.salario ? 'Sim' : 'Não',
+            salario: e.categoria === 'salario' || e.salario ? 'Sim' : 'Não',
         }));
 
         pdf.autoTable({
@@ -574,7 +544,7 @@ function Relatorios() {
                     <HStack>
                       <Box w={4} h={4} bg="#667eea" borderRadius="sm" />
                       <VStack align="start" spacing={0}>
-                        <Text fontSize="xs" color="whiteAlpha.600">Fixas</Text>
+                        <Text fontSize="xs" color="whiteAlpha.700">Fixas</Text>
                         <Text fontSize="md" color="white" fontWeight="bold">
                           {formatCurrency(fixas)}
                         </Text>
@@ -583,7 +553,7 @@ function Relatorios() {
                     <HStack>
                       <Box w={4} h={4} bg="#f7b733" borderRadius="sm" />
                       <VStack align="start" spacing={0}>
-                        <Text fontSize="xs" color="whiteAlpha.600">Variáveis</Text>
+                        <Text fontSize="xs" color="whiteAlpha.700">Variáveis</Text>
                         <Text fontSize="md" color="white" fontWeight="bold">
                           {formatCurrency(variaveis)}
                         </Text>

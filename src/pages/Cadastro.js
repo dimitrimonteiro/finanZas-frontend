@@ -21,10 +21,12 @@ import {
   ListItem,
   ListIcon,
 } from '@chakra-ui/react';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import { ViewIcon, ViewOffIcon, CheckCircleIcon } from '@chakra-ui/icons';
 import { motion } from 'framer-motion';
 import { useAuth } from '../auth/AuthContext';
+import { mensagemErroAuth } from '../utils/authErrors';
+import { destinoPosLogin } from '../utils/rotas';
 
 const MotionBox = motion(Box);
 
@@ -38,6 +40,8 @@ function CadastroPage() {
   const toast = useToast();
   const { signup, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const destino = destinoPosLogin(location.state);
 
   const handleCadastro = async (e) => {
     e.preventDefault();
@@ -68,7 +72,7 @@ function CadastroPage() {
 
     setLoading(true);
     try {
-      await signup(email, password);
+      await signup(email.trim(), password);
       toast({
         title: '🎉 Conta criada com sucesso!',
         description: 'Bem-vindo ao FinanZas!',
@@ -77,15 +81,10 @@ function CadastroPage() {
         isClosable: true,
         position: 'top-right',
       });
-      navigate('/');
+      navigate(destino, { replace: true });
     } catch (error) {
-      let errorMessage = 'Não foi possível criar sua conta.';
-      if (error.code === 'auth/email-already-in-use') {
-        errorMessage = 'Este email já está cadastrado.';
-      } else if (error.code === 'auth/invalid-email') {
-        errorMessage = 'Email inválido.';
-      }
-      
+      const errorMessage = mensagemErroAuth(error, 'Não foi possível criar sua conta.');
+
       toast({
         title: '❌ Erro no cadastro',
         description: errorMessage,
@@ -111,11 +110,13 @@ function CadastroPage() {
         isClosable: true,
         position: 'top-right',
       });
-      navigate('/');
+      navigate(destino, { replace: true });
     } catch (error) {
+      const mensagem = mensagemErroAuth(error, 'Não foi possível cadastrar com o Google.');
+      if (!mensagem) return;
       toast({
         title: '❌ Erro no cadastro',
-        description: 'Não foi possível cadastrar com o Google.',
+        description: mensagem,
         status: 'error',
         duration: 3000,
         isClosable: true,
@@ -210,7 +211,7 @@ function CadastroPage() {
 
             <HStack>
               <Divider borderColor="whiteAlpha.300" />
-              <Text fontSize="sm" color="whiteAlpha.600" whiteSpace="nowrap">
+              <Text fontSize="sm" color="whiteAlpha.700" whiteSpace="nowrap">
                 ou cadastre-se com email
               </Text>
               <Divider borderColor="whiteAlpha.300" />
@@ -224,6 +225,8 @@ function CadastroPage() {
                   </FormLabel>
                   <Input
                     type="email"
+                    autoComplete="email"
+                    inputMode="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="seu@email.com"
@@ -247,6 +250,7 @@ function CadastroPage() {
                   <InputGroup size="lg">
                     <Input
                       type={showPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
@@ -281,6 +285,7 @@ function CadastroPage() {
                   <InputGroup size="lg">
                     <Input
                       type={showConfirmPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="••••••••"
@@ -323,7 +328,7 @@ function CadastroPage() {
                     </ListItem>
                     <ListItem fontSize="sm" color="whiteAlpha.700">
                       <ListIcon as={CheckCircleIcon} color="green.400" />
-                      Metas financeiras inteligentes
+                      Metas com aportes e progresso
                     </ListItem>
                     <ListItem fontSize="sm" color="whiteAlpha.700">
                       <ListIcon as={CheckCircleIcon} color="green.400" />
@@ -369,9 +374,9 @@ function CadastroPage() {
             </Center>
 
             <Center pt={4}>
-              <Text fontSize="xs" color="whiteAlpha.500" textAlign="center">
-                Ao criar uma conta, você concorda com nossos<br />
-                Termos de Serviço e Política de Privacidade
+              <Text fontSize="xs" color="whiteAlpha.700" textAlign="center">
+                Seus dados ficam na sua conta e você pode<br />
+                exportá-los quando quiser em Configurações.
               </Text>
             </Center>
           </VStack>

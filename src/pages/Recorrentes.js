@@ -249,7 +249,7 @@ function Recorrentes() {
                   <FormControl>
                     <FormLabel color="whiteAlpha.900" fontSize="sm" fontWeight="semibold">💵 Valor</FormLabel>
                     <InputGroup size="lg">
-                      <InputLeftElement pointerEvents="none" color="whiteAlpha.600">R$</InputLeftElement>
+                      <InputLeftElement pointerEvents="none" color="whiteAlpha.700">R$</InputLeftElement>
                       <Input
                         placeholder="0,00"
                         name="valor"
@@ -368,7 +368,7 @@ function Recorrentes() {
             <VStack py={12} spacing={4}>
               <Text fontSize="6xl">🔁</Text>
               <Heading size="md" color="white">Nenhuma recorrência cadastrada</Heading>
-              <Text color="whiteAlpha.600" textAlign="center">
+              <Text color="whiteAlpha.700" textAlign="center">
                 Cadastre contas fixas (aluguel, assinaturas, salário) para que sejam lançadas automaticamente todo mês
               </Text>
             </VStack>
@@ -391,7 +391,7 @@ function Recorrentes() {
                       {r.descricao}
                     </Text>
                     <HStack spacing={2}>
-                      <Text fontSize="sm" color="whiteAlpha.600">📅 Todo dia {r.diaVencimento}</Text>
+                      <Text fontSize="sm" color="whiteAlpha.700">📅 Todo dia {r.diaVencimento}</Text>
                       {!r.ativa && <Badge colorScheme="gray" fontSize="xs">Pausada</Badge>}
                     </HStack>
                   </VStack>

@@ -400,7 +400,7 @@ function Metas() {
                       💰 Valor Objetivo
                     </FormLabel>
                     <InputGroup size="lg">
-                      <InputLeftElement pointerEvents="none" color="whiteAlpha.600">
+                      <InputLeftElement pointerEvents="none" color="whiteAlpha.700">
                         R$
                       </InputLeftElement>
                       <Input
@@ -427,7 +427,7 @@ function Metas() {
                       💵 Valor inicial já economizado
                     </FormLabel>
                     <InputGroup size="lg">
-                      <InputLeftElement pointerEvents="none" color="whiteAlpha.600">
+                      <InputLeftElement pointerEvents="none" color="whiteAlpha.700">
                         R$
                       </InputLeftElement>
                       <Input
@@ -544,7 +544,7 @@ function Metas() {
               <VStack py={12} spacing={4}>
                 <Text fontSize="6xl">🎯</Text>
                 <Heading size="md" color="white">Nenhuma meta definida</Heading>
-                <Text color="whiteAlpha.600" textAlign="center">
+                <Text color="whiteAlpha.700" textAlign="center">
                   Crie sua primeira meta e comece a realizar seus sonhos!
                 </Text>
                 <Button
@@ -603,7 +603,7 @@ function Metas() {
                             >
                               {config.icon} {meta.categoria.charAt(0).toUpperCase() + meta.categoria.slice(1)}
                             </Badge>
-                            <Text fontSize="xs" color="whiteAlpha.600">
+                            <Text fontSize="xs" color="whiteAlpha.700">
                               📅 até {formatDate(meta.dataLimite)}
                             </Text>
                             {diasRestantes > 0 && (

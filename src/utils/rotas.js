@@ -1,0 +1,13 @@
+// Destino depois do login/cadastro: volta para a página que a pessoa
+// tentou abrir antes de ser mandada para /login (state.from do
+// ProtectedRoutes), sem aceitar URLs externas nem as próprias telas de auth.
+const ROTAS_AUTH = new Set(["/login", "/cadastro", "/esqueci-senha"]);
+
+export function destinoPosLogin(state) {
+  const from = state?.from;
+  const pathname = typeof from === "string" ? from : from?.pathname;
+  if (!pathname || !pathname.startsWith("/") || pathname.startsWith("//")) return "/";
+  if (ROTAS_AUTH.has(pathname)) return "/";
+  const search = typeof from === "object" && from?.search ? from.search : "";
+  return pathname + search;
+}

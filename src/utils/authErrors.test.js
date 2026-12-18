@@ -1,0 +1,42 @@
+import { mensagemErroAuth } from "./authErrors";
+import { destinoPosLogin } from "./rotas";
+
+describe("mensagemErroAuth", () => {
+  it("traduz credencial inválida sem revelar se o e-mail existe", () => {
+    const msg = mensagemErroAuth({ code: "auth/invalid-credential" });
+    expect(msg).toMatch(/E-mail ou senha incorretos/);
+    expect(mensagemErroAuth({ code: "auth/user-not-found" })).toBe(msg);
+  });
+
+  it("explica limite de tentativas e falha de rede", () => {
+    expect(mensagemErroAuth({ code: "auth/too-many-requests" })).toMatch(/Muitas tentativas/);
+    expect(mensagemErroAuth({ code: "auth/network-request-failed" })).toMatch(/Sem conexão/);
+  });
+
+  it("fica em silêncio quando a pessoa fecha o popup do Google", () => {
+    expect(mensagemErroAuth({ code: "auth/popup-closed-by-user" })).toBeNull();
+  });
+
+  it("usa a mensagem padrão para código desconhecido ou erro sem código", () => {
+    expect(mensagemErroAuth({ code: "auth/xyz" }, "Ops")).toBe("Ops");
+    expect(mensagemErroAuth(new Error("boom"), "Ops")).toBe("Ops");
+    expect(mensagemErroAuth(null, "Ops")).toBe("Ops");
+  });
+});
+
+describe("destinoPosLogin", () => {
+  it("volta para a página tentada antes do login", () => {
+    expect(destinoPosLogin({ from: { pathname: "/metas" } })).toBe("/metas");
+    expect(destinoPosLogin({ from: { pathname: "/entradas", search: "?mes=2026-12" } })).toBe(
+      "/entradas?mes=2026-12"
+    );
+    expect(destinoPosLogin({ from: "/saidas" })).toBe("/saidas");
+  });
+
+  it("cai no dashboard sem state, com rota de auth ou URL externa", () => {
+    expect(destinoPosLogin(undefined)).toBe("/");
+    expect(destinoPosLogin({ from: { pathname: "/login" } })).toBe("/");
+    expect(destinoPosLogin({ from: "https://exemplo.com" })).toBe("/");
+    expect(destinoPosLogin({ from: "//exemplo.com" })).toBe("/");
+  });
+});

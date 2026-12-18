@@ -18,10 +18,12 @@ import {
   IconButton,
   HStack,
 } from '@chakra-ui/react';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import { ViewIcon, ViewOffIcon } from '@chakra-ui/icons';
 import { motion } from 'framer-motion';
 import { useAuth } from '../auth/AuthContext';
+import { mensagemErroAuth } from '../utils/authErrors';
+import { destinoPosLogin } from '../utils/rotas';
 
 const MotionBox = motion(Box);
 
@@ -33,12 +35,14 @@ function LoginPage() {
   const toast = useToast();
   const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const destino = destinoPosLogin(location.state);
 
   const handleEmailLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
-      await login(email, password);
+      await login(email.trim(), password);
       toast({
         title: '🎉 Bem-vindo de volta!',
         description: 'Login realizado com sucesso.',
@@ -47,11 +51,11 @@ function LoginPage() {
         isClosable: true,
         position: 'top-right',
       });
-      navigate('/');
+      navigate(destino, { replace: true });
     } catch (error) {
       toast({
         title: '❌ Erro no login',
-        description: 'Verifique seu e-mail e senha.',
+        description: mensagemErroAuth(error, 'Verifique seu e-mail e senha.'),
         status: 'error',
         duration: 3000,
         isClosable: true,
@@ -74,11 +78,13 @@ function LoginPage() {
         isClosable: true,
         position: 'top-right',
       });
-      navigate('/');
+      navigate(destino, { replace: true });
     } catch (error) {
+      const mensagem = mensagemErroAuth(error, 'Não foi possível autenticar com o Google.');
+      if (!mensagem) return; // fechou o popup: não é erro
       toast({
         title: '❌ Erro no login',
-        description: 'Não foi possível autenticar com o Google.',
+        description: mensagem,
         status: 'error',
         duration: 3000,
         isClosable: true,
@@ -173,7 +179,7 @@ function LoginPage() {
 
             <HStack>
               <Divider borderColor="whiteAlpha.300" />
-              <Text fontSize="sm" color="whiteAlpha.600" whiteSpace="nowrap">
+              <Text fontSize="sm" color="whiteAlpha.700" whiteSpace="nowrap">
                 ou entre com email
               </Text>
               <Divider borderColor="whiteAlpha.300" />
@@ -187,6 +193,9 @@ function LoginPage() {
                   </FormLabel>
                   <Input
                     type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="seu@email.com"
@@ -209,6 +218,8 @@ function LoginPage() {
                   <InputGroup size="lg">
                     <Input
                       type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
@@ -284,9 +295,9 @@ function LoginPage() {
             </Center>
 
             <Center pt={4}>
-              <Text fontSize="xs" color="whiteAlpha.500" textAlign="center">
-                Ao continuar, você concorda com nossos<br />
-                Termos de Serviço e Política de Privacidade
+              <Text fontSize="xs" color="whiteAlpha.700" textAlign="center">
+                Seus dados ficam na sua conta e você pode<br />
+                exportá-los quando quiser em Configurações.
               </Text>
             </Center>
           </VStack>
