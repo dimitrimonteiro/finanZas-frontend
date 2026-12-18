@@ -347,10 +347,10 @@ function Dashboard() {
             </GlassCard>
           </MotionBox>
         )}
-        <SimpleGrid columns={{ base: 1, md: 2, lg: 4 }} spacing={6} mb={8}>
-          <MotionBox variants={itemVariants}>
-            <GlassCard gradient="linear(to-br, #2fbf71, #2fbf71)">
-              <VStack align="start" spacing={3}>
+        <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} spacing={6} mb={8} alignItems="stretch">
+          <MotionBox variants={itemVariants} h="100%">
+            <GlassCard h="100%" gradient="linear(to-br, #2fbf71, #2fbf71)">
+              <VStack align="start" spacing={3} h="100%">
                 <HStack justify="space-between" w="100%">
                   <ArrowUpIcon boxSize={8} aria-hidden="true" />
                   <Text
@@ -364,7 +364,7 @@ function Dashboard() {
                     Este mês
                   </Text>
                 </HStack>
-                <Stat>
+                <Stat mt="auto" w="100%">
                   <StatLabel color="whiteAlpha.800" fontSize="sm">
                     Total de Entradas
                   </StatLabel>
@@ -377,9 +377,9 @@ function Dashboard() {
             </GlassCard>
           </MotionBox>
 
-          <MotionBox variants={itemVariants}>
-            <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
-              <VStack align="start" spacing={3}>
+          <MotionBox variants={itemVariants} h="100%">
+            <GlassCard h="100%" gradient="linear(to-br, #7c5cff, #7c5cff)">
+              <VStack align="start" spacing={3} h="100%">
                 <HStack justify="space-between" w="100%">
                   <ArrowDownIcon boxSize={8} aria-hidden="true" />
                   <Text
@@ -393,7 +393,7 @@ function Dashboard() {
                     Este mês
                   </Text>
                 </HStack>
-                <Stat>
+                <Stat mt="auto" w="100%">
                   <StatLabel color="whiteAlpha.800" fontSize="sm">
                     Total de Saídas
                   </StatLabel>
@@ -406,11 +406,11 @@ function Dashboard() {
             </GlassCard>
           </MotionBox>
 
-          <MotionBox variants={itemVariants}>
-            <GlassCard gradient={saldo >= 0 ? "linear(to-br, #7c5cff, #7c5cff)" : "linear(to-br, #7c5cff, #7c5cff)"}>
-              <VStack align="start" spacing={3}>
+          <MotionBox variants={itemVariants} h="100%">
+            <GlassCard h="100%" gradient={saldo >= 0 ? "linear(to-br, #7c5cff, #7c5cff)" : "linear(to-br, #7c5cff, #7c5cff)"}>
+              <VStack align="start" spacing={3} h="100%">
                 <HStack justify="space-between" w="100%">
-                  <Text fontSize="4xl">{saldo >= 0 ? <StarIcon aria-hidden="true" /> : <WarningIcon aria-hidden="true" />}</Text>
+                  {saldo >= 0 ? <StarIcon boxSize={8} aria-hidden="true" /> : <WarningIcon boxSize={8} aria-hidden="true" />}
                   <Text
                     fontSize="xs"
                     color="whiteAlpha.700"
@@ -422,7 +422,7 @@ function Dashboard() {
                     Este mês
                   </Text>
                 </HStack>
-                <Stat>
+                <Stat mt="auto" w="100%">
                   <StatLabel color="whiteAlpha.800" fontSize="sm">
                     Saldo do Mês
                   </StatLabel>
@@ -437,9 +437,9 @@ function Dashboard() {
             </GlassCard>
           </MotionBox>
 
-          <MotionBox variants={itemVariants}>
-            <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
-              <VStack align="start" spacing={3}>
+          <MotionBox variants={itemVariants} h="100%">
+            <GlassCard h="100%" gradient="linear(to-br, #7c5cff, #7c5cff)">
+              <VStack align="start" spacing={3} h="100%">
                 <HStack justify="space-between" w="100%">
                   <TimeIcon boxSize={8} aria-hidden="true" />
                   <Text
@@ -453,7 +453,7 @@ function Dashboard() {
                     {percentualGasto.toFixed(0)}%
                   </Text>
                 </HStack>
-                <Stat>
+                <Stat mt="auto" w="100%">
                   <StatLabel color="whiteAlpha.800" fontSize="sm">
                     Taxa de Gastos
                   </StatLabel>
