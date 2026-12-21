@@ -11,7 +11,7 @@ import {
 
 const firebaseConfig = {
   apiKey: "AIzaSyACJziOGGZFkBEzez29Ye8GIBDle6ONJ3U", 
-  authDomain: "finanzas-b79fb.firebaseapp.com", 
+  authDomain: "usefinanzas.com.br", 
   projectId: "finanzas-b79fb", 
   storageBucket: "finanzas-b79fb.firebasestorage.app", 
   messagingSenderId: "983109493563", 
