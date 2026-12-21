@@ -1,11 +1,18 @@
 {
   "short_name": "FinanZas",
-  "name": "FinanZas - Gestor Financeiro",
+  "name": "FinanZas - controle financeiro pessoal",
   "icons": [
     {
-      "src": "finanzas_icon.svg?v=2",
-      "type": "image/svg+xml",
-      "sizes": "any"
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
     }
   ],
   "start_url": ".",
