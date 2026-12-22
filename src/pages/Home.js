@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Box,
   Flex,
@@ -18,6 +18,13 @@ import {
   AlertIcon,
   Badge,
   IconButton,
+  useToast,
+  AlertDialog,
+  AlertDialogBody,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogContent,
+  AlertDialogOverlay,
 } from "@chakra-ui/react";
 import {
   PieChart,
@@ -128,6 +135,10 @@ function Dashboard() {
   const [editando, setEditando] = useState(false);
   const [rascunho, setRascunho] = useState(null);
   const [salvandoLayout, setSalvandoLayout] = useState(false);
+  const [confirmandoRestaurar, setConfirmandoRestaurar] = useState(false);
+  const [previewPadrao, setPreviewPadrao] = useState(false);
+  const cancelarRestaurarRef = useRef(null);
+  const toast = useToast();
   const layoutAtual = editando && rascunho ? rascunho : layout;
 
   const fetchDados = useCallback(async () => {
@@ -250,10 +261,15 @@ function Dashboard() {
     setSalvandoLayout(true);
     setLayout(novo);
     if (currentUser) localStorage.setItem(`finanzas-dashboard-layout-${currentUser.uid}`, JSON.stringify(novo));
-    try { await axios.put(`${API_URL}/preferencias/dashboard`, { layoutJson: JSON.stringify(novo) }); } catch (e) { console.error("Layout salvo localmente; backend indisponível", e); }
+    let sincronizado = true;
+    try { await axios.put(`${API_URL}/preferencias/dashboard`, { layoutJson: JSON.stringify(novo) }); } catch (e) { sincronizado = false; console.error("Layout salvo localmente; backend indisponível", e); }
     setSalvandoLayout(false);
     setEditando(false);
     setRascunho(null);
+    setPreviewPadrao(false);
+    toast(sincronizado
+      ? { title: "Dashboard salvo", description: "Seu layout foi atualizado.", status: "success", duration: 3000, isClosable: true, position: "bottom-right" }
+      : { title: "Layout salvo neste aparelho", description: "Não consegui sincronizar agora; ele fica guardado aqui.", status: "warning", duration: 4000, isClosable: true, position: "bottom-right" });
   };
   const atualizarRascunho = (fn) => setRascunho((atual) => fn(atual || layout));
   const arrastarSobre = (e, id) => {
@@ -781,7 +797,7 @@ function Dashboard() {
             Aqui está o resumo das suas finanças
           </Text>
           {!editando && (
-            <Button size="sm" variant="outline" color="white" borderColor="whiteAlpha.400" leftIcon={<EditIcon />} onClick={() => { setRascunho(layout); setEditando(true); }}>
+            <Button size="sm" variant="outline" color="white" borderColor="whiteAlpha.400" leftIcon={<EditIcon />} onClick={() => { setRascunho(layout); setPreviewPadrao(false); setEditando(true); }}>
               Personalizar <Badge ml={2} colorScheme="purple">Pro</Badge>
             </Button>
           )}
@@ -790,27 +806,29 @@ function Dashboard() {
 
       {editando && (
         <Flex position="sticky" top={3} zIndex={20} mb={6} p={3} gap={2} flexWrap="wrap" align="center" justify="space-between" bg="rgba(20,20,28,0.92)" backdropFilter="blur(16px)" border="1px solid" borderColor="whiteAlpha.300" borderRadius="2xl" boxShadow="xl">
-          <Text color="white" fontWeight="semibold" fontSize="sm">Editando dashboard — arraste pelo ícone, o preview atualiza ao vivo</Text>
+          <Text color="white" fontWeight="semibold" fontSize="sm">{previewPadrao ? "Preview do padrão — clique em Salvar para aplicar, ou Cancelar para manter o seu" : "Editando dashboard — arraste pelo ícone, o preview atualiza ao vivo"}</Text>
           <HStack spacing={2} flexWrap="wrap">
-            <Button size="sm" variant="ghost" color="white" leftIcon={<RepeatIcon />} onClick={() => setRascunho(layoutPadrao())}>Restaurar padrão</Button>
-            <Button size="sm" variant="outline" color="white" leftIcon={<CloseIcon />} onClick={() => { setEditando(false); setRascunho(null); }}>Cancelar</Button>
+            <Button size="sm" variant="ghost" color="white" leftIcon={<RepeatIcon />} onClick={() => setConfirmandoRestaurar(true)}>Restaurar padrão</Button>
+            <Button size="sm" variant="outline" color="white" leftIcon={<CloseIcon />} onClick={() => { setEditando(false); setRascunho(null); setPreviewPadrao(false); }}>Cancelar</Button>
             <Button size="sm" colorScheme="purple" leftIcon={<CheckIcon />} isLoading={salvandoLayout} onClick={salvarLayout}>Salvar</Button>
           </HStack>
         </Flex>
       )}
 
-      <Box display="grid" gridTemplateColumns={{ base: "repeat(1, minmax(0,1fr))", md: "repeat(12, minmax(0,1fr))" }} gap={6} alignItems="stretch">
+      <Box display="grid" gridTemplateColumns={{ base: "repeat(1, minmax(0,1fr))", md: "repeat(12, minmax(0,1fr))" }} gap={6} alignItems="stretch" gridAutoFlow={{ base: "row", md: "dense" }}>
         {layoutAtual.filter((item) => item.visible || editando).map((item, index) => (
           <Box
             key={item.id}
             data-widget-id={item.id}
             gridColumn={{ base: "span 1", md: `span ${spanDoWidget(item.id, item.size)}` }}
-            opacity={item.visible ? 1 : 0.35}
+            opacity={1}
             position="relative"
             sx={editando ? { animation: "finanzasWiggle 0.28s ease-in-out infinite alternate", "@keyframes finanzasWiggle": { from: { transform: "rotate(-0.35deg)" }, to: { transform: "rotate(0.35deg)" } } } : undefined}
           >
             {editando && (
-              <Flex position="absolute" top={2} right={2} zIndex={10} gap={1} p={1} bg="rgba(15,15,22,0.9)" borderRadius="full" border="1px solid" borderColor="whiteAlpha.300">
+              <Flex mb={2} gap={1} px={2} py={1} align="center" justify="space-between" bg="rgba(15,15,22,0.9)" borderRadius="full" border="1px solid" borderColor="whiteAlpha.300">
+                <Text color="white" fontSize="xs" fontWeight="semibold" noOfLines={1} pl={2}>{labelWidget(item.id)}{item.visible ? "" : " · oculto"}</Text>
+                <Flex gap={1} align="center">
                 <IconButton aria-label={`Arrastar ${labelWidget(item.id)}`} title="Arrastar" icon={<DragHandleIcon />} size="xs" variant="ghost" color="white" cursor="grab" touchAction="none"
                   onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
                   onPointerMove={(e) => { if (e.buttons) arrastarSobre(e, item.id); }} />
@@ -824,14 +842,38 @@ function Dashboard() {
                 </Button>
                 <IconButton aria-label={`${item.visible ? "Esconder" : "Mostrar"} ${labelWidget(item.id)}`} icon={item.visible ? <ViewOffIcon /> : <ViewIcon />} size="xs" variant="ghost" color="white"
                   onClick={() => atualizarRascunho((atual) => atual.map((i) => i.id === item.id ? { ...i, visible: !i.visible } : i))} />
+                </Flex>
               </Flex>
             )}
-            <Box h="100%" pointerEvents={editando ? "none" : "auto"}>{widgets[item.id]}</Box>
+            {editando && !item.visible ? (
+              <Flex h="100%" minH="96px" align="center" justify="center" direction="column" gap={1} p={6} borderRadius="2xl" border="1px dashed" borderColor="whiteAlpha.400" bg="whiteAlpha.50" textAlign="center">
+                <ViewOffIcon color="whiteAlpha.700" boxSize={5} aria-hidden="true" />
+                <Text color="white" fontWeight="semibold">{labelWidget(item.id)}</Text>
+                <Text color="whiteAlpha.700" fontSize="sm">Oculto no dashboard — toque no olho acima para mostrar de novo.</Text>
+              </Flex>
+            ) : (
+              <Box h="100%" pointerEvents={editando ? "none" : "auto"}>{widgets[item.id]}</Box>
+            )}
           </Box>
         ))}
       </Box>
+<AlertDialog isOpen={confirmandoRestaurar} leastDestructiveRef={cancelarRestaurarRef} onClose={() => setConfirmandoRestaurar(false)} isCentered>
+        <AlertDialogOverlay backdropFilter="blur(10px)">
+          <AlertDialogContent bg="#14141c" border="1px solid" borderColor="whiteAlpha.300" borderRadius="2xl" mx={4}>
+            <AlertDialogHeader color="white" fontSize="lg" fontWeight="bold">Restaurar o layout padrão?</AlertDialogHeader>
+            <AlertDialogBody color="whiteAlpha.800">
+              Você vai ver uma prévia do layout original. Nada muda de verdade até clicar em <b>Salvar</b> — se clicar em Cancelar, seu layout atual continua como está.
+            </AlertDialogBody>
+            <AlertDialogFooter gap={2}>
+              <Button ref={cancelarRestaurarRef} variant="ghost" color="white" onClick={() => setConfirmandoRestaurar(false)}>Voltar</Button>
+              <Button colorScheme="purple" onClick={() => { setRascunho(layoutPadrao()); setPreviewPadrao(true); setConfirmandoRestaurar(false); }}>Ver prévia do padrão</Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialogOverlay>
+      </AlertDialog>
     </Box>
   );
 }
+
 
 export default Dashboard;
