@@ -111,7 +111,7 @@ function Navigation() {
         status: 'info',
         duration: 3000,
         isClosable: true,
-        position: 'top-right',
+        position: 'bottom-right',
       });
       navigate(DESTINO_POS_LOGOUT, { replace: true });
     } catch (error) {

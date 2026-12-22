@@ -54,7 +54,7 @@ function CadastroPage() {
         status: 'error',
         duration: 3000,
         isClosable: true,
-        position: 'top-right',
+        position: 'bottom-right',
       });
       return;
     }
@@ -66,7 +66,7 @@ function CadastroPage() {
         status: 'warning',
         duration: 3000,
         isClosable: true,
-        position: 'top-right',
+        position: 'bottom-right',
       });
       return;
     }
@@ -80,7 +80,7 @@ function CadastroPage() {
         status: 'success',
         duration: 5000,
         isClosable: true,
-        position: 'top-right',
+        position: 'bottom-right',
       });
       navigate(destino, { replace: true });
     } catch (error) {
@@ -92,7 +92,7 @@ function CadastroPage() {
         status: 'error',
         duration: 5000,
         isClosable: true,
-        position: 'top-right',
+        position: 'bottom-right',
       });
     } finally {
       setLoading(false);
@@ -109,7 +109,7 @@ function CadastroPage() {
         status: 'success',
         duration: 3000,
         isClosable: true,
-        position: 'top-right',
+        position: 'bottom-right',
       });
       navigate(destino, { replace: true });
     } catch (error) {
@@ -121,7 +121,7 @@ function CadastroPage() {
         status: 'error',
         duration: 3000,
         isClosable: true,
-        position: 'top-right',
+        position: 'bottom-right',
       });
     } finally {
       setLoading(false);

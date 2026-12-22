@@ -44,7 +44,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
           status: "warning",
           duration: 4000,
           isClosable: true,
-          position: "top-right",
+          position: "bottom-right",
         });
         return;
       }
@@ -57,7 +57,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
         status: "error",
         duration: 5000,
         isClosable: true,
-        position: "top-right",
+        position: "bottom-right",
       });
     } finally {
       setInterpretando(false);
@@ -76,7 +76,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
         status: "success",
         duration: 3000,
         isClosable: true,
-        position: "top-right",
+        position: "bottom-right",
       });
       setTexto("");
       setRascunho(null);
@@ -89,7 +89,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
         status: "error",
         duration: 5000,
         isClosable: true,
-        position: "top-right",
+        position: "bottom-right",
       });
     } finally {
       setConfirmando(false);

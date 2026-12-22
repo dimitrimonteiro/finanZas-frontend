@@ -68,7 +68,7 @@ function InformacoesConta() {
   const [salvando, setSalvando] = useState("");
 
   const aviso = (title, status, description) =>
-    toast({ title, description, status, duration: 4500, isClosable: true, position: "top-right" });
+    toast({ title, description, status, duration: 4500, isClosable: true, position: "bottom-right" });
 
   const salvarNome = async () => {
     const limpo = nome.trim();

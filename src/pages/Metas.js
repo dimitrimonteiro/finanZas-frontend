@@ -160,7 +160,7 @@ function Metas() {
         status: "warning",
         duration: 3000,
         isClosable: true,
-        position: "top-right",
+        position: "bottom-right",
       });
       return;
     }
@@ -172,7 +172,7 @@ function Metas() {
         status: "warning",
         duration: 3000,
         isClosable: true,
-        position: "top-right",
+        position: "bottom-right",
       });
       return;
     }
@@ -191,7 +191,7 @@ function Metas() {
           title: "Meta editada!", 
           status: "success", 
           duration: 3000,
-          position: "top-right",
+          position: "bottom-right",
         });
       } else {
         await axios.post(`${baseUrl}?userId=${userId}`, payload);
@@ -199,7 +199,7 @@ function Metas() {
           title: "Meta criada!", 
           status: "success", 
           duration: 3000,
-          position: "top-right",
+          position: "bottom-right",
         });
       }
 
@@ -213,7 +213,7 @@ function Metas() {
         title: "Erro ao salvar", 
         status: "error", 
         duration: 3000,
-        position: "top-right",
+        position: "bottom-right",
       });
     }
   };
@@ -242,7 +242,7 @@ function Metas() {
         title: "Meta excluída", 
         status: "info", 
         duration: 3000,
-        position: "top-right",
+        position: "bottom-right",
       });
       setMetaParaExcluir(null);
       onClose();
@@ -253,7 +253,7 @@ function Metas() {
         title: "Erro ao excluir", 
         status: "error", 
         duration: 3000,
-        position: "top-right",
+        position: "bottom-right",
       });
     }
   };

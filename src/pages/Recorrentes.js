@@ -104,7 +104,7 @@ function Recorrentes() {
     } catch (error) {
       console.error("Erro ao buscar recorrentes:", error);
       setCarregando(false);
-      toast({ title: "Erro ao carregar", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Erro ao carregar", status: "error", duration: 3000, position: "bottom-right" });
     }
   }, [currentUser, toast]);
 
@@ -127,11 +127,11 @@ function Recorrentes() {
     const userId = currentUser.uid;
 
     if (!form.descricao || form.valor === "" || isNaN(form.valor) || Number(form.valor) <= 0) {
-      toast({ title: "Preencha descrição e valor válido", status: "warning", duration: 3000, position: "top-right" });
+      toast({ title: "Preencha descrição e valor válido", status: "warning", duration: 3000, position: "bottom-right" });
       return;
     }
     if (!form.diaVencimento || form.diaVencimento < 1 || form.diaVencimento > 28) {
-      toast({ title: "Dia de vencimento deve ser entre 1 e 28", status: "warning", duration: 3000, position: "top-right" });
+      toast({ title: "Dia de vencimento deve ser entre 1 e 28", status: "warning", duration: 3000, position: "bottom-right" });
       return;
     }
 
@@ -140,10 +140,10 @@ function Recorrentes() {
     try {
       if (paraEditar) {
         await axios.put(`${BASE_URL}/${paraEditar.id}?userId=${userId}`, payload);
-        toast({ title: "Recorrência editada!", status: "success", duration: 3000, position: "top-right" });
+        toast({ title: "Recorrência editada!", status: "success", duration: 3000, position: "bottom-right" });
       } else {
         await axios.post(`${BASE_URL}?userId=${userId}`, payload);
-        toast({ title: "Recorrência criada!", status: "success", duration: 3000, position: "top-right" });
+        toast({ title: "Recorrência criada!", status: "success", duration: 3000, position: "bottom-right" });
       }
       setForm(emptyForm);
       setMostrarFormulario(false);
@@ -151,7 +151,7 @@ function Recorrentes() {
       fetchRecorrentes();
     } catch (error) {
       console.error("Erro ao salvar recorrente:", error);
-      toast({ title: "Erro ao salvar", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Erro ao salvar", status: "error", duration: 3000, position: "bottom-right" });
     }
   };
 
@@ -180,13 +180,13 @@ function Recorrentes() {
     if (!currentUser) return;
     try {
       await axios.delete(`${BASE_URL}/${paraExcluir}?userId=${currentUser.uid}`);
-      toast({ title: "Recorrência excluída", status: "info", duration: 3000, position: "top-right" });
+      toast({ title: "Recorrência excluída", status: "info", duration: 3000, position: "bottom-right" });
       setParaExcluir(null);
       onClose();
       fetchRecorrentes();
     } catch (error) {
       console.error("Erro ao excluir recorrente:", error);
-      toast({ title: "Erro ao excluir", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Erro ao excluir", status: "error", duration: 3000, position: "bottom-right" });
     }
   };
 

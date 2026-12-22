@@ -127,7 +127,7 @@ const saidasDoMes = response.data.filter(saida => {
         status: "error",
         duration: 3000,
         isClosable: true,
-        position: "top-right",
+        position: "bottom-right",
       });
     }
   }, [currentUser, selectedMonth, selectedYear, toast]);
@@ -161,7 +161,7 @@ useEffect(() => {
         description: "O valor deve ser maior que zero.",
         status: "warning",
         duration: 3000,
-        position: "top-right",
+        position: "bottom-right",
       });
       return;
     }
@@ -172,7 +172,7 @@ useEffect(() => {
         description: "Selecione a data da saída.",
         status: "warning",
         duration: 3000,
-        position: "top-right",
+        position: "bottom-right",
       });
       return;
     }
@@ -191,7 +191,7 @@ useEffect(() => {
           title: "Saída editada!", 
           status: "success", 
           duration: 3000,
-          position: "top-right",
+          position: "bottom-right",
         });
       } else {
         await axios.post(`${API_URL}/saidas?userId=${userId}`, payload);
@@ -199,7 +199,7 @@ useEffect(() => {
           title: "Saída adicionada!", 
           status: "success", 
           duration: 3000,
-          position: "top-right",
+          position: "bottom-right",
         });
       }
 
@@ -213,7 +213,7 @@ useEffect(() => {
         title: "Erro ao salvar", 
         status: "error", 
         duration: 3000,
-        position: "top-right",
+        position: "bottom-right",
       });
     } finally {
       setSalvando(false);
@@ -244,7 +244,7 @@ useEffect(() => {
         title: "Saída excluída", 
         status: "info", 
         duration: 3000,
-        position: "top-right",
+        position: "bottom-right",
       });
       setSaidaParaExcluir(null);
       onClose();
@@ -255,7 +255,7 @@ useEffect(() => {
         title: "Erro ao excluir", 
         status: "error", 
         duration: 3000,
-        position: "top-right",
+        position: "bottom-right",
       });
     }
   };

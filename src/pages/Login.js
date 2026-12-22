@@ -49,7 +49,7 @@ function LoginPage() {
         status: 'success',
         duration: 3000,
         isClosable: true,
-        position: 'top-right',
+        position: 'bottom-right',
       });
       navigate(destino, { replace: true });
     } catch (error) {
@@ -59,7 +59,7 @@ function LoginPage() {
         status: 'error',
         duration: 3000,
         isClosable: true,
-        position: 'top-right',
+        position: 'bottom-right',
       });
     } finally {
       setLoading(false);
@@ -76,7 +76,7 @@ function LoginPage() {
         status: 'success',
         duration: 3000,
         isClosable: true,
-        position: 'top-right',
+        position: 'bottom-right',
       });
       navigate(destino, { replace: true });
     } catch (error) {
@@ -88,7 +88,7 @@ function LoginPage() {
         status: 'error',
         duration: 3000,
         isClosable: true,
-        position: 'top-right',
+        position: 'bottom-right',
       });
     } finally {
       setLoading(false);

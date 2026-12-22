@@ -75,7 +75,7 @@ function AportesMeta({ meta, userId, onChange }) {
       setAportes(res.data);
     } catch (error) {
       console.error("Erro ao buscar aportes:", error);
-      toast({ title: "Erro ao carregar histórico", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Erro ao carregar histórico", status: "error", duration: 3000, position: "bottom-right" });
     } finally {
       setCarregando(false);
     }
@@ -102,7 +102,7 @@ function AportesMeta({ meta, userId, onChange }) {
   const salvar = async () => {
     const v = Number(valor);
     if (!v || v <= 0) {
-      toast({ title: "Informe um valor maior que zero", status: "warning", duration: 3000, position: "top-right" });
+      toast({ title: "Informe um valor maior que zero", status: "warning", duration: 3000, position: "bottom-right" });
       return;
     }
     if (v > restante) {
@@ -111,12 +111,12 @@ function AportesMeta({ meta, userId, onChange }) {
         description: `O máximo para esta meta é ${formatCurrency(restante)}.`,
         status: "warning",
         duration: 4000,
-        position: "top-right",
+        position: "bottom-right",
       });
       return;
     }
     if (!data) {
-      toast({ title: "Informe a data do aporte", status: "warning", duration: 3000, position: "top-right" });
+      toast({ title: "Informe a data do aporte", status: "warning", duration: 3000, position: "bottom-right" });
       return;
     }
 
@@ -132,7 +132,7 @@ function AportesMeta({ meta, userId, onChange }) {
         description: v >= restante ? "Parabéns, você chegou ao objetivo!" : undefined,
         status: "success",
         duration: 4000,
-        position: "top-right",
+        position: "bottom-right",
       });
       onClose();
       await onChange();
@@ -142,7 +142,7 @@ function AportesMeta({ meta, userId, onChange }) {
         typeof error.response?.data === "string"
           ? error.response.data
           : "Não foi possível registrar o aporte.";
-      toast({ title: "Erro ao salvar", description: msg, status: "error", duration: 4000, position: "top-right" });
+      toast({ title: "Erro ao salvar", description: msg, status: "error", duration: 4000, position: "bottom-right" });
     } finally {
       setSalvando(false);
     }
@@ -158,12 +158,12 @@ function AportesMeta({ meta, userId, onChange }) {
     }
     try {
       await axios.delete(`${API}/${meta.id}/aportes/${aporte.id}?userId=${userId}`);
-      toast({ title: "Aporte removido", status: "info", duration: 3000, position: "top-right" });
+      toast({ title: "Aporte removido", status: "info", duration: 3000, position: "bottom-right" });
       await onChange();
       carregarAportes();
     } catch (error) {
       console.error("Erro ao remover aporte:", error);
-      toast({ title: "Erro ao remover", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Erro ao remover", status: "error", duration: 3000, position: "bottom-right" });
     }
   };
 

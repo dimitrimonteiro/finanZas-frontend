@@ -93,7 +93,7 @@ function Orcamentos() {
         description: "Não foi possível conectar ao servidor.",
         status: "error",
         duration: 3000,
-        position: "top-right",
+        position: "bottom-right",
       });
     }
   }, [currentUser, toast]);
@@ -120,27 +120,27 @@ function Orcamentos() {
   const salvarLimite = async (cat) => {
     const valor = Number(limites[cat]);
     if (!valor || valor <= 0) {
-      toast({ title: "Informe um limite maior que zero", status: "warning", duration: 3000, position: "top-right" });
+      toast({ title: "Informe um limite maior que zero", status: "warning", duration: 3000, position: "bottom-right" });
       return;
     }
     try {
       await axios.put(`${API}/orcamentos/${cat}?userId=${currentUser.uid}`, { limite: valor });
-      toast({ title: "Orçamento salvo!", status: "success", duration: 3000, position: "top-right" });
+      toast({ title: "Orçamento salvo!", status: "success", duration: 3000, position: "bottom-right" });
       fetchDados();
     } catch (error) {
       console.error("Erro ao salvar orçamento:", error);
-      toast({ title: "Erro ao salvar", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Erro ao salvar", status: "error", duration: 3000, position: "bottom-right" });
     }
   };
 
   const removerLimite = async (cat) => {
     try {
       await axios.delete(`${API}/orcamentos/${cat}?userId=${currentUser.uid}`);
-      toast({ title: "Orçamento removido", status: "info", duration: 3000, position: "top-right" });
+      toast({ title: "Orçamento removido", status: "info", duration: 3000, position: "bottom-right" });
       fetchDados();
     } catch (error) {
       console.error("Erro ao remover orçamento:", error);
-      toast({ title: "Erro ao remover", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Erro ao remover", status: "error", duration: 3000, position: "bottom-right" });
     }
   };
 

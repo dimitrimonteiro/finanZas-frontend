@@ -80,7 +80,7 @@ function WhatsappVinculo() {
       if (dados && (dados.numeros || []).length > qtdAntes.current) {
         setCodigo(null);
         setExpiraEm(null);
-        toast({ title: "WhatsApp conectado!", status: "success", duration: 4000, position: "top-right" });
+        toast({ title: "WhatsApp conectado!", status: "success", duration: 4000, position: "bottom-right" });
       }
     }, 4000);
     return () => clearInterval(t);
@@ -97,7 +97,7 @@ function WhatsappVinculo() {
       setSegundos(data.expiraEmSegundos);
     } catch (error) {
       console.error("Erro ao gerar código:", error);
-      toast({ title: "Não foi possível gerar o código", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Não foi possível gerar o código", status: "error", duration: 3000, position: "bottom-right" });
     } finally {
       setGerando(false);
     }
@@ -108,10 +108,10 @@ function WhatsappVinculo() {
     try {
       await axios.delete(`${API}/whatsapp/vinculos`);
       setNumeros([]);
-      toast({ title: "WhatsApp desconectado", status: "info", duration: 3000, position: "top-right" });
+      toast({ title: "WhatsApp desconectado", status: "info", duration: 3000, position: "bottom-right" });
     } catch (error) {
       console.error("Erro ao desconectar:", error);
-      toast({ title: "Erro ao desconectar", status: "error", duration: 3000, position: "top-right" });
+      toast({ title: "Erro ao desconectar", status: "error", duration: 3000, position: "bottom-right" });
     }
   };
 

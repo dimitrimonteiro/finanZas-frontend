@@ -29,6 +29,7 @@ import {
   Tooltip,
   Area,
   AreaChart,
+  Legend,
 } from "recharts";
 import { Link as RouterLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -313,16 +314,6 @@ function Dashboard() {
     );
   }
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
-
   const itemVariants = {
     hidden: { opacity: 0, y: 20 },
     show: { opacity: 1, y: 0 }
@@ -464,7 +455,7 @@ function Dashboard() {
                     py={1}
                     borderRadius="md"
                   >
-                    {percentualGasto.toFixed(0)}%
+                    Este mês
                   </Text>
                 </HStack>
                 <Stat mt="auto" w="100%">
@@ -556,6 +547,12 @@ function Dashboard() {
               <VStack align="stretch" spacing={4}>
                 <Heading size="md" color="white">Distribuição Financeira
                 </Heading>
+                {totalEntradas + totalSaidas === 0 ? (
+                  <VStack py={10} spacing={3} textAlign="center">
+                    <Text color="white" fontWeight="semibold">Sem movimentação neste mês</Text>
+                    <Text color="whiteAlpha.700" fontSize="sm">Registre uma entrada ou saída e a distribuição aparece aqui.</Text>
+                  </VStack>
+                ) : (<>
                 <Box h={{ base: "250px", md: "300px" }}>
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
@@ -581,6 +578,7 @@ function Dashboard() {
                           backdropFilter: 'blur(10px)'
                         }}
                         labelStyle={{ color: '#fff' }}
+                        formatter={(value, name) => [formatCurrency(value), name]}
                       />
                     </PieChart>
                   </ResponsiveContainer>
@@ -605,6 +603,7 @@ function Dashboard() {
                     </VStack>
                   </HStack>
                 </SimpleGrid>
+                </>)}
               </VStack>
             </GlassCard>
           </MotionBox>
@@ -629,7 +628,7 @@ function Dashboard() {
                         </linearGradient>
                       </defs>
                       <XAxis dataKey="mes" stroke="#fff" />
-                      <YAxis stroke="#fff" />
+                      <YAxis stroke="#fff" tickFormatter={(v) => `R$ ${Number(v).toLocaleString("pt-BR")}`} width={72} />
                       <Tooltip 
                         contentStyle={{ 
                           backgroundColor: 'rgba(45, 45, 45, 0.95)', 
@@ -638,9 +637,11 @@ function Dashboard() {
                           backdropFilter: 'blur(10px)'
                         }}
                         labelStyle={{ color: '#fff' }}
+                        formatter={(value, name) => [formatCurrency(value), name]}
                       />
-                      <Area type="monotone" dataKey="entrada" stroke="#2fbf71" strokeWidth={3} fillOpacity={1} fill="url(#colorEntrada)" />
-                      <Area type="monotone" dataKey="saida" stroke="#7c5cff" strokeWidth={3} fillOpacity={1} fill="url(#colorSaida)" />
+                      <Legend />
+                      <Area name="Entradas" type="monotone" dataKey="entrada" stroke="#2fbf71" strokeWidth={3} fillOpacity={1} fill="url(#colorEntrada)" />
+                      <Area name="Saídas" type="monotone" dataKey="saida" stroke="#7c5cff" strokeWidth={3} fillOpacity={1} fill="url(#colorSaida)" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </Box>

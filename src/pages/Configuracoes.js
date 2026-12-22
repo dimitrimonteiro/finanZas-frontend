@@ -110,7 +110,7 @@ function Configuracoes() {
         status: "success",
         duration: 4000,
         isClosable: true,
-        position: "top-right",
+        position: "bottom-right",
       });
 
     } catch (error) {
@@ -121,7 +121,7 @@ function Configuracoes() {
         status: "error",
         duration: 4000,
         isClosable: true,
-        position: "top-right",
+        position: "bottom-right",
       });
     } finally {
       setIsExporting(false);
@@ -151,7 +151,7 @@ function Configuracoes() {
         status: "success",
         duration: 4000,
         isClosable: true,
-        position: "top-right",
+        position: "bottom-right",
       });
     } catch (error) {
       console.error("Erro ao exportar CSV:", error);
@@ -161,7 +161,7 @@ function Configuracoes() {
         status: "error",
         duration: 4000,
         isClosable: true,
-        position: "top-right",
+        position: "bottom-right",
       });
     } finally {
       setExportandoCsv(false);
@@ -173,7 +173,7 @@ function Configuracoes() {
     event.target.value = ""; // permite escolher o mesmo arquivo de novo
     const problema = validarArquivoCsv(arquivo);
     if (problema) {
-      toast({ title: "Arquivo inválido", description: problema, status: "warning", duration: 4000, isClosable: true, position: "top-right" });
+      toast({ title: "Arquivo inválido", description: problema, status: "warning", duration: 4000, isClosable: true, position: "bottom-right" });
       return;
     }
     setImportandoCsv(true);
@@ -190,7 +190,7 @@ function Configuracoes() {
         status: resumo.importadas > 0 ? "success" : "warning",
         duration: 6000,
         isClosable: true,
-        position: "top-right",
+        position: "bottom-right",
       });
     } catch (error) {
       console.error("Erro ao importar CSV:", error);
@@ -202,7 +202,7 @@ function Configuracoes() {
         status: "error",
         duration: 5000,
         isClosable: true,
-        position: "top-right",
+        position: "bottom-right",
       });
     } finally {
       setImportandoCsv(false);

@@ -7,7 +7,7 @@ import {
   Flex,
   Heading,
   HStack,
-  Input,
+  Select,
   Progress,
   SimpleGrid,
   Spinner,
@@ -19,6 +19,7 @@ import { API_URL } from "../config";
 import { formatCurrency, mensagemErroApi, normalizeInsights } from "../utils/insights";
 import { categoriaDe } from "../utils/categoriasSaida";
 
+const NOMES_MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const mesAtual = () => {
   const agora = new Date();
   return `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}`;
@@ -81,18 +82,18 @@ function InsightsResumo() {
         <Flex justify="space-between" align="center" flexWrap="wrap" gap={3}>
           <Heading size="md" color="white">Insights do mês
           </Heading>
-          <Input
-            type="month"
-            value={mes}
-            max={mesAtual()}
-            onChange={(e) => e.target.value && setMes(e.target.value)}
-            w="auto"
-            color="white"
-            bg="rgba(255,255,255,0.08)"
-            borderColor="whiteAlpha.300"
-            sx={{ "::-webkit-calendar-picker-indicator": { filter: "invert(1)" } }}
-            aria-label="Mês dos insights"
-          />
+          <HStack spacing={2}>
+            <Select aria-label="Mês dos insights" value={Number(mes.slice(5, 7)) - 1} w="auto" color="white" bg="rgba(255,255,255,0.08)" borderColor="whiteAlpha.300"
+              sx={{ option: { color: "#111116" } }}
+              onChange={(e) => { const v = `${mes.slice(0, 4)}-${String(Number(e.target.value) + 1).padStart(2, "0")}`; setMes(v > mesAtual() ? mesAtual() : v); }}>
+              {NOMES_MESES.map((nome, i) => <option key={nome} value={i}>{nome}</option>)}
+            </Select>
+            <Select aria-label="Ano dos insights" value={mes.slice(0, 4)} w="auto" color="white" bg="rgba(255,255,255,0.08)" borderColor="whiteAlpha.300"
+              sx={{ option: { color: "#111116" } }}
+              onChange={(e) => { const v = `${e.target.value}-${mes.slice(5, 7)}`; setMes(v > mesAtual() ? mesAtual() : v); }}>
+              {Array.from({ length: 6 }, (_, i) => new Date().getFullYear() - i).map((ano) => <option key={ano} value={ano}>{ano}</option>)}
+            </Select>
+          </HStack>
         </Flex>
 
         {carregando ? (

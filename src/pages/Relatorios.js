@@ -154,7 +154,7 @@ function Relatorios() {
         status: "error",
         duration: 3000,
         isClosable: true,
-        position: "top-right",
+        position: "bottom-right",
       });
     }
   }, [currentUser, toast]);
@@ -308,7 +308,7 @@ function Relatorios() {
             status: "success",
             duration: 5000,
             isClosable: true,
-            position: "top-right",
+            position: "bottom-right",
         });
     }).catch(error => {
         console.error("Erro ao gerar PDF:", error);
@@ -319,7 +319,7 @@ function Relatorios() {
             status: "error",
             duration: 5000,
             isClosable: true,
-            position: "top-right",
+            position: "bottom-right",
         });
     });
   };

@@ -60,7 +60,7 @@ function EsqueciSenhaPage() {
           status: 'warning',
           duration: 4000,
           isClosable: true,
-          position: 'top-right',
+          position: 'bottom-right',
         });
       } else {
         setEnviado(true);

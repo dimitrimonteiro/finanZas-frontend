@@ -133,7 +133,7 @@ const [novaEntrada, setNovaEntrada] = useState({
         status: "error",
         duration: 3000,
         isClosable: true,
-        position: "top-right",
+        position: "bottom-right",
       });
     }
   }, [currentUser, selectedMonth, selectedYear, toast]);
@@ -170,7 +170,7 @@ useEffect(() => {
         description: "O valor deve ser maior que zero.",
         status: "warning", 
         duration: 3000,
-        position: "top-right",
+        position: "bottom-right",
       });
       return;
     }
@@ -181,7 +181,7 @@ useEffect(() => {
         description: "Selecione a data da entrada.",
         status: "warning",
         duration: 3000,
-        position: "top-right",
+        position: "bottom-right",
       });
       return;
     }
@@ -200,7 +200,7 @@ useEffect(() => {
           title: "Entrada editada!", 
           status: "success", 
           duration: 3000,
-          position: "top-right",
+          position: "bottom-right",
         });
       } else {
         await axios.post(`${API_URL}/entradas?userId=${userId}`, payload);
@@ -208,7 +208,7 @@ useEffect(() => {
           title: "Entrada adicionada!", 
           status: "success", 
           duration: 3000,
-          position: "top-right",
+          position: "bottom-right",
         });
       }
       setNovaEntrada({ descricao: "", valor: "", data: hojeISO(), categoria: "outros" });
@@ -221,7 +221,7 @@ useEffect(() => {
         title: "Erro ao salvar", 
         status: "error", 
         duration: 3000,
-        position: "top-right",
+        position: "bottom-right",
       });
     } finally {
       setSalvando(false);
@@ -252,7 +252,7 @@ const iniciarEdicao = (entrada) => {
         title: "Entrada excluída", 
         status: "info", 
         duration: 3000,
-        position: "top-right",
+        position: "bottom-right",
       });
       setEntradaParaExcluir(null);
       onClose();
@@ -263,7 +263,7 @@ const iniciarEdicao = (entrada) => {
         title: "Erro ao excluir", 
         status: "error", 
         duration: 3000,
-        position: "top-right",
+        position: "bottom-right",
       });
     }
   };
