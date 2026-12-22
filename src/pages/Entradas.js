@@ -39,6 +39,8 @@ import { ptBR } from "date-fns/locale";
 import { parseLocalDate, toISODateLocal, hojeISO } from "../utils/dates";
 import { Sk, ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
+import MarcarCompartilhado from "../components/MarcarCompartilhado";
+import { autorDoLancamento, ehCompartilhado } from "../utils/compartilhado";
 import { AddIcon, ArrowUpIcon, CheckCircleIcon, CheckIcon, CloseIcon, EmailIcon, StarIcon, TriangleUpIcon, ViewIcon, EditIcon, DeleteIcon } from "@chakra-ui/icons";
 
 const MotionBox = motion(Box);
@@ -101,6 +103,7 @@ const [novaEntrada, setNovaEntrada] = useState({
     valor: "",
     data: hojeISO(),
     categoria: "outros",
+    compartilhado: false,
   });
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [salvando, setSalvando] = useState(false);
@@ -116,7 +119,7 @@ const [novaEntrada, setNovaEntrada] = useState({
     if (!currentUser) return;
     try {
       const userId = currentUser.uid;
-      const response = await axios.get(`${API_URL}/entradas?userId=${userId}`);
+      const response = await axios.get(`${API_URL}/entradas?userId=${userId}&escopo=tudo`);
       
   const entradasDoMes = response.data.filter(entrada => {
         const dataEntrada = parseLocalDate(entrada.data);
@@ -187,9 +190,10 @@ useEffect(() => {
     }
 
     const payload = {
-      ...novaEntrada, 
+      ...novaEntrada,
       userId,
       valor: Number(novaEntrada.valor),
+      compartilhado: !!novaEntrada.compartilhado,
     };
 
     setSalvando(true);
@@ -211,7 +215,7 @@ useEffect(() => {
           position: "bottom-right",
         });
       }
-      setNovaEntrada({ descricao: "", valor: "", data: hojeISO(), categoria: "outros" });
+      setNovaEntrada({ descricao: "", valor: "", data: hojeISO(), categoria: "outros", compartilhado: false });
       setMostrarFormulario(false);
       setEntradaParaEditar(null);
       fetchEntradas();
@@ -233,6 +237,7 @@ const iniciarEdicao = (entrada) => {
       ...entrada,
       valor: Number(entrada.valor),
       categoria: entrada.categoria || "outros",
+      compartilhado: ehCompartilhado(entrada),
     });
     setEntradaParaEditar(entrada);
     setMostrarFormulario(true);
@@ -324,7 +329,7 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
           <Button
             onClick={() => {
               setMostrarFormulario(!mostrarFormulario);
-              setNovaEntrada({ descricao: "", valor: "", data: hojeISO(), categoria: "outros" });
+              setNovaEntrada({ descricao: "", valor: "", data: hojeISO(), categoria: "outros", compartilhado: false });
               setEntradaParaEditar(null);
             }}
             size="lg"
@@ -502,6 +507,11 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                   </Select>
                 </FormControl>
 
+                <MarcarCompartilhado
+                  checked={novaEntrada.compartilhado}
+                  onChange={(compartilhado) => setNovaEntrada({ ...novaEntrada, compartilhado })}
+                />
+
                 <Button
                   type="submit"
                   isLoading={salvando}
@@ -601,6 +611,11 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                             <Badge colorScheme="purple" px={2} py={1} borderRadius="md" fontSize="xs">Automática
                             </Badge>
                           )}
+                          {ehCompartilhado(entrada) && (
+                            <Badge bg="#7c5cff" color="white" px={2} py={1} borderRadius="md" fontSize="xs">
+                              Compartilhado{autorDoLancamento(entrada) && entrada.userId !== currentUser?.uid ? ` · ${autorDoLancamento(entrada)}` : ""}
+                            </Badge>
+                          )}
                         </HStack>
                       </VStack>
                     </HStack>
@@ -613,12 +628,14 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                       >
                         {formatCurrency(entrada.valor)}
                       </Text>
+                      {(!entrada.userId || entrada.userId === currentUser?.uid) && (<>
                       <IconButton size="sm" variant="ghost" color="gray.200" _hover={{ bg: "whiteAlpha.200" }} icon={<EditIcon boxSize={5} />} aria-label="Editar entrada" onClick={() => iniciarEdicao(entrada)}
                         borderRadius="lg"
                        />
                       <IconButton size="sm" variant="ghost" color="red.300" _hover={{ bg: "whiteAlpha.200" }} icon={<DeleteIcon boxSize={5} />} aria-label="Excluir entrada" onClick={() => confirmarExclusao(entrada.id)}
                         borderRadius="lg"
                        />
+                      </>)}
                     </HStack>
                   </Flex>
                 </GlassCard>

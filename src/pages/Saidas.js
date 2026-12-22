@@ -41,6 +41,8 @@ import { parseLocalDate, toISODateLocal, hojeISO } from "../utils/dates";
 import { categoriasSaida, categoriaDe } from "../utils/categoriasSaida";
 import { Sk, ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
+import MarcarCompartilhado from "../components/MarcarCompartilhado";
+import { autorDoLancamento, ehCompartilhado } from "../utils/compartilhado";
 import { AddIcon, CheckCircleIcon, CheckIcon, CloseIcon, EmailIcon, EditIcon, DeleteIcon } from "@chakra-ui/icons";
 
 const MotionBox = motion(Box);
@@ -95,6 +97,7 @@ function Saidas() {
     data: hojeISO(),
     tipo: "variável",
     categoria: "outros",
+    compartilhado: false,
   });
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [salvando, setSalvando] = useState(false);
@@ -110,7 +113,7 @@ function Saidas() {
     if (!currentUser) return;
     try {
       const userId = currentUser.uid;
-      const response = await axios.get(`${API_URL}/saidas?userId=${userId}`);
+      const response = await axios.get(`${API_URL}/saidas?userId=${userId}&escopo=tudo`);
 
 const saidasDoMes = response.data.filter(saida => {
         const dataSaida = parseLocalDate(saida.data);
@@ -181,6 +184,7 @@ useEffect(() => {
       ...novaSaida,
       userId,
       valor: Number(novaSaida.valor),
+      compartilhado: !!novaSaida.compartilhado,
     };
 
     setSalvando(true);
@@ -203,7 +207,7 @@ useEffect(() => {
         });
       }
 
-      setNovaSaida({ descricao: "", valor: "", data: hojeISO(), tipo: "variável", categoria: "outros" });
+      setNovaSaida({ descricao: "", valor: "", data: hojeISO(), tipo: "variável", categoria: "outros", compartilhado: false });
       setMostrarFormulario(false);
       setSaidaParaEditar(null);
       fetchSaidas();
@@ -225,6 +229,7 @@ useEffect(() => {
       ...saida,
       valor: Number(saida.valor),
       categoria: saida.categoria || "outros",
+      compartilhado: ehCompartilhado(saida),
     });
     setSaidaParaEditar(saida);
     setMostrarFormulario(true);
@@ -539,6 +544,11 @@ useEffect(() => {
                   </Select>
                 </FormControl>
 
+                <MarcarCompartilhado
+                  checked={novaSaida.compartilhado}
+                  onChange={(compartilhado) => setNovaSaida({ ...novaSaida, compartilhado })}
+                />
+
                 <Button
                   type="submit"
                   isLoading={salvando}
@@ -648,6 +658,11 @@ useEffect(() => {
                             <Badge colorScheme="purple" px={2} py={1} borderRadius="md" fontSize="xs">Automática
                             </Badge>
                           )}
+                          {ehCompartilhado(saida) && (
+                            <Badge bg="#7c5cff" color="white" px={2} py={1} borderRadius="md" fontSize="xs">
+                              Compartilhado{autorDoLancamento(saida) && saida.userId !== currentUser?.uid ? ` · ${autorDoLancamento(saida)}` : ""}
+                            </Badge>
+                          )}
                         </HStack>
                       </VStack>
                     </HStack>
@@ -660,6 +675,7 @@ useEffect(() => {
                       >
                         -{formatCurrency(saida.valor)}
                       </Text>
+                      {(!saida.userId || saida.userId === currentUser?.uid) && (<>
                       <IconButton size="sm" variant="ghost" color="gray.200" _hover={{ bg: "whiteAlpha.200" }} icon={<EditIcon boxSize={5} />} aria-label="Editar saída" onClick={() => iniciarEdicao(saida)}
                         isDisabled={Boolean(saida.metaId)}
                         borderRadius="lg"
@@ -668,6 +684,7 @@ useEffect(() => {
                         isDisabled={Boolean(saida.metaId)}
                         borderRadius="lg"
                        />
+                      </>)}
                     </HStack>
                   </Flex>
                 </GlassCard>

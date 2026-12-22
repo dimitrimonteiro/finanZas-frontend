@@ -15,6 +15,7 @@ import { API_URL } from "../config";
 import { formatCurrency, mensagemErroApi, normalizeDraft } from "../utils/insights";
 import { categoriaDe } from "../utils/categoriasSaida";
 import { formatDateBR } from "../utils/dates";
+import MarcarCompartilhado from "./MarcarCompartilhado";
 
 // Lançamento rápido em linguagem natural: o usuário digita
 // "gastei 50 no mercado", o backend devolve um rascunho interpretado
@@ -24,6 +25,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
   const [rascunho, setRascunho] = useState(null);
   const [interpretando, setInterpretando] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
+  const [compartilhado, setCompartilhado] = useState(false);
   const toast = useToast();
 
   const interpretar = async () => {
@@ -70,6 +72,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
       await axios.post(`${API_URL}/lancamentos/rapido`, {
         text: texto.trim(),
         confirm: true,
+        compartilhado,
       });
       toast({
         title: "Lançamento registrado!",
@@ -80,6 +83,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
       });
       setTexto("");
       setRascunho(null);
+      setCompartilhado(false);
       if (onLancamentoCriado) onLancamentoCriado();
     } catch (error) {
       console.error("Erro ao confirmar lançamento rápido:", error);
@@ -175,6 +179,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
                 {cfg ? cfg.label : "Sem categoria"}
                 {rascunho.data ? ` · ${formatDateBR(rascunho.data)}` : ""}
               </Text>
+              <MarcarCompartilhado checked={compartilhado} onChange={setCompartilhado} />
               <HStack spacing={3}>
                 <Button
                   onClick={confirmar}

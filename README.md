@@ -37,6 +37,25 @@ for the whole ecosystem.
   transactions from Settings (`GET /api/export/transacoes.csv`,
   `POST /api/import/transacoes`; invalid import rows are skipped and
   reported line by line).
+- **Couple sharing (finanças do casal)** — in Settings, invite your partner
+  by e-mail or with a shareable invite code, accept a code you received, see
+  members with owner/member roles, remove a member (owner) or leave. Only
+  transactions explicitly marked "Compartilhar com o casal" (income, expense
+  and quick-add forms) are visible to the other person; everything else stays
+  private. Dashboard and Reports have a persisted **Pessoal / Compartilhado /
+  Tudo** scope toggle. Assumed API contract (documented in
+  `src/utils/compartilhado.js`): `GET /api/compartilhado`,
+  `POST /api/compartilhado/convites` (`{ email? }` → `{ id, codigo, email,
+  expiraEm }`, creates the group with the inviter as owner),
+  `POST /api/compartilhado/aceitar` (`{ codigo }`),
+  `DELETE /api/compartilhado/membros/{usuarioId}`,
+  `POST /api/compartilhado/sair`,
+  `DELETE /api/compartilhado/convites/{id}`, plus
+  `GET /api/entradas|saidas?escopo=pessoal|compartilhado|tudo` and a
+  `compartilhado: boolean` field on transaction create/update (and quick
+  add). Responses are normalized tolerantly (field synonyms accepted) and
+  the scope is also filtered client-side, so the UI degrades gracefully
+  until the backend ships.
 - **WhatsApp linking** — generate a single-use 6-digit code in Settings and
   send `CONECTAR <code>` to the bot to link your number.
 - **Account** — e-mail/password and Google sign-in, password reset, profile
