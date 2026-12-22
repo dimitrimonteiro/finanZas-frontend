@@ -292,6 +292,14 @@ function LoginPage() {
               </Text>
             </Center>
 
+            <Center>
+              <Text color="whiteAlpha.600" fontSize="xs" textAlign="center">
+                Ao continuar, você concorda com os{' '}
+                <ChakraLink as={RouterLink} to="/termos" color="purple.300">Termos de Uso</ChakraLink>
+                {' '}e a{' '}
+                <ChakraLink as={RouterLink} to="/privacidade" color="purple.300">Política de Privacidade</ChakraLink>.
+              </Text>
+            </Center>
             <Center pt={2} display={{ base: 'none', md: 'flex' }} sx={{ '@media (max-height: 980px)': { display: 'none' } }}>
               <Text fontSize="xs" color="whiteAlpha.700" textAlign="center">
                 Seus dados ficam na sua conta e você pode<br />

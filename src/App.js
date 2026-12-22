@@ -62,6 +62,7 @@ const Recorrentes = lazy(() => import('./pages/Recorrentes'));
 const Orcamentos = lazy(() => import('./pages/Orcamentos'));
 const Cartoes = lazy(() => import('./pages/Cartoes'));
 const Assinatura = lazy(() => import('./pages/Assinatura'));
+const Legal = lazy(() => import('./pages/Legal'));
 
 const MotionBox = motion(Box);
 const MotionFlex = motion(Flex);
@@ -400,6 +401,8 @@ function Shell() {
             <Route path="/login" element={<RotaPublica><LoginPage /></RotaPublica>} />
             <Route path="/cadastro" element={<RotaPublica><CadastroPage /></RotaPublica>} />
             <Route path="/esqueci-senha" element={<RotaPublica><EsqueciSenhaPage /></RotaPublica>} />
+            <Route path="/termos" element={<Legal tipo="termos" />} />
+            <Route path="/privacidade" element={<Legal tipo="privacidade" />} />
             <Route element={<ProtectedRoutes />}>
               <Route path="/dashboard" element={<Home />} />
               {/* Alias antigo/intuitivo do dashboard */}

@@ -586,6 +586,8 @@ export default function Landing() {
             </div>
             <div className="lz-footer-col">
               <h4>Confiança</h4>
+              <RouterLink to="/termos">Termos de Uso</RouterLink>
+              <RouterLink to="/privacidade">Privacidade</RouterLink>
               <a href="#seguranca">Segurança</a>
               <a href="#faq">Dúvidas frequentes</a>
             </div>
