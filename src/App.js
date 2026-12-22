@@ -60,6 +60,7 @@ const EsqueciSenhaPage = lazy(() => import('./pages/EsqueciSenha'));
 const Metas = lazy(() => import('./pages/Metas'));
 const Recorrentes = lazy(() => import('./pages/Recorrentes'));
 const Orcamentos = lazy(() => import('./pages/Orcamentos'));
+const Cartoes = lazy(() => import('./pages/Cartoes'));
 
 const MotionBox = motion(Box);
 const MotionFlex = motion(Flex);
@@ -72,6 +73,7 @@ const menuItems = [
   { name: 'Relatórios', path: '/relatorios', Icon: TimeIcon },
   { name: 'Recorrências', path: '/recorrentes', Icon: RepeatIcon },
   { name: 'Orçamentos', path: '/orcamentos', Icon: CheckCircleIcon },
+  { name: 'Cartões', path: '/cartoes', Icon: CheckCircleIcon },
 ];
 
 const configItem = { name: 'Configurações', path: '/configuracoes', Icon: SettingsIcon };
@@ -386,6 +388,7 @@ function Shell() {
               <Route path="/metas" element={<Metas />} />
               <Route path="/recorrentes" element={<Recorrentes />} />
               <Route path="/orcamentos" element={<Orcamentos />} />
+              <Route path="/cartoes" element={<Cartoes />} />
               <Route path="/relatorios" element={<Relatorios />} />
               <Route path="/configuracoes" element={<Configuracoes />} />
             </Route>
