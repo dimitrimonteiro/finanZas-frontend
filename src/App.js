@@ -263,18 +263,17 @@ function Navigation() {
             
             <Drawer isOpen={isOpen} placement="right" onClose={onClose} size="xs">
               <DrawerOverlay backdropFilter="blur(10px)" />
-              <DrawerContent 
-                bg="#111116" 
+              <DrawerContent w="min(85vw, 320px)" maxW="320px" style={{paddingTop:"env(safe-area-inset-top)",paddingBottom:"env(safe-area-inset-bottom)"}} bg="#111116" 
                 color="white"
                 borderLeft="1px solid"
                 borderColor="whiteAlpha.200"
               >
                 <DrawerCloseButton size="lg" />
                 <DrawerBody>
-                  <VStack spacing={6} mt={16} align="center" textAlign="center">
-<VStack spacing={3} pb={4} borderBottom="1px solid" borderColor="whiteAlpha.200">
+                  <VStack spacing={1} mt={10} align="stretch" textAlign="left">
+<VStack spacing={1} pb={3} mb={2} align="stretch" borderBottom="1px solid" borderColor="whiteAlpha.200">
                       <Avatar
-                        size="lg"
+                        size="md"
                         name={currentUser?.email}
                         bg="linear-gradient(135deg, #7c5cff 0%, #7c5cff 100%)"
                       />
@@ -304,7 +303,7 @@ function Navigation() {
                           as={Link}
                           to={item.path}
                           variant="ghost"
-                          justifyContent="center"
+                          justifyContent="flex-start"
                           color={location.pathname === item.path ? 'white' : 'whiteAlpha.700'}
                           fontWeight={location.pathname === item.path ? 'semibold' : 'medium'}
                   fontSize="sm"
@@ -313,7 +312,7 @@ function Navigation() {
                           _hover={{ bg: 'whiteAlpha.150' }}
                           onClick={onClose}
                           w="100%"
-                          h="50px"
+                          h="52px"
                           borderRadius="xl"
                           leftIcon={<item.Icon boxSize={5} aria-hidden="true" />}
                           size="lg"
@@ -323,20 +322,20 @@ function Navigation() {
                       </MotionBox>
                     ))}
 
-                    <MotionBox
+                    <MotionBox w="100%" mt={2}
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.95 }}
                     >
                       <Button
                         variant="ghost"
-                        justifyContent="center"
+                        justifyContent="flex-start"
                         colorScheme="red"
                         onClick={() => {
                           handleLogout();
                           onClose();
                         }}
                         w="100%"
-                        h="50px"
+                        h="52px"
                         borderRadius="xl"
                         size="lg"
                       >

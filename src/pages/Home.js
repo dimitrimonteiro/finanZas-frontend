@@ -249,11 +249,16 @@ function Dashboard() {
 
   useEffect(() => {
     if (!arrasto) return undefined;
-    const bloquear = (ev) => ev.preventDefault();
-    document.addEventListener("touchmove", bloquear, { passive: false });
+    const mover = (ev) => { const t = ev.touches?.[0] || ev.changedTouches?.[0] || ev; moverArrasto({ clientX: t.clientX, clientY: t.clientY, preventDefault: () => ev.preventDefault?.() }); };
+    const soltar = (ev) => { ev.preventDefault?.(); soltarArrasto(); };
+    window.addEventListener("pointermove", mover, { passive: false });
+    window.addEventListener("touchmove", mover, { passive: false });
+    window.addEventListener("pointerup", soltar); window.addEventListener("pointercancel", soltar);
+    window.addEventListener("touchend", soltar, { passive: false }); window.addEventListener("touchcancel", soltar);
     document.body.style.overscrollBehavior = "none";
-    return () => { document.removeEventListener("touchmove", bloquear); document.body.style.overscrollBehavior = ""; };
-  }, [arrasto]);
+    return () => { window.removeEventListener("pointermove", mover); window.removeEventListener("touchmove", mover); window.removeEventListener("pointerup", soltar); window.removeEventListener("pointercancel", soltar); window.removeEventListener("touchend", soltar); window.removeEventListener("touchcancel", soltar); document.body.style.overscrollBehavior = ""; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arrasto?.id]);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -304,12 +309,8 @@ function Dashboard() {
       setArrasto(dados);
       if (navigator.vibrate) navigator.vibrate(10);
     };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    // Toque no corpo: segurar (long-press) levanta; arrastar antes disso rola a página.
-    // Handle e mouse: levanta na hora.
-    if (e.pointerType === "touch" && !e.target.closest("[data-drag-handle]")) {
-      pendenteRef.current = { id, x: e.clientX, y: e.clientY, timer: setTimeout(() => { pendenteRef.current = null; ativar(); }, 220) };
-    } else { e.preventDefault(); ativar(); }
+    try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch (_) {}
+    e.preventDefault(); ativar();
   };
   const moverArrasto = (e) => {
     const pendente = pendenteRef.current;
@@ -907,7 +908,7 @@ function Dashboard() {
             transition={{ type: "spring", stiffness: 520, damping: 42, mass: 0.9 }}
             gridColumn={{ base: "span 1", md: `span ${spanDoWidget(item.id, item.size)}` }}
             position="relative"
-            touchAction={editando ? "pan-y" : "auto"}
+            touchAction={editando ? "none" : "auto"}
             userSelect={editando ? "none" : "auto"}
             cursor={editando ? "grab" : "auto"}
             onPointerDown={(e) => iniciarArrasto(e, item.id)}
