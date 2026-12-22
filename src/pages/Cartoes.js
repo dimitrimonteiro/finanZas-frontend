@@ -46,14 +46,20 @@ export default function Cartoes() {
 
       <Box bg="whiteAlpha.50" border="1px solid" borderColor="whiteAlpha.200" borderRadius="2xl" p={5} mb={6}>
         <Text fontWeight="bold" mb={3}>Novo cartão</Text>
-        <Flex gap={3} wrap="wrap">
+        <Flex gap={3} wrap="wrap" align="end">
           <Input placeholder="Nome (ex.: Nubank)" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} maxW="220px" />
           <Input placeholder="Limite (R$)" inputMode="decimal" value={form.limite} onChange={(e) => setForm({ ...form, limite: e.target.value })} maxW="160px" />
-          <Input type="number" min="1" max="28" aria-label="Dia de fechamento" value={form.diaFechamento} onChange={(e) => setForm({ ...form, diaFechamento: Number(e.target.value) })} maxW="130px" />
-          <Input type="number" min="1" max="28" aria-label="Dia de vencimento" value={form.diaVencimento} onChange={(e) => setForm({ ...form, diaVencimento: Number(e.target.value) })} maxW="130px" />
+          <Box>
+            <Text as="label" htmlFor="dia-fechamento" display="block" fontSize="sm" color="whiteAlpha.700" mb={1}>Dia de fechamento</Text>
+            <Input id="dia-fechamento" type="number" min="1" max="28" value={form.diaFechamento} onChange={(e) => setForm({ ...form, diaFechamento: Number(e.target.value) })} maxW="130px" />
+          </Box>
+          <Box>
+            <Text as="label" htmlFor="dia-vencimento" display="block" fontSize="sm" color="whiteAlpha.700" mb={1}>Dia de vencimento</Text>
+            <Input id="dia-vencimento" type="number" min="1" max="28" value={form.diaVencimento} onChange={(e) => setForm({ ...form, diaVencimento: Number(e.target.value) })} maxW="130px" />
+          </Box>
           <Button colorScheme="purple" leftIcon={<AddIcon />} onClick={criar}>Adicionar</Button>
         </Flex>
-        <Text fontSize="sm" color="whiteAlpha.600" mt={2}>Fechamento e vencimento: dia do mês (1–28).</Text>
+        <Text fontSize="sm" color="whiteAlpha.600" mt={2}>Fechamento e vencimento são dias do mês, de 1 a 28.</Text>
       </Box>
 
       {cartoes.length === 0 && <Text color="whiteAlpha.700">Nenhum cartão ainda. Adicione o primeiro acima.</Text>}

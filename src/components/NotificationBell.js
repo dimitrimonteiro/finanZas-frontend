@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Popover,
   PopoverTrigger,
@@ -6,6 +6,7 @@ import {
   PopoverHeader,
   PopoverBody,
   PopoverArrow,
+  PopoverFooter,
   Portal,
   Box,
   Button,
@@ -18,6 +19,7 @@ import {
 } from "@chakra-ui/react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useNotificacoes } from "../hooks/useNotificacoes";
+import PreferenciasAlertas from "./PreferenciasAlertas";
 import { BellIcon, CheckCircleIcon, InfoOutlineIcon, WarningIcon, WarningTwoIcon } from "@chakra-ui/icons";
 
 const estilos = {
@@ -32,11 +34,13 @@ function NotificationBell() {
     notificacoes,
     naoLidas,
     carregando,
+    erro,
     refresh,
     marcarComoLida,
     marcarTodasComoLidas,
   } = useNotificacoes();
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const [mostrarPreferencias, setMostrarPreferencias] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -123,7 +127,11 @@ function NotificationBell() {
 
           <PopoverBody maxH="420px" overflowY="auto" p={3}>
             <VStack spacing={2} align="stretch">
-              {carregando ? (
+              {erro ? (
+                <Text color="whiteAlpha.700" fontSize="sm" textAlign="center" py={6}>
+                  Não foi possível carregar os alertas agora. Tente de novo em instantes.
+                </Text>
+              ) : carregando ? (
                 <Text color="whiteAlpha.700" fontSize="sm" textAlign="center" py={6}>
                   Carregando...
                 </Text>
@@ -175,6 +183,24 @@ function NotificationBell() {
               )}
             </VStack>
           </PopoverBody>
+
+          <PopoverFooter borderColor="whiteAlpha.200">
+            <Button
+              size="xs"
+              variant="ghost"
+              color="whiteAlpha.700"
+              _hover={{ bg: "whiteAlpha.200" }}
+              onClick={() => setMostrarPreferencias((v) => !v)}
+              aria-expanded={mostrarPreferencias}
+            >
+              {mostrarPreferencias ? "Ocultar preferências de alertas" : "Preferências de alertas"}
+            </Button>
+            {mostrarPreferencias && (
+              <Box pt={3}>
+                <PreferenciasAlertas compacto />
+              </Box>
+            )}
+          </PopoverFooter>
         </PopoverContent>
       </Portal>
     </Popover>

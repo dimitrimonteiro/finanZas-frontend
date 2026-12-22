@@ -105,8 +105,18 @@ describe("Landing page pública", () => {
 
   it("é honesta sobre preço: grátis no lançamento, Pro em breve sem valor inventado", () => {
     renderLanding();
-    expect(screen.getByText(/em breve/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/em breve/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/preço ainda será definido/i)).toBeInTheDocument();
     expect(screen.queryByText(/R\$\s?\d+,\d{2}\/mês/i)).not.toBeInTheDocument();
     expect(screen.getByText(/acessa minha conta bancária/i)).toBeInTheDocument();
+  });
+
+  it("anuncia dashboard customizável, projeção, importação OFX/PDF e cartões", () => {
+    renderLanding();
+    expect(screen.getByRole("heading", { name: /dashboard customizável/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /projeção dos próximos meses/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /importação OFX e PDF/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /cartões e faturas/i })).toBeInTheDocument();
+    expect(screen.getAllByText(/dashboard customizável/i).length).toBeGreaterThan(1);
   });
 });

@@ -89,6 +89,9 @@ const ICONES = {
   cadeado: "M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5zM12 16v2",
   download: "M12 3v12m0 0 4-4m-4 4-4-4M4 21h16",
   olho: "M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  cartao: "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18M7 15h4",
+  importar: "M12 15V3m0 0 4 4m-4-4L8 7M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4",
+  grade: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
 };
 
 const conversa = [
@@ -180,21 +183,29 @@ const recursos = [
     texto: "Escreva do seu jeito — “gastei 42,90 no mercado”, “recebi 2 mil e 500 de salário” — e o FinanZas entende valor, tipo e categoria. Se algo ficar ambíguo, ele pergunta em vez de adivinhar." },
   { icone: "chat", titulo: "WhatsApp como atalho",
     texto: "Vincule seu número e registre entradas e saídas pela conversa, sem abrir o app. O painel web continua sendo onde você vê tudo organizado." },
-  { icone: "grafico", titulo: "Dashboard que mostra o mês",
-    texto: "Entradas, saídas, saldo, gasto por categoria e quanto ainda dá para gastar — sem planilha e sem gráfico confuso." },
+  { icone: "grade", titulo: "Dashboard customizável",
+    texto: "Arraste os widgets, escolha o tamanho de cada um e esconda o que você não usa — o layout fica salvo na sua conta. Entradas, saídas, saldo e gasto por categoria, do seu jeito." },
+  { icone: "grafico", titulo: "Projeção dos próximos meses",
+    texto: "Veja como ficam os próximos meses somando lançamentos já cadastrados, recorrências e parcelas. Sem surpresa no fim do mês — nem no seguinte." },
+  { icone: "importar", titulo: "Importação OFX e PDF",
+    texto: "Envie o extrato OFX ou o PDF da fatura, revise os lançamentos encontrados — duplicados já vêm desmarcados — e confirme. Sem senha bancária, sem conectar o banco." },
+  { icone: "cartao", titulo: "Cartões e faturas",
+    texto: "Fatura atual, próxima fatura, limite usado e disponível. Lance uma compra parcelada e as parcelas entram sozinhas na projeção." },
   { icone: "alvo", titulo: "Metas, recorrências e orçamentos",
     texto: "Crie objetivos, registre aportes, deixe contas mensais entrarem sozinhas e defina limites por categoria com alerta antes do fim do mês." },
+  { icone: "download", titulo: "Relatórios sem esforço",
+    texto: "Entradas vs saídas, distribuição de despesas, fixas vs variáveis e evolução mensal — com exportação em PDF quando precisar mostrar ou guardar." },
 ];
 
 const splits = [
   { rotulo: "Registre", titulo: "Fale do seu jeito. Ele entende.",
-    texto: "Nada de formulário com vinte campos. Uma frase em português vira lançamento com valor, categoria e data — no painel ou pelo WhatsApp. Valor confuso? O FinanZas pergunta em vez de chutar com o seu dinheiro.",
+    texto: "Nada de formulário com vinte campos. Uma frase em português vira lançamento com valor, categoria e data — no painel ou pelo WhatsApp. Tem extrato? Importe o OFX ou o PDF da fatura e revise antes de salvar. Valor confuso? O FinanZas pergunta em vez de chutar com o seu dinheiro.",
     linhas: [["Mercado", "Alimentação", "− R$ 42,90", false],
              ["Salário", "Receita", "+ R$ 2.500,00", true],
              ["Conta de luz", "Moradia", "− R$ 187,00", false]],
     flutuante: ["Registrado em segundos", "sem abrir planilha"] },
   { rotulo: "Acompanhe", titulo: "O mês inteiro, em um olhar.",
-    texto: "Saldo, entradas, saídas e gasto por categoria em um dashboard direto. Orçamentos mostram se você está dentro, perto ou acima do limite — antes de o mês acabar.",
+    texto: "Saldo, entradas, saídas e gasto por categoria em um dashboard que você monta do seu jeito: arraste, redimensione e esconda widgets. A projeção mostra os próximos meses, e os orçamentos dizem se você está dentro, perto ou acima do limite — antes de o mês acabar.",
     linhas: [["Alimentação", "orçamento R$ 900", "R$ 648", false],
              ["Transporte", "orçamento R$ 400", "R$ 212", false],
              ["Lazer", "orçamento R$ 300", "R$ 96", false]],
@@ -215,14 +226,16 @@ const seguranca = [
   { icone: "olho", titulo: "Conta protegida",
     texto: "Login com e-mail e senha ou Google, com verificação de identidade e sessões protegidas." },
   { icone: "download", titulo: "Seus dados são seus",
-    texto: "Exporte e importe tudo em CSV quando quiser, no espírito da LGPD. Sair não custa seu histórico." },
+    texto: "Importe extrato OFX ou PDF quando quiser e exporte tudo em CSV, no espírito da LGPD. Sair não custa seu histórico." },
 ];
 
 const perguntas = [
   { q: "O FinanZas acessa minha conta bancária?",
-    a: "Não. Você registra suas entradas e saídas manualmente ou pelo WhatsApp. O FinanZas não pede senha de banco, não conecta via Open Finance e não movimenta dinheiro." },
+    a: "Não. Você registra suas entradas e saídas manualmente, pelo WhatsApp ou importando um arquivo OFX/PDF que você mesmo envia. O FinanZas não pede senha de banco, não conecta via Open Finance e não movimenta dinheiro." },
   { q: "Preciso pagar para começar?",
-    a: "Não. No lançamento, o FinanZas é gratuito e sem cartão. Se um plano pago surgir no futuro, ele será opcional e anunciado antes de qualquer cobrança." },
+    a: "Não. No lançamento, o FinanZas é gratuito e sem cartão. O plano Pro está em breve, ainda sem preço definido — e qualquer cobrança futura será opcional e anunciada antes." },
+  { q: "Como importo meu extrato ou fatura?",
+    a: "Nas configurações, envie o arquivo OFX do seu banco ou o PDF da fatura/extrato. O FinanZas lista os lançamentos encontrados, já desmarca os duplicados e só salva o que você revisar e confirmar. Nenhuma senha bancária é pedida." },
   { q: "Como funciona o registro pelo WhatsApp?",
     a: "Depois de criar a conta, você vincula seu número nas configurações e passa a mandar mensagens como “paguei 120 de luz”. O bot confirma o registro e o lançamento aparece no painel." },
   { q: "E se eu escrever um valor confuso?",
@@ -476,7 +489,7 @@ export default function Landing() {
                 <ul>
                   <li>Lançamento rápido em português</li>
                   <li>Dashboard do mês</li>
-                  <li>Exportação em CSV</li>
+                  <li>Importação OFX/PDF e exportação em CSV</li>
                 </ul>
                 <RouterLink to="/cadastro" className="lz-btn lz-btn-outline">Criar conta</RouterLink>
               </article>
@@ -489,9 +502,10 @@ export default function Landing() {
                 <div className="lz-plan-per">{periodo === "mensal" ? "neste momento, sem cartão" : "neste momento, sem cartão"}</div>
                 <ul>
                   <li>Tudo do Essencial</li>
+                  <li>Cartões, faturas e parcelas</li>
+                  <li>Projeção dos próximos meses</li>
                   <li>Metas, recorrências e orçamentos</li>
-                  <li>Registro pelo WhatsApp</li>
-                  <li>Relatórios e importação em CSV</li>
+                  <li>Registro pelo WhatsApp e relatórios</li>
                 </ul>
                 <RouterLink to="/cadastro" className="lz-btn">Criar conta grátis</RouterLink>
               </article>
@@ -502,9 +516,9 @@ export default function Landing() {
                 <div className="lz-plan-price">Em breve</div>
                 <div className="lz-plan-per">preço ainda será definido</div>
                 <ul>
+                  <li>Dashboard customizável: arraste, redimensione e esconda widgets</li>
                   <li>Recursos avançados em preparação</li>
                   <li>Sem cobrança sem aviso e sem escolha</li>
-                  <li>Quem entrar agora fica sabendo primeiro</li>
                 </ul>
                 <RouterLink to="/cadastro" className="lz-btn lz-btn-outline">Entrar pelo cadastro</RouterLink>
               </article>

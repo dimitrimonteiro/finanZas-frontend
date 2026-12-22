@@ -24,8 +24,9 @@ import { hojeISO } from "../utils/dates";
 import WhatsappVinculo from "../components/WhatsappVinculo";
 import InformacoesConta from "../components/InformacoesConta";
 import ImportarExtrato from "../components/ImportarExtrato";
+import PreferenciasAlertas from "../components/PreferenciasAlertas";
 import { API_URL, WHATSAPP_URL } from "../config";
-import { ArrowUpIcon, AttachmentIcon, ChatIcon, DownloadIcon, LockIcon } from "@chakra-ui/icons";
+import { ArrowUpIcon, AttachmentIcon, BellIcon, ChatIcon, DownloadIcon, LockIcon } from "@chakra-ui/icons";
 import {
   CSV_FORMATO_EXEMPLO,
   resumirImportacao,
@@ -294,6 +295,24 @@ function Configuracoes() {
         <MotionBox variants={itemVariants} mb={6}>
           <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
             <InformacoesConta />
+          </GlassCard>
+        </MotionBox>
+
+        <MotionBox variants={itemVariants} mb={6}>
+          <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
+            <VStack align="stretch" spacing={4}>
+              <HStack>
+                <BellIcon boxSize={6} aria-hidden="true" />
+                <Heading size="md" color="white">
+                  Alertas proativos
+                </Heading>
+              </HStack>
+              <Text color="whiteAlpha.800" fontSize="sm">
+                Escolha quais avisos aparecem no sininho. A preferência fica
+                salva neste navegador.
+              </Text>
+              <PreferenciasAlertas />
+            </VStack>
           </GlassCard>
         </MotionBox>
 
