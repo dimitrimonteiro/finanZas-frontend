@@ -16,6 +16,8 @@ import {
   Heading,
   Alert,
   AlertIcon,
+  Badge,
+  IconButton,
 } from "@chakra-ui/react";
 import {
   PieChart,
@@ -39,7 +41,8 @@ import { API_URL } from "../config";
 import LancamentoRapido from "../components/LancamentoRapido";
 import InsightsResumo from "../components/InsightsResumo";
 import { processarDadosMensais } from "../utils/mensal";
-import { AddIcon, ArrowDownIcon, ArrowUpIcon, EmailIcon, MinusIcon, StarIcon, TimeIcon, TriangleUpIcon, WarningIcon } from "@chakra-ui/icons";
+import { AddIcon, ArrowDownIcon, ArrowUpIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, DragHandleIcon, EditIcon, EmailIcon, MinusIcon, RepeatIcon, StarIcon, TimeIcon, TriangleUpIcon, ViewIcon, ViewOffIcon, WarningIcon } from "@chakra-ui/icons";
+import { WIDGETS, layoutPadrao, mover, normalizarLayout, spanDoWidget } from "../utils/dashboardLayout";
 
 const MotionBox = motion(Box);
 
@@ -120,6 +123,11 @@ function Dashboard() {
   const { currentUser } = useAuth();
 
    const [alertasOrcamento, setAlertasOrcamento] = useState([]);
+  const [layout, setLayout] = useState(layoutPadrao);
+  const [editando, setEditando] = useState(false);
+  const [rascunho, setRascunho] = useState(null);
+  const [salvandoLayout, setSalvandoLayout] = useState(false);
+  const layoutAtual = editando && rascunho ? rascunho : layout;
 
   const fetchDados = useCallback(async () => {
     if (!currentUser) return;
@@ -219,6 +227,40 @@ function Dashboard() {
   useEffect(() => {
     fetchDados();
   }, [fetchDados]);
+
+  useEffect(() => {
+    if (!currentUser) return;
+    const chave = `finanzas-dashboard-layout-${currentUser.uid}`;
+    const local = localStorage.getItem(chave);
+    if (local) setLayout(normalizarLayout(local));
+    axios.get(`${API_URL}/preferencias/dashboard`)
+      .then(({ data }) => {
+        if (data?.layoutJson) {
+          const remoto = normalizarLayout(data.layoutJson);
+          setLayout(remoto);
+          localStorage.setItem(chave, JSON.stringify(remoto));
+        }
+      })
+      .catch(() => {});
+  }, [currentUser]);
+
+  const salvarLayout = async () => {
+    const novo = rascunho || layout;
+    setSalvandoLayout(true);
+    setLayout(novo);
+    if (currentUser) localStorage.setItem(`finanzas-dashboard-layout-${currentUser.uid}`, JSON.stringify(novo));
+    try { await axios.put(`${API_URL}/preferencias/dashboard`, { layoutJson: JSON.stringify(novo) }); } catch (e) { console.error("Layout salvo localmente; backend indisponível", e); }
+    setSalvandoLayout(false);
+    setEditando(false);
+    setRascunho(null);
+  };
+  const atualizarRascunho = (fn) => setRascunho((atual) => fn(atual || layout));
+  const arrastarSobre = (e, id) => {
+    if (!editando) return;
+    const alvo = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("[data-widget-id]");
+    const alvoId = alvo?.getAttribute("data-widget-id");
+    if (alvoId && alvoId !== id) atualizarRascunho((atual) => mover(atual, id, alvoId));
+  };
   
   const totalEntradas = dadosMesAtual.entradas;
   const totalSaidas = dadosMesAtual.saidas;
@@ -286,43 +328,11 @@ function Dashboard() {
     show: { opacity: 1, y: 0 }
   };
 
-  return (
-    <Box w="100%" maxW="1400px" mx="auto">
-      <MotionBox
-        mb={8}
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <Heading
-          fontSize={{ base: "3xl", md: "5xl" }}
-          fontWeight="black"
-          bgGradient="linear(to-r, #7c5cff, #7c5cff, #7c5cff)"
-          bgClip="text"
-          mb={2}
-        >
-          Olá, {currentUser?.displayName || currentUser?.email?.split('@')[0]}!
-        </Heading>
-        <Text color="whiteAlpha.700" fontSize={{ base: "md", md: "lg" }}>
-          Aqui está o resumo das suas finanças
-        </Text>
-      </MotionBox>
 
-      <Box mb={8}>
-        <LancamentoRapido onLancamentoCriado={fetchDados} />
-      </Box>
-
-      <Box mb={8}>
-        <InsightsResumo />
-      </Box>
-
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="show"
-      >
-                {alertasOrcamento.length > 0 && (
-          <MotionBox variants={itemVariants} mb={8}>
+  const widgets = {
+    lancamento: <LancamentoRapido onLancamentoCriado={fetchDados} />,
+    insights: <InsightsResumo />,
+    alertas: alertasOrcamento.length > 0 ? (<>          <MotionBox variants={itemVariants} mb={8}>
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="stretch" spacing={3}>
                 <HStack justify="space-between">
@@ -346,9 +356,10 @@ function Dashboard() {
               </VStack>
             </GlassCard>
           </MotionBox>
-        )}
-        <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} spacing={6} mb={8} alignItems="stretch">
-          <MotionBox variants={itemVariants} h="100%">
+</>) : (
+      <GlassCard h="100%"><Text color="whiteAlpha.700">Nenhum alerta de orçamento no momento.</Text></GlassCard>
+    ),
+    entradas: (<>          <MotionBox variants={itemVariants} h="100%">
             <GlassCard h="100%" gradient="linear(to-br, #2fbf71, #2fbf71)">
               <VStack align="start" spacing={3} h="100%">
                 <HStack justify="space-between" w="100%">
@@ -377,7 +388,8 @@ function Dashboard() {
             </GlassCard>
           </MotionBox>
 
-          <MotionBox variants={itemVariants} h="100%">
+</>),
+    saidas: (<>          <MotionBox variants={itemVariants} h="100%">
             <GlassCard h="100%" gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="start" spacing={3} h="100%">
                 <HStack justify="space-between" w="100%">
@@ -406,7 +418,8 @@ function Dashboard() {
             </GlassCard>
           </MotionBox>
 
-          <MotionBox variants={itemVariants} h="100%">
+</>),
+    saldo: (<>          <MotionBox variants={itemVariants} h="100%">
             <GlassCard h="100%" gradient={saldo >= 0 ? "linear(to-br, #7c5cff, #7c5cff)" : "linear(to-br, #7c5cff, #7c5cff)"}>
               <VStack align="start" spacing={3} h="100%">
                 <HStack justify="space-between" w="100%">
@@ -437,7 +450,8 @@ function Dashboard() {
             </GlassCard>
           </MotionBox>
 
-          <MotionBox variants={itemVariants} h="100%">
+</>),
+    taxa: (<>          <MotionBox variants={itemVariants} h="100%">
             <GlassCard h="100%" gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="start" spacing={3} h="100%">
                 <HStack justify="space-between" w="100%">
@@ -471,9 +485,8 @@ function Dashboard() {
               </VStack>
             </GlassCard>
           </MotionBox>
-        </SimpleGrid>
-
-        <MotionBox variants={itemVariants} mb={8}>
+</>),
+    acoes: (<>        <MotionBox variants={itemVariants} mb={8}>
           <GlassCard>
             <VStack spacing={4} align="stretch">
               <HStack justify="space-between">
@@ -537,9 +550,8 @@ function Dashboard() {
             </VStack>
           </GlassCard>
         </MotionBox>
-
-        <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={6}>
-          <MotionBox variants={itemVariants}>
+</>),
+    distribuicao: (<>          <MotionBox variants={itemVariants}>
             <GlassCard>
               <VStack align="stretch" spacing={4}>
                 <Heading size="md" color="white">Distribuição Financeira
@@ -597,7 +609,8 @@ function Dashboard() {
             </GlassCard>
           </MotionBox>
 
-          <MotionBox variants={itemVariants}>
+</>),
+    evolucao: (<>          <MotionBox variants={itemVariants}>
             <GlassCard>
               <VStack align="stretch" spacing={4}>
                 <Heading size="md" color="white">Evolução Mensal
@@ -634,9 +647,8 @@ function Dashboard() {
               </VStack>
             </GlassCard>
           </MotionBox>
-        </SimpleGrid>
-
-        <MotionBox variants={itemVariants} mt={6}>
+</>),
+    transacoes: (<>        <MotionBox variants={itemVariants} mt={6}>
           <GlassCard>
             <VStack align="stretch" spacing={4}>
               <HStack justify="space-between">
@@ -742,7 +754,81 @@ function Dashboard() {
             </VStack>
           </GlassCard>
         </MotionBox>
-      </motion.div>
+</>),
+  };
+  const labelWidget = (id) => WIDGETS.find((w) => w.id === id)?.label || id;
+
+  return (
+    <Box w="100%" maxW="1400px" mx="auto">
+      <MotionBox
+        mb={8}
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
+        <Heading
+          fontSize={{ base: "3xl", md: "5xl" }}
+          fontWeight="black"
+          bgGradient="linear(to-r, #7c5cff, #7c5cff, #7c5cff)"
+          bgClip="text"
+          mb={2}
+        >
+          Olá, {currentUser?.displayName || currentUser?.email?.split('@')[0]}!
+        </Heading>
+        <Flex justify="space-between" align="center" gap={3} flexWrap="wrap">
+          <Text color="whiteAlpha.700" fontSize={{ base: "md", md: "lg" }}>
+            Aqui está o resumo das suas finanças
+          </Text>
+          {!editando && (
+            <Button size="sm" variant="outline" color="white" borderColor="whiteAlpha.400" leftIcon={<EditIcon />} onClick={() => { setRascunho(layout); setEditando(true); }}>
+              Personalizar <Badge ml={2} colorScheme="purple">Pro</Badge>
+            </Button>
+          )}
+        </Flex>
+      </MotionBox>
+
+      {editando && (
+        <Flex position="sticky" top={3} zIndex={20} mb={6} p={3} gap={2} flexWrap="wrap" align="center" justify="space-between" bg="rgba(20,20,28,0.92)" backdropFilter="blur(16px)" border="1px solid" borderColor="whiteAlpha.300" borderRadius="2xl" boxShadow="xl">
+          <Text color="white" fontWeight="semibold" fontSize="sm">Editando dashboard — arraste pelo ícone, o preview atualiza ao vivo</Text>
+          <HStack spacing={2} flexWrap="wrap">
+            <Button size="sm" variant="ghost" color="white" leftIcon={<RepeatIcon />} onClick={() => setRascunho(layoutPadrao())}>Restaurar padrão</Button>
+            <Button size="sm" variant="outline" color="white" leftIcon={<CloseIcon />} onClick={() => { setEditando(false); setRascunho(null); }}>Cancelar</Button>
+            <Button size="sm" colorScheme="purple" leftIcon={<CheckIcon />} isLoading={salvandoLayout} onClick={salvarLayout}>Salvar</Button>
+          </HStack>
+        </Flex>
+      )}
+
+      <Box display="grid" gridTemplateColumns={{ base: "repeat(1, minmax(0,1fr))", md: "repeat(12, minmax(0,1fr))" }} gap={6} alignItems="stretch">
+        {layoutAtual.filter((item) => item.visible || editando).map((item, index) => (
+          <Box
+            key={item.id}
+            data-widget-id={item.id}
+            gridColumn={{ base: "span 1", md: `span ${spanDoWidget(item.id, item.size)}` }}
+            opacity={item.visible ? 1 : 0.35}
+            position="relative"
+            sx={editando ? { animation: "finanzasWiggle 0.28s ease-in-out infinite alternate", "@keyframes finanzasWiggle": { from: { transform: "rotate(-0.35deg)" }, to: { transform: "rotate(0.35deg)" } } } : undefined}
+          >
+            {editando && (
+              <Flex position="absolute" top={2} right={2} zIndex={10} gap={1} p={1} bg="rgba(15,15,22,0.9)" borderRadius="full" border="1px solid" borderColor="whiteAlpha.300">
+                <IconButton aria-label={`Arrastar ${labelWidget(item.id)}`} title="Arrastar" icon={<DragHandleIcon />} size="xs" variant="ghost" color="white" cursor="grab" touchAction="none"
+                  onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
+                  onPointerMove={(e) => { if (e.buttons) arrastarSobre(e, item.id); }} />
+                <IconButton aria-label={`Mover ${labelWidget(item.id)} para cima`} icon={<ChevronUpIcon />} size="xs" variant="ghost" color="white" isDisabled={index === 0}
+                  onClick={() => atualizarRascunho((atual) => mover(atual, item.id, atual[Math.max(0, atual.findIndex((i) => i.id === item.id) - 1)].id))} />
+                <IconButton aria-label={`Mover ${labelWidget(item.id)} para baixo`} icon={<ChevronDownIcon />} size="xs" variant="ghost" color="white"
+                  onClick={() => atualizarRascunho((atual) => mover(atual, item.id, atual[Math.min(atual.length - 1, atual.findIndex((i) => i.id === item.id) + 1)].id))} />
+                <Button size="xs" variant="ghost" color="white" aria-label={`Tamanho de ${labelWidget(item.id)}`}
+                  onClick={() => atualizarRascunho((atual) => atual.map((i) => i.id === item.id ? { ...i, size: i.size === "compact" ? "normal" : i.size === "normal" ? "wide" : "compact" } : i))}>
+                  {item.size === "compact" ? "P" : item.size === "normal" ? "M" : "G"}
+                </Button>
+                <IconButton aria-label={`${item.visible ? "Esconder" : "Mostrar"} ${labelWidget(item.id)}`} icon={item.visible ? <ViewOffIcon /> : <ViewIcon />} size="xs" variant="ghost" color="white"
+                  onClick={() => atualizarRascunho((atual) => atual.map((i) => i.id === item.id ? { ...i, visible: !i.visible } : i))} />
+              </Flex>
+            )}
+            <Box h="100%" pointerEvents={editando ? "none" : "auto"}>{widgets[item.id]}</Box>
+          </Box>
+        ))}
+      </Box>
     </Box>
   );
 }
