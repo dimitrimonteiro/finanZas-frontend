@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import {
   Box,
   Flex,
@@ -143,7 +143,9 @@ function Dashboard() {
   const cloneRef = useRef(null);
   const widgetRefs = useRef({});
   const ultimoAlvoRef = useRef(null);
+  const pendenteRef = useRef(null);
   const toast = useToast();
+  const insightsWidget = useMemo(() => <InsightsResumo key="insights" />, []);
   const layoutAtual = editando && rascunho ? rascunho : layout;
 
   const fetchDados = useCallback(async () => {
@@ -246,6 +248,14 @@ function Dashboard() {
   }, [fetchDados]);
 
   useEffect(() => {
+    if (!arrasto) return undefined;
+    const bloquear = (ev) => ev.preventDefault();
+    document.addEventListener("touchmove", bloquear, { passive: false });
+    document.body.style.overscrollBehavior = "none";
+    return () => { document.removeEventListener("touchmove", bloquear); document.body.style.overscrollBehavior = ""; };
+  }, [arrasto]);
+
+  useEffect(() => {
     if (!currentUser) return;
     const chave = `finanzas-dashboard-layout-${currentUser.uid}`;
     const local = localStorage.getItem(chave);
@@ -285,26 +295,39 @@ function Dashboard() {
     if (e.target.closest("button") && !e.target.closest("[data-drag-handle]")) return;
     const el = widgetRefs.current[id];
     if (!el) return;
-    const rect = el.getBoundingClientRect();
-    e.preventDefault();
+    const ativar = () => {
+      const rect = el.getBoundingClientRect();
+      const dados = { id, left: rect.left, top: rect.top, width: rect.width, height: rect.height, html: el.innerHTML,
+        inicioX: e.clientX, inicioY: e.clientY, dx: 0, dy: 0, soltando: false };
+      arrastoRef.current = dados;
+      ultimoAlvoRef.current = null;
+      setArrasto(dados);
+      if (navigator.vibrate) navigator.vibrate(10);
+    };
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    const dados = { id, left: rect.left, top: rect.top, width: rect.width, height: rect.height,
-      inicioX: e.clientX, inicioY: e.clientY, dx: 0, dy: 0, soltando: false };
-    arrastoRef.current = dados;
-    ultimoAlvoRef.current = null;
-    setArrasto(dados);
+    // Toque no corpo: segurar (long-press) levanta; arrastar antes disso rola a página.
+    // Handle e mouse: levanta na hora.
+    if (e.pointerType === "touch" && !e.target.closest("[data-drag-handle]")) {
+      pendenteRef.current = { id, x: e.clientX, y: e.clientY, timer: setTimeout(() => { pendenteRef.current = null; ativar(); }, 220) };
+    } else { e.preventDefault(); ativar(); }
   };
   const moverArrasto = (e) => {
+    const pendente = pendenteRef.current;
+    if (pendente && Math.hypot(e.clientX - pendente.x, e.clientY - pendente.y) > 12) {
+      clearTimeout(pendente.timer); pendenteRef.current = null; return; // era scroll
+    }
     const dados = arrastoRef.current;
     if (!dados || dados.soltando) return;
+    e.preventDefault();
     dados.dx = e.clientX - dados.inicioX;
     dados.dy = e.clientY - dados.inicioY;
     if (cloneRef.current) {
       cloneRef.current.style.transform = `translate(${dados.dx}px, ${dados.dy}px) scale(1.03) rotate(0.6deg)`;
     }
     // Auto-scroll perto das bordas, como na tela inicial do iPhone.
-    if (e.clientY < 90) window.scrollBy(0, -14);
-    else if (e.clientY > window.innerHeight - 90) window.scrollBy(0, 14);
+    const margem = 72;
+    if (e.clientY < margem) window.scrollBy(0, -Math.min(12, (margem - e.clientY) / 4));
+    else if (e.clientY > window.innerHeight - margem) window.scrollBy(0, Math.min(12, (e.clientY - (window.innerHeight - margem)) / 4));
     // Alvo: widget sob o pointer; só troca ao cruzar o centro dele (sem tremer).
     const ordem = (rascunho || layout).map((i) => i.id);
     const meuIndice = ordem.indexOf(dados.id);
@@ -325,6 +348,7 @@ function Dashboard() {
     }
   };
   const soltarArrasto = () => {
+    if (pendenteRef.current) { clearTimeout(pendenteRef.current.timer); pendenteRef.current = null; }
     const dados = arrastoRef.current;
     if (!dados || dados.soltando) return;
     dados.soltando = true;
@@ -396,7 +420,7 @@ function Dashboard() {
 
   const widgets = {
     lancamento: <LancamentoRapido onLancamentoCriado={fetchDados} />,
-    insights: <InsightsResumo />,
+    insights: insightsWidget,
     alertas: alertasOrcamento.length > 0 ? (<>          <MotionBox variants={itemVariants} mb={8}>
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="stretch" spacing={3}>
@@ -863,7 +887,7 @@ function Dashboard() {
       </MotionBox>
 
       {editando && (
-        <Flex position="sticky" top={3} zIndex={20} mb={6} p={3} gap={2} flexWrap="wrap" align="center" justify="space-between" bg="rgba(20,20,28,0.92)" backdropFilter="blur(16px)" border="1px solid" borderColor="whiteAlpha.300" borderRadius="2xl" boxShadow="xl">
+        <Flex position={{base:"relative",md:"sticky"}} top={{md:3}} zIndex={30} mb={6} p={3} gap={2} flexWrap="wrap" align="center" justify="space-between" bg="#14141c" backdropFilter="blur(16px)" border="1px solid" borderColor="whiteAlpha.300" borderRadius="2xl" boxShadow="xl">
           <Text color="white" fontWeight="semibold" fontSize="sm">{previewPadrao ? "Preview do padrão — clique em Salvar para aplicar, ou Cancelar para manter o seu" : "Editando dashboard — arraste pelo ícone, o preview atualiza ao vivo"}</Text>
           <HStack spacing={2} flexWrap="wrap">
             <Button size="sm" variant="ghost" color="white" leftIcon={<RepeatIcon />} onClick={() => setConfirmandoRestaurar(true)}>Restaurar padrão</Button>
@@ -883,7 +907,7 @@ function Dashboard() {
             transition={{ type: "spring", stiffness: 520, damping: 42, mass: 0.9 }}
             gridColumn={{ base: "span 1", md: `span ${spanDoWidget(item.id, item.size)}` }}
             position="relative"
-            touchAction={editando ? "none" : "auto"}
+            touchAction={editando ? "pan-y" : "auto"}
             userSelect={editando ? "none" : "auto"}
             cursor={editando ? "grab" : "auto"}
             onPointerDown={(e) => iniciarArrasto(e, item.id)}
@@ -934,7 +958,7 @@ function Dashboard() {
           w={`${arrasto.width}px`} h={`${arrasto.height}px`} zIndex={1000} pointerEvents="none"
           borderRadius="2xl" boxShadow="0 24px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(124,92,255,0.45)"
           style={{ transform: `translate(${arrasto.dx}px, ${arrasto.dy}px) scale(1.03) rotate(0.6deg)`, willChange: "transform" }}>
-          <Box h="100%" overflow="hidden" borderRadius="2xl" bg="#101018">{widgets[arrasto.id]}</Box>
+          <Box h="100%" overflow="hidden" borderRadius="2xl" bg="#101018" aria-hidden="true" dangerouslySetInnerHTML={{ __html: arrasto.html }} />
         </Box>
       )}
       <AlertDialog isOpen={confirmandoRestaurar} leastDestructiveRef={cancelarRestaurarRef} onClose={() => setConfirmandoRestaurar(false)} isCentered>
