@@ -42,6 +42,8 @@ import { PageSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
 import { processarDadosMensais } from "../utils/mensal";
 import { ArrowUpIcon, AttachmentIcon, StarIcon, TimeIcon } from "@chakra-ui/icons";
+import ProjecaoMeses from "../components/ProjecaoMeses";
+import { Select } from "@chakra-ui/react";
 
 const MotionBox = motion(Box);
 
@@ -94,6 +96,7 @@ function Relatorios() {
   const [allEntradas, setAllEntradas] = useState([]);
   const [allSaidas, setAllSaidas] = useState([]);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [mesSelecionado, setMesSelecionado] = useState(() => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; });
   const toast = useToast();
   const { currentUser } = useAuth();
   
@@ -163,9 +166,9 @@ function Relatorios() {
     fetchDadosRelatorios();
   }, [fetchDadosRelatorios]);
 
-  const currentDate = new Date();
-  const currentMonth = currentDate.getMonth();
-  const currentYear = currentDate.getFullYear();
+  const [anoSel, mesSel] = mesSelecionado.split("-").map(Number);
+  const currentMonth = mesSel - 1;
+  const currentYear = anoSel;
   
   const entradasMesAtual = allEntradas.filter(e => {
     const dataEntrada = parseLocalDate(e.data);
@@ -364,6 +367,16 @@ function Relatorios() {
             </Text>
           </VStack>
 
+          <HStack spacing={2}>
+            <Select aria-label="Mês do relatório" value={currentMonth} w="auto" color="white" bg="rgba(255,255,255,0.08)" borderColor="whiteAlpha.300" sx={{option:{color:"#111116"}}}
+              onChange={(e)=>setMesSelecionado(`${currentYear}-${String(Number(e.target.value)+1).padStart(2,"0")}`)}>
+              {["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"].map((n,i)=><option key={n} value={i}>{n}</option>)}
+            </Select>
+            <Select aria-label="Ano do relatório" value={currentYear} w="auto" color="white" bg="rgba(255,255,255,0.08)" borderColor="whiteAlpha.300" sx={{option:{color:"#111116"}}}
+              onChange={(e)=>setMesSelecionado(`${e.target.value}-${String(currentMonth+1).padStart(2,"0")}`)}>
+              {Array.from({length:8},(_,i)=>new Date().getFullYear()+2-i).map((ano)=><option key={ano} value={ano}>{ano}</option>)}
+            </Select>
+          </HStack>
           <Button
             onClick={handleExportPDF}
             isLoading={isGenerating}
@@ -608,6 +621,7 @@ function Relatorios() {
             </MotionBox>
           </SimpleGrid>
 
+          <MotionBox variants={itemVariants} mb={8}><GlassCard><ProjecaoMeses /></GlassCard></MotionBox>
           <MotionBox variants={itemVariants}>
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="stretch" spacing={4}>

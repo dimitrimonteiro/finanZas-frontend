@@ -1,12 +1,12 @@
 import { layoutPadrao, mover, normalizarLayout, spanDoWidget } from "./dashboardLayout";
 test("layout padrao tem todos widgets visiveis", () => {
-  expect(layoutPadrao()).toHaveLength(11);
+  expect(layoutPadrao()).toHaveLength(12);
   expect(layoutPadrao().every(w => w.visible)).toBe(true);
 });
 test("normaliza removendo desconhecidos e completando faltantes", () => {
   const l = normalizarLayout(JSON.stringify([{ id: "saldo", visible: false, size: "wide" }, { id: "x" }, { id: "saldo" }]));
   expect(l[0]).toEqual({ id: "saldo", visible: false, size: "wide" });
-  expect(l).toHaveLength(11);
+  expect(l).toHaveLength(12);
 });
 test("move widget", () => {
   expect(mover(layoutPadrao(), "saldo", "lancamento")[0].id).toBe("saldo");

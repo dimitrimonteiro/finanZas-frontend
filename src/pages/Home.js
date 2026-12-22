@@ -48,6 +48,7 @@ import { PageSkeleton } from '../components/Skeletons';
 import { API_URL } from "../config";
 import LancamentoRapido from "../components/LancamentoRapido";
 import InsightsResumo from "../components/InsightsResumo";
+import ProjecaoMeses from "../components/ProjecaoMeses";
 import { processarDadosMensais } from "../utils/mensal";
 import { AddIcon, ArrowDownIcon, ArrowUpIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, DragHandleIcon, EditIcon, EmailIcon, MinusIcon, RepeatIcon, StarIcon, TimeIcon, TriangleUpIcon, ViewIcon, ViewOffIcon, WarningIcon } from "@chakra-ui/icons";
 import { WIDGETS, layoutPadrao, mover, normalizarLayout, spanDoWidget } from "../utils/dashboardLayout";
@@ -438,6 +439,7 @@ function Dashboard() {
   const widgets = {
     lancamento: <LancamentoRapido onLancamentoCriado={fetchDados} />,
     insights: insightsWidget,
+    projecao: (<GlassCard><ProjecaoMeses compacto /></GlassCard>),
     alertas: alertasOrcamento.length > 0 ? (<>          <MotionBox variants={itemVariants} mb={8}>
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="stretch" spacing={3}>

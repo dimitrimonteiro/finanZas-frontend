@@ -80,18 +80,17 @@ function InsightsResumo() {
     >
       <VStack align="stretch" spacing={5}>
         <Flex justify="space-between" align="center" flexWrap="wrap" gap={3}>
-          <Heading size="md" color="white">Insights do mês
-          </Heading>
+          <HStack><Heading size="md" color="white">Insights do mês</Heading>{mes > mesAtual() && <Badge colorScheme="purple" borderRadius="full">projetado</Badge>}</HStack>
           <HStack spacing={2}>
             <Select aria-label="Mês dos insights" value={Number(mes.slice(5, 7)) - 1} w="auto" color="white" bg="rgba(255,255,255,0.08)" borderColor="whiteAlpha.300"
               sx={{ option: { color: "#111116" } }}
-              onChange={(e) => { const v = `${mes.slice(0, 4)}-${String(Number(e.target.value) + 1).padStart(2, "0")}`; setMes(v > mesAtual() ? mesAtual() : v); }}>
+              onChange={(e) => { const v = `${mes.slice(0, 4)}-${String(Number(e.target.value) + 1).padStart(2, "0")}`; setMes(v); }}>
               {NOMES_MESES.map((nome, i) => <option key={nome} value={i}>{nome}</option>)}
             </Select>
             <Select aria-label="Ano dos insights" value={mes.slice(0, 4)} w="auto" color="white" bg="rgba(255,255,255,0.08)" borderColor="whiteAlpha.300"
               sx={{ option: { color: "#111116" } }}
-              onChange={(e) => { const v = `${e.target.value}-${mes.slice(5, 7)}`; setMes(v > mesAtual() ? mesAtual() : v); }}>
-              {Array.from({ length: 6 }, (_, i) => new Date().getFullYear() - i).map((ano) => <option key={ano} value={ano}>{ano}</option>)}
+              onChange={(e) => { const v = `${e.target.value}-${mes.slice(5, 7)}`; setMes(v); }}>
+              {Array.from({ length: 8 }, (_, i) => new Date().getFullYear() + 2 - i).map((ano) => <option key={ano} value={ano}>{ano}</option>)}
             </Select>
           </HStack>
         </Flex>
@@ -149,7 +148,7 @@ function InsightsResumo() {
                     : formatCurrency(insights.podeGastar)}
                 </Text>
                 <Text color="whiteAlpha.700" fontSize="xs">
-                  sem estourar o mês
+                  {mes > mesAtual() ? "projeção do mês" : "sem estourar o mês"}
                 </Text>
               </Box>
             </SimpleGrid>

@@ -9,6 +9,7 @@ export const WIDGETS = [
   { id: "acoes", label: "Ações Rápidas", span: 12 },
   { id: "distribuicao", label: "Distribuição Financeira", span: 6 },
   { id: "evolucao", label: "Evolução Mensal", span: 6 },
+  { id: "projecao", label: "Projeção dos próximos meses", span: 12 },
   { id: "transacoes", label: "Últimas Transações", span: 12 },
 ];
 export const layoutPadrao = () => WIDGETS.map(w => ({ id: w.id, visible: true, size: "normal" }));
