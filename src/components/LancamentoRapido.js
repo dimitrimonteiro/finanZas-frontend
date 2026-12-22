@@ -25,7 +25,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
   const [rascunho, setRascunho] = useState(null);
   const [interpretando, setInterpretando] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
-  const [compartilhado, setCompartilhado] = useState(false);
+  const [espacoId, setEspacoId] = useState(null);
   const toast = useToast();
 
   const interpretar = async () => {
@@ -37,6 +37,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
       const { data } = await axios.post(`${API_URL}/lancamentos/rapido`, {
         text,
         confirm: false,
+        espacoId,
       });
       const draft = normalizeDraft(data);
       if (!draft || draft.valor === null) {
@@ -72,7 +73,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
       await axios.post(`${API_URL}/lancamentos/rapido`, {
         text: texto.trim(),
         confirm: true,
-        compartilhado,
+        espacoId,
       });
       toast({
         title: "Lançamento registrado!",
@@ -83,7 +84,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
       });
       setTexto("");
       setRascunho(null);
-      setCompartilhado(false);
+      setEspacoId(null);
       if (onLancamentoCriado) onLancamentoCriado();
     } catch (error) {
       console.error("Erro ao confirmar lançamento rápido:", error);
@@ -179,7 +180,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
                 {cfg ? cfg.label : "Sem categoria"}
                 {rascunho.data ? ` · ${formatDateBR(rascunho.data)}` : ""}
               </Text>
-              <MarcarCompartilhado checked={compartilhado} onChange={setCompartilhado} />
+              <MarcarCompartilhado espacoId={espacoId} onChange={setEspacoId} />
               <HStack spacing={3}>
                 <Button
                   onClick={confirmar}

@@ -1,39 +1,41 @@
-// Compartilhamento em casal: contrato assumido com o backend e helpers puros.
+// Finanças compartilhadas (casal): contrato real do backend e helpers puros.
 //
 // Contrato (base = API_URL, autenticação Bearer do Firebase como no resto):
-//   GET    /compartilhado
-//          -> { grupo: { id, nome } | null, papel: "DONO" | "MEMBRO" | null,
-//               membros: [{ usuarioId, email, nome, papel }],
-//               convitesPendentes: [{ id, email, codigo, expiraEm }] }
-//          Sem grupo: grupo=null, papel=null, membros=[], convitesPendentes=[].
-//   POST   /compartilhado/convites   { email? }
-//          Cria o grupo se ainda não existir (quem convida vira DONO) e gera
-//          um convite. Com email, o convite é endereçado àquela pessoa; sem
-//          email, é um código solto para compartilhar como quiser.
-//          -> { id, codigo, email, expiraEm }
-//   POST   /compartilhado/aceitar    { codigo }  -> mesmo formato do GET
-//   DELETE /compartilhado/membros/{usuarioId}    (só o DONO remove)
-//   POST   /compartilhado/sair                   (MEMBRO sai; DONO encerra)
-//   DELETE /compartilhado/convites/{id}          (cancela convite pendente)
+//   GET    /espacos                          -> [EspacoResponse]
+//          EspacoResponse = { id, nome, donoUserId, papel: "DONO"|"MEMBRO",
+//                             dono: boolean, totalMembros, criadoEm }
+//   POST   /espacos { nome }                 -> 201 EspacoResponse (quem cria é DONO)
+//   GET    /espacos/{id}/membros             -> [{ userId, email, nome, papel, voce, entrouEm }]
+//   DELETE /espacos/{id}/membros/{userId}    -> 204 (só o DONO remove outra pessoa)
+//   POST   /espacos/{id}/sair                -> 204 (MEMBRO sai; DONO sozinho apaga o
+//                                               espaço e os registros voltam a pessoais;
+//                                               DONO com membros passa a posse ao mais antigo)
+//   POST   /espacos/{id}/convites { email? } -> 201 ConviteEspacoResponse (só o DONO;
+//                                               `codigo` só vem nesta resposta)
+//   GET    /espacos/{id}/convites            -> [ConviteEspacoResponse] (só o DONO, sem codigo)
+//   DELETE /espacos/{id}/convites/{conviteId}-> 204 (revoga)
+//          ConviteEspacoResponse = { id, espacoId, espacoNome, emailConvidado,
+//                                    codigo|null, status, expiraEm, criadoEm }
+//   GET    /espacos/convites/pendentes       -> convites endereçados ao meu e-mail (sem codigo)
+//   POST   /espacos/convites/aceitar { codigo } | { conviteId } -> EspacoResponse
+//          (exatamente um dos dois; conviteId só para convite do meu e-mail)
 //
-// Lançamentos:
-//   GET /entradas|/saidas?userId=..&escopo=pessoal|compartilhado|tudo
-//       pessoal       = meus lançamentos NÃO marcados como compartilhados
-//       compartilhado = lançamentos marcados compartilhados do grupo
-//                       (meus e da outra pessoa)
-//       tudo          = pessoal + compartilhado
-//   Cada item traz `compartilhado: boolean`, `userId` do autor e,
-//   quando possível, `autorEmail` para exibir quem lançou.
-//   POST/PUT /entradas|/saidas aceitam `compartilhado: boolean` no corpo,
-//   assim como POST /lancamentos/rapido (confirm=true).
+// Registros (entradas, saídas, metas): NÃO existe boolean `compartilhado`.
+// Cada registro traz `espacoId: Long | null` — null = pessoal, um id =
+// pertence àquele espaço compartilhado. POST/PUT aceitam `espacoId` no
+// corpo; no PUT ele precisa ser reenviado (null move para pessoal).
+// POST /lancamentos/rapido aceita `espacoId` junto de text/confirm.
 //
-// A normalização abaixo tolera variações prováveis de nome de campo
-// (userId/uid, role, OWNER/MEMBER, convites/pendentes...) para a UI não
-// quebrar se o backend fechar o contrato com um sinônimo.
+// Listas aceitam ?escopo=pessoal|compartilhado|tudo (padrão tudo):
+//   pessoal       = meus registros com espacoId null
+//   compartilhado = registros dos espaços de que sou membro
+//   tudo          = pessoal + compartilhado
+// Vale para GET /entradas, /saidas, /metas, /insights/resumo e
+// /insights/projecao.
 
 export const ESCOPOS = [
-  { valor: "pessoal", rotulo: "Pessoal", descricao: "Só os seus lançamentos não compartilhados" },
-  { valor: "compartilhado", rotulo: "Compartilhado", descricao: "Lançamentos do casal, seus e da outra pessoa" },
+  { valor: "pessoal", rotulo: "Pessoal", descricao: "Só os seus registros pessoais" },
+  { valor: "compartilhado", rotulo: "Compartilhado", descricao: "Registros do espaço compartilhado, seus e da outra pessoa" },
   { valor: "tudo", rotulo: "Tudo", descricao: "Pessoal e compartilhado juntos" },
 ];
 
@@ -68,117 +70,140 @@ export function salvarEscopo(uid, escopo, storage) {
 
 const texto = (v) => (typeof v === "string" && v.trim() ? v.trim() : null);
 
-export function normalizarPapel(papel) {
-  const p = String(papel || "").toUpperCase();
-  if (["DONO", "OWNER", "PROPRIETARIO", "PROPRIETÁRIO", "ADMIN"].includes(p)) return "dono";
-  if (["MEMBRO", "MEMBER", "CONVIDADO"].includes(p)) return "membro";
-  return null;
+// espacoId é Long no backend: só inteiro positivo vale; o resto é pessoal.
+export function normalizarEspacoId(valor) {
+  if (typeof valor !== "number" && typeof valor !== "string") return null;
+  if (valor === "") return null;
+  const numero = Number(valor);
+  return Number.isInteger(numero) && numero > 0 ? numero : null;
 }
 
-export function normalizarMembro(membro) {
-  if (!membro || typeof membro !== "object") return null;
-  const usuarioId =
-    texto(membro.usuarioId) || texto(membro.userId) || texto(membro.uid) ||
-    (membro.id != null ? String(membro.id) : null);
-  const email = texto(membro.email);
-  if (!usuarioId && !email) return null;
-  return {
-    usuarioId,
-    email,
-    nome: texto(membro.nome) || texto(membro.name) || texto(membro.displayName),
-    papel: normalizarPapel(membro.papel || membro.role),
-  };
-}
+export const espacoIdDoItem = (item) => normalizarEspacoId(item?.espacoId);
 
-export function normalizarConvite(convite) {
-  if (!convite || typeof convite !== "object") return null;
-  const codigo = texto(convite.codigo) || texto(convite.code);
-  if (!codigo && convite.id == null) return null;
-  return {
-    id: convite.id != null ? String(convite.id) : null,
-    email: texto(convite.email),
-    codigo,
-    expiraEm: texto(convite.expiraEm) || texto(convite.expiresAt) || null,
-  };
-}
+export const ehCompartilhado = (item) => espacoIdDoItem(item) !== null;
 
-// Aceita { grupo, papel, membros, convitesPendentes }, o grupo "achatado"
-// ({ id, membros, ... }) e respostas vazias/204.
-export function normalizarEstadoCompartilhado(data) {
-  const vazio = { grupo: null, papel: null, membros: [], convites: [] };
-  if (!data || typeof data !== "object") return vazio;
-
-  const grupoBruto =
-    data.grupo && typeof data.grupo === "object"
-      ? data.grupo
-      : Array.isArray(data.membros) && data.membros.length > 0
-        ? data
-        : null;
-  const membros = (grupoBruto?.membros || data.membros || [])
-    .map(normalizarMembro)
-    .filter(Boolean);
-  const convites = (data.convitesPendentes || data.convites || data.pendentes || [])
-    .map(normalizarConvite)
-    .filter(Boolean);
-
-  if (!grupoBruto && membros.length === 0) {
-    return { ...vazio, convites };
-  }
-  return {
-    grupo: {
-      id: grupoBruto?.id != null ? String(grupoBruto.id) : null,
-      nome: texto(grupoBruto?.nome) || texto(grupoBruto?.name),
-    },
-    papel: normalizarPapel(data.papel || data.role || grupoBruto?.papel || grupoBruto?.role),
-    membros,
-    convites,
-  };
-}
-
-export const ehCompartilhado = (item) =>
-  !!item &&
-  (item.compartilhado === true ||
-    item.compartilhado === "true" ||
-    item.escopo === "compartilhado");
-
+// O backend não devolve e-mail do autor no registro, só o userId.
 export const autorDoLancamento = (item) =>
   texto(item?.autorEmail) || texto(item?.donoEmail) ||
   texto(item?.criadoPorEmail) || texto(item?.emailUsuario);
 
+export function normalizarPapel(papel) {
+  const p = String(papel || "").toUpperCase();
+  if (p === "DONO") return "dono";
+  if (p === "MEMBRO") return "membro";
+  return null;
+}
+
+export function normalizarEspaco(espaco) {
+  if (!espaco || typeof espaco !== "object") return null;
+  const id = normalizarEspacoId(espaco.id);
+  if (id === null) return null;
+  const papel = normalizarPapel(espaco.papel) || (espaco.dono ? "dono" : "membro");
+  return {
+    id,
+    nome: texto(espaco.nome) || "Espaço compartilhado",
+    donoUserId: texto(espaco.donoUserId),
+    papel,
+    dono: papel === "dono",
+    totalMembros: Number.isFinite(Number(espaco.totalMembros)) ? Number(espaco.totalMembros) : null,
+    criadoEm: texto(espaco.criadoEm),
+  };
+}
+
+export const normalizarEspacos = (data) =>
+  (Array.isArray(data) ? data : []).map(normalizarEspaco).filter(Boolean);
+
+export function normalizarMembro(membro) {
+  if (!membro || typeof membro !== "object") return null;
+  const userId = texto(membro.userId);
+  const email = texto(membro.email);
+  if (!userId && !email) return null;
+  return {
+    userId,
+    email,
+    nome: texto(membro.nome),
+    papel: normalizarPapel(membro.papel),
+    voce: membro.voce === true,
+    entrouEm: texto(membro.entrouEm),
+  };
+}
+
+export const normalizarMembros = (data) =>
+  (Array.isArray(data) ? data : []).map(normalizarMembro).filter(Boolean);
+
+export function normalizarConvite(convite) {
+  if (!convite || typeof convite !== "object") return null;
+  const id = normalizarEspacoId(convite.id);
+  const codigo = texto(convite.codigo);
+  if (id === null && !codigo) return null;
+  return {
+    id,
+    espacoId: normalizarEspacoId(convite.espacoId),
+    espacoNome: texto(convite.espacoNome),
+    email: texto(convite.emailConvidado) || texto(convite.email),
+    codigo,
+    status: texto(convite.status),
+    expiraEm: texto(convite.expiraEm),
+    criadoEm: texto(convite.criadoEm),
+  };
+}
+
+export const normalizarConvites = (data) =>
+  (Array.isArray(data) ? data : []).map(normalizarConvite).filter(Boolean);
+
+export const convitePendente = (convite) =>
+  !convite?.status || convite.status === "PENDENTE";
+
+// Espaço padrão de um formulário: o primeiro da lista (o caso comum é um
+// só, o do casal). Sem espaço, null = pessoal.
+export function espacoPadraoId(espacos) {
+  const lista = Array.isArray(espacos) ? espacos : [];
+  return lista.length > 0 ? lista[0].id : null;
+}
+
 // Filtro no cliente como rede de segurança: mesmo que o backend ignore o
-// parâmetro `escopo` (ou devolva tudo), a tela mostra só o escopo escolhido.
+// parâmetro `escopo`, a tela mostra só o escopo escolhido. Registro pessoal
+// de outra pessoa nunca aparece, nem em "tudo".
 export function filtrarPorEscopo(itens, escopo, uid) {
   const lista = Array.isArray(itens) ? itens : [];
   const valor = escopoValido(escopo);
-  if (valor === "tudo") return lista;
+  const meuPessoal = (item) =>
+    !ehCompartilhado(item) && (!uid || !item.userId || item.userId === uid);
   if (valor === "compartilhado") return lista.filter(ehCompartilhado);
-  return lista.filter(
-    (item) => !ehCompartilhado(item) && (!uid || !item.userId || item.userId === uid)
-  );
+  if (valor === "pessoal") return lista.filter(meuPessoal);
+  return lista.filter((item) => ehCompartilhado(item) || meuPessoal(item));
 }
 
 export const emailValido = (email) =>
   /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim());
 
+// Código do backend: 8 caracteres com hífen no meio (ex.: ABCD-EFGH).
+// Aceita colado com espaços/caixa baixa; o backend normaliza do lado dele.
 export const normalizarCodigo = (codigo) =>
   String(codigo || "").trim().toUpperCase().replace(/\s+/g, "");
 
-export const codigoValido = (codigo) => normalizarCodigo(codigo).length >= 4;
+export const codigoValido = (codigo) =>
+  normalizarCodigo(codigo).replace(/[^A-Z0-9]/g, "").length >= 4;
 
 export function mensagemErroCompartilhado(error, fallback) {
   const status = error?.response?.status;
-  const mensagem = texto(error?.response?.data?.message) || texto(error?.response?.data?.erro);
+  const dados = error?.response?.data;
+  const mensagem =
+    texto(dados?.message) || texto(dados?.erro) || texto(dados?.error);
   if (status === 404) {
-    return "O compartilhamento ainda não está disponível no servidor. Tente de novo em instantes.";
+    return mensagem || "Espaço ou convite não encontrado. Confira o código e tente de novo.";
   }
   if (status === 409) {
-    return mensagem || "Você já faz parte de um compartilhamento.";
+    return mensagem || "Você já faz parte deste espaço.";
+  }
+  if (status === 410) {
+    return mensagem || "Este convite expirou. Peça um novo código.";
   }
   if (status === 400 || status === 422) {
     return mensagem || "Confira os dados e tente de novo.";
   }
   if (status === 403) {
-    return mensagem || "Você não tem permissão para fazer isso neste compartilhamento.";
+    return mensagem || "Você não tem permissão para fazer isso neste espaço.";
   }
   return mensagem || fallback || "Não foi possível concluir agora. Tente de novo.";
 }

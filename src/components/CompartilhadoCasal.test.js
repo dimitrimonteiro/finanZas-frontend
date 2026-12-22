@@ -10,7 +10,6 @@ jest.mock("../auth/AuthContext", () => ({
   useAuth: () => ({ currentUser: { uid: "eu", email: "eu@exemplo.com" } }),
 }));
 
-
 // Chakra não resolve no Jest deste projeto (mesmo padrão de Landing.test.js);
 // mock mínimo que preserva semântica: botões, inputs, papéis ARIA e texto.
 jest.mock("@chakra-ui/icons", () => ({
@@ -63,92 +62,184 @@ jest.mock("@chakra-ui/react", () => {
         type: props.type || "text",
         "aria-label": props["aria-label"],
       }),
+    Select: (props) =>
+      React.createElement(
+        "select",
+        { value: props.value, onChange: props.onChange, "aria-label": props["aria-label"] },
+        props.children
+      ),
     useClipboard: () => ({ onCopy: jest.fn(), hasCopied: false, setValue: jest.fn() }),
     useToast: () => jest.fn(),
   };
 });
 
-const renderizar = (ui) => render(ui);
+const ESPACO_DONO = {
+  id: 7, nome: "Casal", donoUserId: "eu", papel: "DONO", dono: true, totalMembros: 2,
+};
+const MEMBROS = [
+  { userId: "eu", email: "eu@exemplo.com", nome: "Eu", papel: "DONO", voce: true },
+  { userId: "par", email: "par@exemplo.com", nome: "Par", papel: "MEMBRO", voce: false },
+];
+
+// Roteia os GETs pelo caminho, como o backend real.
+function mockGets({ espacos = [], pendentes = [], membros = MEMBROS, convites = [] }) {
+  axios.get.mockImplementation((url) => {
+    if (url.endsWith("/espacos/convites/pendentes")) return Promise.resolve({ data: pendentes });
+    if (/\/espacos\/\d+\/membros$/.test(url)) return Promise.resolve({ data: membros });
+    if (/\/espacos\/\d+\/convites$/.test(url)) return Promise.resolve({ data: convites });
+    if (url.endsWith("/espacos")) return Promise.resolve({ data: espacos });
+    return Promise.reject(new Error(`GET inesperado: ${url}`));
+  });
+}
 
 beforeEach(() => {
   jest.clearAllMocks();
   window.confirm = jest.fn(() => true);
 });
 
-it("sem grupo: convida por e-mail e mostra o código gerado", async () => {
-  axios.get.mockResolvedValue({ data: { grupo: null, papel: null, membros: [], convitesPendentes: [] } });
-  axios.post.mockResolvedValue({ data: { id: 1, email: "par@exemplo.com", codigo: "CASAL1" } });
+it("sem espaço: cria com POST /espacos { nome } e depois convida", async () => {
+  mockGets({ espacos: [] });
+  axios.post.mockResolvedValue({ data: ESPACO_DONO });
 
-  renderizar(<CompartilhadoCasal />);
-  const campo = await screen.findByLabelText("E-mail da pessoa convidada");
+  render(<CompartilhadoCasal />);
+  await userEvent.type(
+    await screen.findByLabelText("Nome do espaço compartilhado"),
+    "Casal"
+  );
   expect(screen.getByLabelText("Código de convite recebido")).toBeInTheDocument();
 
-  await userEvent.type(campo, "par@exemplo.com");
-  await userEvent.click(screen.getByRole("button", { name: /convidar por e-mail/i }));
-
-  await waitFor(() => expect(screen.getByText("CASAL1")).toBeInTheDocument());
-  expect(axios.post).toHaveBeenCalledWith(
-    expect.stringContaining("/compartilhado/convites"),
-    { email: "par@exemplo.com" }
+  await userEvent.click(screen.getByRole("button", { name: /criar espaço/i }));
+  await waitFor(() =>
+    expect(axios.post).toHaveBeenCalledWith(
+      expect.stringMatching(/\/espacos$/),
+      { nome: "Casal" }
+    )
   );
 });
 
-it("aceita código de convite recebido", async () => {
-  axios.get.mockResolvedValue({ data: { grupo: null, membros: [] } });
+it("dono convida por e-mail e mostra o código só da criação", async () => {
+  mockGets({ espacos: [ESPACO_DONO], convites: [] });
   axios.post.mockResolvedValue({
     data: {
-      grupo: { id: 5 },
-      papel: "MEMBRO",
-      membros: [
-        { usuarioId: "par", email: "par@exemplo.com", papel: "DONO" },
-        { usuarioId: "eu", email: "eu@exemplo.com", papel: "MEMBRO" },
-      ],
+      id: 3, espacoId: 7, espacoNome: "Casal",
+      emailConvidado: "outra@exemplo.com", codigo: "ABCD-EFGH",
+      status: "PENDENTE", expiraEm: "2026-12-29T10:00:00",
     },
   });
 
-  renderizar(<CompartilhadoCasal />);
-  await userEvent.type(await screen.findByLabelText("Código de convite recebido"), " casal1 ");
-  await userEvent.click(screen.getByRole("button", { name: /aceitar convite/i }));
+  render(<CompartilhadoCasal />);
+  const campo = await screen.findByLabelText("E-mail da pessoa convidada");
+  expect(await screen.findByText("par@exemplo.com")).toBeInTheDocument();
+  expect(screen.getByText("Você é dono")).toBeInTheDocument();
 
-  await waitFor(() => expect(screen.getByText(/você é membro/i)).toBeInTheDocument());
+  await userEvent.type(campo, "outra@exemplo.com");
+  await userEvent.click(screen.getByRole("button", { name: /convidar por e-mail/i }));
+
+  await waitFor(() => expect(screen.getByText("ABCD-EFGH")).toBeInTheDocument());
   expect(axios.post).toHaveBeenCalledWith(
-    expect.stringContaining("/compartilhado/aceitar"),
-    { codigo: "CASAL1" }
+    expect.stringContaining("/espacos/7/convites"),
+    { email: "outra@exemplo.com" }
   );
-  expect(screen.getByRole("button", { name: /sair do compartilhamento/i })).toBeInTheDocument();
+  expect(axios.get).toHaveBeenCalledWith(expect.stringContaining("/espacos/7/membros"));
+  expect(axios.get).toHaveBeenCalledWith(expect.stringContaining("/espacos/7/convites"));
 });
 
-it("dono vê membros com papel e pode remover", async () => {
-  const comGrupo = {
-    data: {
-      grupo: { id: 5 },
-      papel: "DONO",
-      membros: [
-        { usuarioId: "eu", email: "eu@exemplo.com", papel: "DONO" },
-        { usuarioId: "par", email: "par@exemplo.com", papel: "MEMBRO" },
-      ],
-      convitesPendentes: [],
-    },
-  };
-  axios.get
-    .mockResolvedValueOnce(comGrupo)
-    .mockResolvedValue({ data: { grupo: { id: 5 }, papel: "DONO", membros: [comGrupo.data.membros[0]] } });
+it("aceita código recebido com POST /espacos/convites/aceitar { codigo }", async () => {
+  mockGets({ espacos: [] });
+  axios.post.mockResolvedValue({
+    data: { ...ESPACO_DONO, donoUserId: "par", papel: "MEMBRO", dono: false },
+  });
+
+  render(<CompartilhadoCasal />);
+  await userEvent.type(await screen.findByLabelText("Código de convite recebido"), " abcd-efgh ");
+  await userEvent.click(screen.getByRole("button", { name: /aceitar convite/i }));
+
+  await waitFor(() =>
+    expect(axios.post).toHaveBeenCalledWith(
+      expect.stringContaining("/espacos/convites/aceitar"),
+      { codigo: "ABCD-EFGH" }
+    )
+  );
+});
+
+it("convite pendente para o meu e-mail aceita por conviteId", async () => {
+  mockGets({
+    espacos: [],
+    pendentes: [{
+      id: 11, espacoId: 7, espacoNome: "Casal", emailConvidado: "eu@exemplo.com",
+      codigo: null, status: "PENDENTE", expiraEm: "2026-12-29T10:00:00",
+    }],
+  });
+  axios.post.mockResolvedValue({
+    data: { ...ESPACO_DONO, donoUserId: "par", papel: "MEMBRO", dono: false },
+  });
+
+  render(<CompartilhadoCasal />);
+  expect(await screen.findByText(/convites para você/i)).toBeInTheDocument();
+  // Primeiro botão é o do convite pendente; o segundo é o do código colado.
+  await userEvent.click(screen.getAllByRole("button", { name: /aceitar convite/i })[0]);
+
+  await waitFor(() =>
+    expect(axios.post).toHaveBeenCalledWith(
+      expect.stringContaining("/espacos/convites/aceitar"),
+      { conviteId: 11 }
+    )
+  );
+});
+
+it("dono remove membro e revoga convite pendente", async () => {
+  mockGets({
+    espacos: [ESPACO_DONO],
+    convites: [{
+      id: 3, espacoId: 7, espacoNome: "Casal", emailConvidado: "outra@exemplo.com",
+      codigo: null, status: "PENDENTE", expiraEm: "2026-12-29T10:00:00",
+    }],
+  });
   axios.delete.mockResolvedValue({ data: {} });
 
-  renderizar(<CompartilhadoCasal />);
+  render(<CompartilhadoCasal />);
   expect(await screen.findByText("par@exemplo.com")).toBeInTheDocument();
   expect(screen.getByText("Dono")).toBeInTheDocument();
   expect(screen.getByText("Membro")).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole("button", { name: /remover/i }));
   await waitFor(() =>
-    expect(axios.delete).toHaveBeenCalledWith(expect.stringContaining("/compartilhado/membros/par"))
+    expect(axios.delete).toHaveBeenCalledWith(
+      expect.stringContaining("/espacos/7/membros/par")
+    )
+  );
+
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: /cancelar/i })).not.toBeDisabled()
+  );
+  await userEvent.click(screen.getByRole("button", { name: /cancelar/i }));
+  await waitFor(() =>
+    expect(axios.delete).toHaveBeenCalledWith(
+      expect.stringContaining("/espacos/7/convites/3")
+    )
+  );
+});
+
+it("membro sai com POST /espacos/{id}/sair e não lista convites", async () => {
+  mockGets({
+    espacos: [{ ...ESPACO_DONO, donoUserId: "par", papel: "MEMBRO", dono: false }],
+  });
+  axios.post.mockResolvedValue({ data: {} });
+
+  render(<CompartilhadoCasal />);
+  expect(await screen.findByText("Você é membro")).toBeInTheDocument();
+  expect(screen.queryByLabelText("E-mail da pessoa convidada")).not.toBeInTheDocument();
+  expect(axios.get).not.toHaveBeenCalledWith(expect.stringContaining("/espacos/7/convites"));
+
+  await userEvent.click(screen.getByRole("button", { name: /sair do espaço/i }));
+  await waitFor(() =>
+    expect(axios.post).toHaveBeenCalledWith(expect.stringContaining("/espacos/7/sair"))
   );
 });
 
 it("toggle de escopo marca o ativo e avisa a troca", async () => {
   const onChange = jest.fn();
-  renderizar(<EscopoToggle escopo="pessoal" onChange={onChange} mostrarDescricao />);
+  render(<EscopoToggle escopo="pessoal" onChange={onChange} mostrarDescricao />);
   expect(screen.getByRole("radio", { name: "Pessoal" })).toHaveAttribute("aria-checked", "true");
   await userEvent.click(screen.getByRole("radio", { name: "Compartilhado" }));
   expect(onChange).toHaveBeenCalledWith("compartilhado");

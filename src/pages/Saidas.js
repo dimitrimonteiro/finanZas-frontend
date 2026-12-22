@@ -42,7 +42,9 @@ import { categoriasSaida, categoriaDe } from "../utils/categoriasSaida";
 import { Sk, ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
 import MarcarCompartilhado from "../components/MarcarCompartilhado";
-import { autorDoLancamento, ehCompartilhado } from "../utils/compartilhado";
+import { autorDoLancamento, ehCompartilhado, espacoIdDoItem, filtrarPorEscopo, normalizarEspacoId } from "../utils/compartilhado";
+import EscopoToggle from "../components/EscopoToggle";
+import { useEscopoCompartilhado } from "../hooks/useEscopoCompartilhado";
 import { AddIcon, CheckCircleIcon, CheckIcon, CloseIcon, EmailIcon, EditIcon, DeleteIcon } from "@chakra-ui/icons";
 
 const MotionBox = motion(Box);
@@ -97,7 +99,7 @@ function Saidas() {
     data: hojeISO(),
     tipo: "variável",
     categoria: "outros",
-    compartilhado: false,
+    espacoId: null,
   });
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [salvando, setSalvando] = useState(false);
@@ -108,14 +110,15 @@ function Saidas() {
   const cancelRef = useRef();
   const toast = useToast();
   const { currentUser } = useAuth();
+  const [escopo, setEscopo] = useEscopoCompartilhado(currentUser?.uid);
 
   const fetchSaidas = useCallback(async () => {
     if (!currentUser) return;
     try {
       const userId = currentUser.uid;
-      const response = await axios.get(`${API_URL}/saidas?userId=${userId}&escopo=tudo`);
+      const response = await axios.get(`${API_URL}/saidas?userId=${userId}&escopo=${escopo}`);
 
-const saidasDoMes = response.data.filter(saida => {
+const saidasDoMes = filtrarPorEscopo(response.data, escopo, userId).filter(saida => {
         const dataSaida = parseLocalDate(saida.data);
         return dataSaida.getMonth() === selectedMonth && dataSaida.getFullYear() === selectedYear;
       });
@@ -133,7 +136,7 @@ const saidasDoMes = response.data.filter(saida => {
         position: "bottom-right",
       });
     }
-  }, [currentUser, selectedMonth, selectedYear, toast]);
+  }, [currentUser, selectedMonth, selectedYear, toast, escopo]);
 
 useEffect(() => {
     fetchSaidas();
@@ -181,10 +184,13 @@ useEffect(() => {
     }
 
     const payload = {
-      ...novaSaida,
-      userId,
+      descricao: novaSaida.descricao,
       valor: Number(novaSaida.valor),
-      compartilhado: !!novaSaida.compartilhado,
+      data: novaSaida.data,
+      tipo: novaSaida.tipo || "variável",
+      categoria: novaSaida.categoria || "outros",
+      userId,
+      espacoId: normalizarEspacoId(novaSaida.espacoId),
     };
 
     setSalvando(true);
@@ -207,7 +213,7 @@ useEffect(() => {
         });
       }
 
-      setNovaSaida({ descricao: "", valor: "", data: hojeISO(), tipo: "variável", categoria: "outros", compartilhado: false });
+      setNovaSaida({ descricao: "", valor: "", data: hojeISO(), tipo: "variável", categoria: "outros", espacoId: null });
       setMostrarFormulario(false);
       setSaidaParaEditar(null);
       fetchSaidas();
@@ -226,10 +232,12 @@ useEffect(() => {
 
   const iniciarEdicao = (saida) => {
     setNovaSaida({
-      ...saida,
+      descricao: saida.descricao || "",
       valor: Number(saida.valor),
+      data: saida.data,
+      tipo: saida.tipo || "variável",
       categoria: saida.categoria || "outros",
-      compartilhado: ehCompartilhado(saida),
+      espacoId: espacoIdDoItem(saida),
     });
     setSaidaParaEditar(saida);
     setMostrarFormulario(true);
@@ -315,12 +323,13 @@ useEffect(() => {
             <Text color="whiteAlpha.700" fontSize={{ base: "sm", md: "md" }}>
               Controle seus gastos e despesas
             </Text>
+            <EscopoToggle escopo={escopo} onChange={setEscopo} />
           </VStack>
 
           <Button
             onClick={() => {
               setMostrarFormulario(!mostrarFormulario);
-              setNovaSaida({ descricao: "", valor: "", data: hojeISO(), tipo: "variável" });
+              setNovaSaida({ descricao: "", valor: "", data: hojeISO(), tipo: "variável", categoria: "outros", espacoId: null });
               setSaidaParaEditar(null);
             }}
             size="lg"
@@ -545,8 +554,8 @@ useEffect(() => {
                 </FormControl>
 
                 <MarcarCompartilhado
-                  checked={novaSaida.compartilhado}
-                  onChange={(compartilhado) => setNovaSaida({ ...novaSaida, compartilhado })}
+                  espacoId={novaSaida.espacoId}
+                  onChange={(espacoId) => setNovaSaida({ ...novaSaida, espacoId })}
                 />
 
                 <Button

@@ -1,12 +1,18 @@
 import {
   codigoValido,
+  convitePendente,
+  ehCompartilhado,
   emailValido,
   escopoValido,
+  espacoPadraoId,
   filtrarPorEscopo,
   lerEscopo,
   mensagemErroCompartilhado,
   normalizarCodigo,
-  normalizarEstadoCompartilhado,
+  normalizarConvite,
+  normalizarEspaco,
+  normalizarEspacoId,
+  normalizarMembro,
   salvarEscopo,
 } from "./compartilhado";
 
@@ -33,65 +39,83 @@ describe("escopo persistido", () => {
   });
 });
 
+describe("espacoId (Long | null, sem boolean compartilhado)", () => {
+  it("normaliza só inteiro positivo", () => {
+    expect(normalizarEspacoId(7)).toBe(7);
+    expect(normalizarEspacoId("7")).toBe(7);
+    expect(normalizarEspacoId(null)).toBeNull();
+    expect(normalizarEspacoId(undefined)).toBeNull();
+    expect(normalizarEspacoId("")).toBeNull();
+    expect(normalizarEspacoId(0)).toBeNull();
+    expect(normalizarEspacoId(true)).toBeNull();
+  });
+
+  it("compartilhado é espacoId presente, não boolean", () => {
+    expect(ehCompartilhado({ espacoId: 3 })).toBe(true);
+    expect(ehCompartilhado({ espacoId: null })).toBe(false);
+    expect(ehCompartilhado({ compartilhado: true })).toBe(false);
+    expect(ehCompartilhado(null)).toBe(false);
+  });
+
+  it("espaço padrão do formulário é o primeiro, ou null sem espaço", () => {
+    expect(espacoPadraoId([{ id: 5 }, { id: 9 }])).toBe(5);
+    expect(espacoPadraoId([])).toBeNull();
+    expect(espacoPadraoId(null)).toBeNull();
+  });
+});
+
 describe("filtrarPorEscopo", () => {
   const itens = [
-    { id: 1, userId: "eu", compartilhado: false },
-    { id: 2, userId: "eu", compartilhado: true },
-    { id: 3, userId: "par", compartilhado: true },
-    { id: 4, userId: "par", compartilhado: false },
+    { id: 1, userId: "eu", espacoId: null },
+    { id: 2, userId: "eu", espacoId: 10 },
+    { id: 3, userId: "par", espacoId: 10 },
+    { id: 4, userId: "par", espacoId: null },
   ];
 
-  it("pessoal é só meu e não compartilhado", () => {
+  it("pessoal é só meu e com espacoId null", () => {
     expect(filtrarPorEscopo(itens, "pessoal", "eu").map((i) => i.id)).toEqual([1]);
   });
 
-  it("compartilhado junta os marcados dos dois", () => {
+  it("compartilhado junta os do espaço, meus e da outra pessoa", () => {
     expect(filtrarPorEscopo(itens, "compartilhado", "eu").map((i) => i.id)).toEqual([2, 3]);
   });
 
-  it("tudo não filtra e entrada inválida vira lista vazia", () => {
-    expect(filtrarPorEscopo(itens, "tudo", "eu")).toHaveLength(4);
+  it("tudo é pessoal meu + compartilhado, nunca pessoal alheio", () => {
+    expect(filtrarPorEscopo(itens, "tudo", "eu").map((i) => i.id)).toEqual([1, 2, 3]);
     expect(filtrarPorEscopo(null, "tudo", "eu")).toEqual([]);
   });
 });
 
-describe("normalizarEstadoCompartilhado", () => {
-  it("sem grupo", () => {
-    expect(normalizarEstadoCompartilhado({ grupo: null, membros: [] })).toEqual({
-      grupo: null,
-      papel: null,
-      membros: [],
-      convites: [],
+describe("normalização dos DTOs reais", () => {
+  it("EspacoResponse", () => {
+    expect(
+      normalizarEspaco({
+        id: 7, nome: "Casal", donoUserId: "eu", papel: "DONO",
+        dono: true, totalMembros: 2, criadoEm: "2026-12-22T10:00:00",
+      })
+    ).toEqual({
+      id: 7, nome: "Casal", donoUserId: "eu", papel: "dono",
+      dono: true, totalMembros: 2, criadoEm: "2026-12-22T10:00:00",
     });
-    expect(normalizarEstadoCompartilhado(null).grupo).toBeNull();
+    expect(normalizarEspaco({ nome: "sem id" })).toBeNull();
+    expect(normalizarEspaco(null)).toBeNull();
   });
 
-  it("contrato principal", () => {
-    const estado = normalizarEstadoCompartilhado({
-      grupo: { id: 7, nome: "Casal" },
-      papel: "DONO",
-      membros: [
-        { usuarioId: "eu", email: "eu@x.com", nome: "Eu", papel: "DONO" },
-        { usuarioId: "par", email: "par@x.com", papel: "MEMBRO" },
-      ],
-      convitesPendentes: [{ id: 1, email: "a@b.com", codigo: "ABC123" }],
-    });
-    expect(estado.grupo).toEqual({ id: "7", nome: "Casal" });
-    expect(estado.papel).toBe("dono");
-    expect(estado.membros.map((m) => m.papel)).toEqual(["dono", "membro"]);
-    expect(estado.convites[0].codigo).toBe("ABC123");
+  it("MembroEspacoResponse com voce", () => {
+    expect(
+      normalizarMembro({ userId: "par", email: "par@x.com", nome: "Par", papel: "MEMBRO", voce: false })
+    ).toMatchObject({ userId: "par", papel: "membro", voce: false });
   });
 
-  it("tolera sinônimos (userId, role, OWNER, convites)", () => {
-    const estado = normalizarEstadoCompartilhado({
-      id: 3,
-      role: "MEMBER",
-      membros: [{ userId: "eu", email: "eu@x.com", role: "MEMBER" }],
-      convites: [{ id: 9, code: "XYZ9" }],
+  it("ConviteEspacoResponse usa emailConvidado e status", () => {
+    const convite = normalizarConvite({
+      id: 3, espacoId: 7, espacoNome: "Casal", emailConvidado: "par@x.com",
+      codigo: null, status: "PENDENTE", expiraEm: "2026-12-29T10:00:00",
     });
-    expect(estado.papel).toBe("membro");
-    expect(estado.membros[0].usuarioId).toBe("eu");
-    expect(estado.convites[0].codigo).toBe("XYZ9");
+    expect(convite).toMatchObject({ id: 3, espacoId: 7, email: "par@x.com", codigo: null });
+    expect(convitePendente(convite)).toBe(true);
+    expect(convitePendente({ status: "REVOGADO" })).toBe(false);
+    expect(convitePendente({ status: "EXPIRADO" })).toBe(false);
   });
 });
 
@@ -99,15 +123,16 @@ describe("validações e erros", () => {
   it("email e código", () => {
     expect(emailValido("parceira@exemplo.com")).toBe(true);
     expect(emailValido("sem-arroba")).toBe(false);
-    expect(normalizarCodigo(" ab c1 ")).toBe("ABC1");
+    expect(normalizarCodigo(" abcd-efgh ")).toBe("ABCD-EFGH");
     expect(codigoValido("ab")).toBe(false);
-    expect(codigoValido("abcd")).toBe(true);
+    expect(codigoValido("abcd-efgh")).toBe(true);
   });
 
-  it("404 explica indisponibilidade sem culpar o usuário", () => {
-    expect(mensagemErroCompartilhado({ response: { status: 404 } })).toMatch(/ainda não está disponível/);
+  it("erros usam a mensagem do backend quando ela vem", () => {
     expect(
-      mensagemErroCompartilhado({ response: { status: 400, data: { message: "Código expirado" } } })
-    ).toBe("Código expirado");
+      mensagemErroCompartilhado({ response: { status: 404, data: { erro: "Convite não encontrado. Confira o código." } } })
+    ).toBe("Convite não encontrado. Confira o código.");
+    expect(mensagemErroCompartilhado({ response: { status: 410 } })).toMatch(/expirou/);
+    expect(mensagemErroCompartilhado({ response: { status: 409 } })).toMatch(/já faz parte/);
   });
 });

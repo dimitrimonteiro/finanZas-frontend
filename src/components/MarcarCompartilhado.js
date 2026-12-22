@@ -1,9 +1,30 @@
 import React, { useId } from "react";
-import { Flex, FormLabel, Switch, Text, VStack } from "@chakra-ui/react";
+import { Flex, FormLabel, Select, Switch, Text, VStack } from "@chakra-ui/react";
+import { useEspacos } from "../hooks/useEspacos";
+import { espacoPadraoId, normalizarEspacoId } from "../utils/compartilhado";
 
-// Linha "compartilhar com o casal" dos formulários de lançamento.
-function MarcarCompartilhado({ checked, onChange, isDisabled = false }) {
+// Seletor pessoal/compartilhado dos formulários de registro.
+// O valor é o `espacoId` do backend: null = pessoal, um id = espaço.
+// - sem espaço: explica onde criar (Configurações > Finanças do casal);
+// - um espaço: switch liga/desliga aquele espaço;
+// - vários: select Pessoal + cada espaço pelo nome.
+// Ao editar um registro cujo espaço não está mais na lista (ex.: saiu do
+// espaço), o espacoId atual é preservado como opção para o PUT reenviá-lo
+// sem mover o registro sem querer.
+function MarcarCompartilhado({ espacoId, onChange, isDisabled = false }) {
   const id = useId();
+  const { espacos, carregando, erro } = useEspacos();
+  const atual = normalizarEspacoId(espacoId);
+  const compartilhado = atual !== null;
+  const espacoAtual = espacos.find((e) => e.id === atual) || null;
+  const orfao = compartilhado && !carregando && !espacoAtual;
+
+  const descricao = compartilhado
+    ? espacoAtual
+      ? `Visível para quem está em "${espacoAtual.nome}".`
+      : "Visível para quem compartilha este espaço com você."
+    : "Só você vê este registro.";
+
   return (
     <Flex
       align="center"
@@ -14,26 +35,58 @@ function MarcarCompartilhado({ checked, onChange, isDisabled = false }) {
       border="1px solid"
       borderColor="rgba(124,92,255,0.35)"
       borderRadius="xl"
+      flexWrap="wrap"
     >
-      <VStack align="start" spacing={0}>
+      <VStack align="start" spacing={0} flex={1} minW="200px">
         <FormLabel htmlFor={id} color="white" fontWeight="semibold" mb={0} cursor="pointer">
           Compartilhar com o casal
         </FormLabel>
         <Text color="whiteAlpha.700" fontSize="xs">
-          {checked
-            ? "Visível para quem compartilha as finanças com você."
-            : "Só você vê este lançamento."}
+          {carregando
+            ? "Verificando seus espaços compartilhados..."
+            : erro
+              ? "Não consegui verificar seus espaços agora. O registro fica como está."
+              : espacos.length === 0 && !compartilhado
+                ? "Crie um espaço em Configurações > Finanças do casal para compartilhar."
+                : descricao}
         </Text>
       </VStack>
-      <Switch
-        id={id}
-        isChecked={!!checked}
-        isDisabled={isDisabled}
-        onChange={(e) => onChange(e.target.checked)}
-        colorScheme="purple"
-        size="lg"
-        aria-label="Compartilhar com o casal"
-      />
+
+      {espacos.length > 1 || orfao ? (
+        <Select
+          id={id}
+          aria-label="Espaço do registro"
+          value={atual === null ? "" : String(atual)}
+          isDisabled={isDisabled || carregando}
+          onChange={(e) => onChange(normalizarEspacoId(e.target.value))}
+          color="white"
+          bg="rgba(255,255,255,0.08)"
+          borderColor="whiteAlpha.300"
+          borderRadius="xl"
+          w={{ base: "100%", md: "220px" }}
+          sx={{ option: { color: "#111116" } }}
+        >
+          <option value="">Pessoal (só eu)</option>
+          {orfao && <option value={String(atual)}>Espaço compartilhado atual</option>}
+          {espacos.map((espaco) => (
+            <option key={espaco.id} value={String(espaco.id)}>
+              {espaco.nome}
+            </option>
+          ))}
+        </Select>
+      ) : (
+        <Switch
+          id={id}
+          isChecked={compartilhado}
+          isDisabled={isDisabled || carregando || espacos.length === 0}
+          onChange={(e) =>
+            onChange(e.target.checked ? espacoPadraoId(espacos) : null)
+          }
+          colorScheme="purple"
+          size="lg"
+          aria-label="Compartilhar com o casal"
+        />
+      )}
     </Flex>
   );
 }

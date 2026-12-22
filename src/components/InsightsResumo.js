@@ -39,7 +39,7 @@ const variacaoTexto = (pct, rotulo) => {
 
 // Resumo do mês vindo de GET /insights/resumo: totais, gasto por categoria,
 // uso dos orçamentos com alerta e quanto ainda dá para gastar.
-function InsightsResumo() {
+function InsightsResumo({ escopo = "tudo" }) {
   const [mes, setMes] = useState(mesAtual());
   const [insights, setInsights] = useState(null);
   const [carregando, setCarregando] = useState(true);
@@ -50,7 +50,7 @@ function InsightsResumo() {
     setErro(null);
     try {
       const { data } = await axios.get(`${API_URL}/insights/resumo`, {
-        params: { mes },
+        params: { mes, escopo },
       });
       setInsights(normalizeInsights(data));
     } catch (error) {
@@ -60,7 +60,7 @@ function InsightsResumo() {
     } finally {
       setCarregando(false);
     }
-  }, [mes]);
+  }, [mes, escopo]);
 
   useEffect(() => {
     buscar();

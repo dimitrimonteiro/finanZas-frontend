@@ -630,7 +630,7 @@ function Relatorios() {
             </MotionBox>
           </SimpleGrid>
 
-          <MotionBox variants={itemVariants} mb={8}><GlassCard><ProjecaoMeses /></GlassCard></MotionBox>
+          <MotionBox variants={itemVariants} mb={8}><GlassCard><ProjecaoMeses escopo={escopo} /></GlassCard></MotionBox>
           <MotionBox variants={itemVariants}>
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="stretch" spacing={4}>

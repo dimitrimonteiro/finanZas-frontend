@@ -11,6 +11,7 @@ import {
   Heading,
   HStack,
   Input,
+  Select,
   Skeleton,
   Text,
   VStack,
@@ -23,15 +24,24 @@ import { API_URL } from "../config";
 import { useAuth } from "../auth/AuthContext";
 import {
   codigoValido,
+  convitePendente,
   emailValido,
   mensagemErroCompartilhado,
   normalizarCodigo,
   normalizarConvite,
-  normalizarEstadoCompartilhado,
+  normalizarConvites,
+  normalizarEspaco,
+  normalizarEspacos,
+  normalizarMembros,
 } from "../utils/compartilhado";
 
-// Seção "Finanças do casal" das Configurações.
-// Contrato assumido documentado em src/utils/compartilhado.js.
+// Seção "Finanças do casal" das Configurações, sobre o contrato real:
+// GET/POST /espacos, GET /espacos/{id}/membros,
+// DELETE /espacos/{id}/membros/{userId}, POST /espacos/{id}/sair,
+// POST/GET /espacos/{id}/convites, DELETE /espacos/{id}/convites/{id},
+// GET /espacos/convites/pendentes e
+// POST /espacos/convites/aceitar { codigo } | { conviteId }.
+// Só o DONO convida, lista/revoga convites e remove membros.
 const inputProps = {
   color: "white",
   bg: "rgba(255,255,255,0.08)",
@@ -54,33 +64,84 @@ function CompartilhadoCasal() {
   const toast = useToast();
   const [carregando, setCarregando] = useState(true);
   const [erroCarregar, setErroCarregar] = useState(null);
-  const [estado, setEstado] = useState(() => normalizarEstadoCompartilhado(null));
+  const [espacos, setEspacos] = useState([]);
+  const [espacoId, setEspacoId] = useState(null);
+  const [membros, setMembros] = useState([]);
+  const [convites, setConvites] = useState([]); // convites que eu criei (só dono lista)
+  const [pendentesParaMim, setPendentesParaMim] = useState([]);
+  const [nomeEspaco, setNomeEspaco] = useState("");
   const [emailConvite, setEmailConvite] = useState("");
   const [codigoAceitar, setCodigoAceitar] = useState("");
   const [ultimoConvite, setUltimoConvite] = useState(null);
-  const [acao, setAcao] = useState(null); // "email" | "codigo" | "aceitar" | "sair" | id do membro/convite
+  const [acao, setAcao] = useState(null);
   const { onCopy, hasCopied, setValue } = useClipboard("");
+
+  const espaco = espacos.find((e) => e.id === espacoId) || null;
+  const souDono = !!espaco?.dono;
 
   useEffect(() => {
     setValue(ultimoConvite?.codigo || "");
   }, [ultimoConvite, setValue]);
 
-  const carregar = useCallback(async () => {
-    try {
-      const { data } = await axios.get(`${API_URL}/compartilhado`);
-      setEstado(normalizarEstadoCompartilhado(data));
-      setErroCarregar(null);
-    } catch (error) {
-      console.error("Erro ao buscar compartilhamento:", error);
-      setErroCarregar(mensagemErroCompartilhado(error, "Não consegui verificar o compartilhamento agora."));
-    } finally {
-      setCarregando(false);
-    }
-  }, []);
+  const carregar = useCallback(
+    async (idPreferido) => {
+      const [espacosRes, pendentesRes] = await Promise.all([
+        axios.get(`${API_URL}/espacos`),
+        axios.get(`${API_URL}/espacos/convites/pendentes`),
+      ]);
+      const lista = normalizarEspacos(espacosRes.data);
+      setEspacos(lista);
+      setPendentesParaMim(normalizarConvites(pendentesRes.data).filter(convitePendente));
+      const escolhido =
+        lista.find((e) => e.id === idPreferido) || lista[0] || null;
+      setEspacoId(escolhido?.id ?? null);
+      if (!escolhido) {
+        setMembros([]);
+        setConvites([]);
+        return;
+      }
+      const membrosRes = await axios.get(`${API_URL}/espacos/${escolhido.id}/membros`);
+      setMembros(normalizarMembros(membrosRes.data));
+      if (escolhido.dono) {
+        const convitesRes = await axios.get(`${API_URL}/espacos/${escolhido.id}/convites`);
+        setConvites(normalizarConvites(convitesRes.data).filter(convitePendente));
+      } else {
+        setConvites([]);
+      }
+    },
+    []
+  );
+
+  const recarregar = useCallback(
+    async (idPreferido) => {
+      try {
+        await carregar(idPreferido ?? espacoId);
+        setErroCarregar(null);
+      } catch (error) {
+        console.error("Erro ao buscar espaços compartilhados:", error);
+        setErroCarregar(
+          mensagemErroCompartilhado(error, "Não consegui verificar o compartilhamento agora.")
+        );
+      } finally {
+        setCarregando(false);
+      }
+    },
+    [carregar, espacoId]
+  );
 
   useEffect(() => {
-    carregar();
-  }, [carregar]);
+    recarregar(null);
+    // Só na montagem; trocas de espaço passam por selecionarEspaco.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const selecionarEspaco = async (id) => {
+    const numero = Number(id);
+    setEspacoId(numero);
+    setUltimoConvite(null);
+    setCarregando(true);
+    await recarregar(numero);
+  };
 
   const avisarErro = (error, fallback) =>
     toast({
@@ -92,7 +153,39 @@ function CompartilhadoCasal() {
       position: "bottom-right",
     });
 
+  const sucesso = (title, description) =>
+    toast({ title, description, status: "success", duration: 5000, isClosable: true, position: "bottom-right" });
+
+  const criarEspaco = async () => {
+    const nome = nomeEspaco.trim();
+    if (!nome) {
+      toast({
+        title: "Dê um nome ao espaço",
+        description: "Ex.: Casal, Família, Casa.",
+        status: "warning",
+        duration: 4000,
+        isClosable: true,
+        position: "bottom-right",
+      });
+      return;
+    }
+    setAcao("criar");
+    try {
+      const { data } = await axios.post(`${API_URL}/espacos`, { nome });
+      const criado = normalizarEspaco(data);
+      setNomeEspaco("");
+      sucesso("Espaço criado", "Agora convide a outra pessoa por e-mail ou com um código.");
+      await recarregar(criado?.id ?? null);
+    } catch (error) {
+      console.error("Erro ao criar espaço:", error);
+      avisarErro(error, "Não consegui criar o espaço agora.");
+    } finally {
+      setAcao(null);
+    }
+  };
+
   const convidar = async (comEmail) => {
+    if (!espaco) return;
     const email = emailConvite.trim().toLowerCase();
     if (comEmail && !emailValido(email)) {
       toast({
@@ -119,23 +212,19 @@ function CompartilhadoCasal() {
     setAcao(comEmail ? "email" : "codigo");
     try {
       const { data } = await axios.post(
-        `${API_URL}/compartilhado/convites`,
+        `${API_URL}/espacos/${espaco.id}/convites`,
         comEmail ? { email } : {}
       );
-      const convite = normalizarConvite(data) || { email: comEmail ? email : null, codigo: null };
+      const convite = normalizarConvite(data);
       setUltimoConvite(convite);
       setEmailConvite("");
-      toast({
-        title: comEmail ? "Convite criado" : "Código gerado",
-        description: convite.codigo
+      sucesso(
+        comEmail ? "Convite criado" : "Código gerado",
+        convite?.codigo
           ? "Compartilhe o código com a outra pessoa para ela aceitar aqui nas Configurações."
-          : "A outra pessoa aceita o convite nas Configurações dela.",
-        status: "success",
-        duration: 5000,
-        isClosable: true,
-        position: "bottom-right",
-      });
-      await carregar();
+          : "A outra pessoa aceita o convite nas Configurações dela."
+      );
+      await recarregar(espaco.id);
     } catch (error) {
       console.error("Erro ao convidar:", error);
       avisarErro(error, "Não consegui criar o convite agora.");
@@ -144,7 +233,26 @@ function CompartilhadoCasal() {
     }
   };
 
-  const aceitar = async () => {
+  const aceitar = async (payload, rotuloAcao) => {
+    setAcao(rotuloAcao);
+    try {
+      const { data } = await axios.post(`${API_URL}/espacos/convites/aceitar`, payload);
+      const aceito = normalizarEspaco(data);
+      setCodigoAceitar("");
+      sucesso(
+        "Vocês estão compartilhando",
+        "Marque um registro como compartilhado para ele aparecer para os dois."
+      );
+      await recarregar(aceito?.id ?? null);
+    } catch (error) {
+      console.error("Erro ao aceitar convite:", error);
+      avisarErro(error, "Não consegui aceitar esse convite. Confira se ele ainda é válido.");
+    } finally {
+      setAcao(null);
+    }
+  };
+
+  const aceitarCodigo = async () => {
     const codigo = normalizarCodigo(codigoAceitar);
     if (!codigoValido(codigo)) {
       toast({
@@ -157,42 +265,20 @@ function CompartilhadoCasal() {
       });
       return;
     }
-    setAcao("aceitar");
-    try {
-      const { data } = await axios.post(`${API_URL}/compartilhado/aceitar`, { codigo });
-      const novoEstado = normalizarEstadoCompartilhado(data);
-      if (novoEstado.grupo) {
-        setEstado(novoEstado);
-      } else {
-        await carregar();
-      }
-      setCodigoAceitar("");
-      toast({
-        title: "Vocês estão compartilhando",
-        description: "Marque um lançamento como compartilhado para ele aparecer para os dois.",
-        status: "success",
-        duration: 5000,
-        isClosable: true,
-        position: "bottom-right",
-      });
-    } catch (error) {
-      console.error("Erro ao aceitar convite:", error);
-      avisarErro(error, "Não consegui aceitar esse código. Confira se ele ainda é válido.");
-    } finally {
-      setAcao(null);
-    }
+    await aceitar({ codigo }, "aceitar");
   };
 
   const removerMembro = async (membro) => {
+    if (!espaco || !membro.userId) return;
     const rotulo = membro.nome || membro.email || "esta pessoa";
-    if (!window.confirm(`Remover ${rotulo} do compartilhamento? Os lançamentos compartilhados dela deixam de aparecer para você.`)) return;
-    setAcao(`membro-${membro.usuarioId}`);
+    if (!window.confirm(`Remover ${rotulo} de "${espaco.nome}"? Os registros compartilhados deixam de aparecer para ela.`)) return;
+    setAcao(`membro-${membro.userId}`);
     try {
       await axios.delete(
-        `${API_URL}/compartilhado/membros/${encodeURIComponent(membro.usuarioId)}`
+        `${API_URL}/espacos/${espaco.id}/membros/${encodeURIComponent(membro.userId)}`
       );
       toast({ title: "Pessoa removida", status: "info", duration: 4000, isClosable: true, position: "bottom-right" });
-      await carregar();
+      await recarregar(espaco.id);
     } catch (error) {
       console.error("Erro ao remover membro:", error);
       avisarErro(error, "Não consegui remover essa pessoa agora.");
@@ -202,34 +288,36 @@ function CompartilhadoCasal() {
   };
 
   const sair = async () => {
-    const texto =
-      estado.papel === "dono"
-        ? "Você é quem criou o compartilhamento. Ao sair, ele é encerrado para todo mundo. Continuar?"
-        : "Sair do compartilhamento? Os lançamentos compartilhados deixam de aparecer para você.";
+    if (!espaco) return;
+    const outros = membros.filter((m) => !m.voce).length;
+    const texto = !souDono
+      ? `Sair de "${espaco.nome}"? Os registros compartilhados deixam de aparecer para você.`
+      : outros > 0
+        ? `Você é o dono de "${espaco.nome}". Ao sair, a posse passa para a pessoa mais antiga do espaço. Continuar?`
+        : `Você está sozinho em "${espaco.nome}". Ao sair, o espaço é apagado e os registros dele voltam a ser pessoais. Continuar?`;
     if (!window.confirm(texto)) return;
     setAcao("sair");
     try {
-      await axios.post(`${API_URL}/compartilhado/sair`);
-      setEstado(normalizarEstadoCompartilhado(null));
+      await axios.post(`${API_URL}/espacos/${espaco.id}/sair`);
       setUltimoConvite(null);
-      toast({ title: "Você saiu do compartilhamento", status: "info", duration: 4000, isClosable: true, position: "bottom-right" });
-      await carregar();
+      toast({ title: "Você saiu do espaço", status: "info", duration: 4000, isClosable: true, position: "bottom-right" });
+      await recarregar(null);
     } catch (error) {
-      console.error("Erro ao sair do compartilhamento:", error);
-      avisarErro(error, "Não consegui sair do compartilhamento agora.");
+      console.error("Erro ao sair do espaço:", error);
+      avisarErro(error, "Não consegui sair do espaço agora.");
     } finally {
       setAcao(null);
     }
   };
 
   const cancelarConvite = async (convite) => {
-    if (!convite.id) return;
+    if (!espaco || !convite.id) return;
     setAcao(`convite-${convite.id}`);
     try {
-      await axios.delete(`${API_URL}/compartilhado/convites/${encodeURIComponent(convite.id)}`);
+      await axios.delete(`${API_URL}/espacos/${espaco.id}/convites/${convite.id}`);
       if (ultimoConvite?.id === convite.id) setUltimoConvite(null);
       toast({ title: "Convite cancelado", status: "info", duration: 3000, isClosable: true, position: "bottom-right" });
-      await carregar();
+      await recarregar(espaco.id);
     } catch (error) {
       console.error("Erro ao cancelar convite:", error);
       avisarErro(error, "Não consegui cancelar esse convite agora.");
@@ -238,9 +326,6 @@ function CompartilhadoCasal() {
     }
   };
 
-  const temGrupo = !!estado.grupo;
-  const souDono = estado.papel === "dono";
-  const podeConvidar = !temGrupo || souDono || estado.papel === null;
   const ocupado = acao !== null;
 
   return (
@@ -251,20 +336,20 @@ function CompartilhadoCasal() {
           <VStack align="start" spacing={0}>
             <Heading size="md" color="white">Finanças do casal</Heading>
             <Text fontSize="sm" color="whiteAlpha.700">
-              Compartilhe só os lançamentos que você marcar. O resto continua privado.
+              Compartilhe só os registros que você marcar. O resto continua privado.
             </Text>
           </VStack>
         </HStack>
         {!carregando && !erroCarregar && (
           <Badge
-            bg={temGrupo ? "#7c5cff" : "whiteAlpha.200"}
+            bg={espaco ? "#7c5cff" : "whiteAlpha.200"}
             color="white"
             fontSize="xs"
             px={3}
             py={1}
             borderRadius="full"
           >
-            {temGrupo ? (souDono ? "Você é dono" : "Você é membro") : "Não compartilhado"}
+            {espaco ? (souDono ? "Você é dono" : "Você é membro") : "Não compartilhado"}
           </Badge>
         )}
       </HStack>
@@ -283,90 +368,147 @@ function CompartilhadoCasal() {
             <Text fontSize="sm">{erroCarregar}</Text>
             <Button size="sm" variant="outline" color="white" borderColor="whiteAlpha.400"
               _hover={{ bg: "whiteAlpha.200" }} borderRadius="lg"
-              onClick={() => { setCarregando(true); carregar(); }}>
+              onClick={() => { setCarregando(true); recarregar(espacoId); }}>
               Tentar de novo
             </Button>
           </VStack>
         </Alert>
       ) : (
         <>
-          {temGrupo && (
-            <VStack align="stretch" spacing={3}>
+          {pendentesParaMim.length > 0 && (
+            <VStack align="stretch" spacing={2}>
               <Text color="white" fontWeight="semibold" fontSize="sm">
-                Quem compartilha com você
+                Convites para você
               </Text>
-              {estado.membros.length === 0 ? (
-                <Text color="whiteAlpha.700" fontSize="sm">
-                  Ninguém ainda. Convide a outra pessoa abaixo.
-                </Text>
-              ) : (
-                estado.membros.map((membro) => {
-                  const souEu =
-                    (membro.usuarioId && membro.usuarioId === currentUser?.uid) ||
-                    (membro.email && membro.email === currentUser?.email);
-                  return (
-                    <Flex
-                      key={membro.usuarioId || membro.email}
-                      align="center"
-                      justify="space-between"
-                      gap={3}
-                      p={3}
-                      bg="rgba(255,255,255,0.05)"
-                      border="1px solid"
-                      borderColor="whiteAlpha.100"
-                      borderRadius="xl"
-                      flexWrap="wrap"
-                    >
-                      <HStack spacing={3} minW={0}>
-                        <Avatar size="sm" name={membro.nome || membro.email} bg="#7c5cff" color="white" />
-                        <VStack align="start" spacing={0} minW={0}>
-                          <Text color="white" fontWeight="semibold" noOfLines={1}>
-                            {membro.nome || membro.email || "Pessoa convidada"}
-                            {souEu ? " (você)" : ""}
-                          </Text>
-                          {membro.nome && membro.email && (
-                            <Text color="whiteAlpha.600" fontSize="xs" noOfLines={1}>{membro.email}</Text>
-                          )}
-                        </VStack>
-                      </HStack>
-                      <HStack spacing={2}>
-                        <Badge
-                          bg={membro.papel === "dono" ? "#7c5cff" : "whiteAlpha.200"}
-                          color="white"
-                          px={2}
-                          py={1}
-                          borderRadius="md"
-                          fontSize="xs"
-                        >
-                          {membro.papel === "dono" ? "Dono" : "Membro"}
-                        </Badge>
-                        {souDono && !souEu && membro.usuarioId && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            color="red.300"
-                            leftIcon={<DeleteIcon aria-hidden="true" />}
-                            _hover={{ bg: "whiteAlpha.200" }}
-                            borderRadius="lg"
-                            isLoading={acao === `membro-${membro.usuarioId}`}
-                            isDisabled={ocupado}
-                            onClick={() => removerMembro(membro)}
-                          >
-                            Remover
-                          </Button>
-                        )}
-                      </HStack>
-                    </Flex>
-                  );
-                })
-              )}
+              {pendentesParaMim.map((convite) => (
+                <Flex
+                  key={convite.id}
+                  align="center"
+                  justify="space-between"
+                  gap={3}
+                  p={3}
+                  bg="rgba(124,92,255,0.10)"
+                  border="1px solid"
+                  borderColor="rgba(124,92,255,0.40)"
+                  borderRadius="xl"
+                  flexWrap="wrap"
+                >
+                  <Text color="whiteAlpha.900" fontSize="sm">
+                    Entrar em <strong>{convite.espacoNome || "espaço compartilhado"}</strong>
+                    {formatarExpiracao(convite.expiraEm)
+                      ? ` · válido até ${formatarExpiracao(convite.expiraEm)}`
+                      : ""}
+                  </Text>
+                  <Button
+                    size="sm"
+                    bg="#7c5cff"
+                    color="white"
+                    _hover={{ opacity: 0.9 }}
+                    borderRadius="lg"
+                    isLoading={acao === `aceitar-${convite.id}`}
+                    loadingText="Aceitando..."
+                    isDisabled={ocupado}
+                    onClick={() => aceitar({ conviteId: convite.id }, `aceitar-${convite.id}`)}
+                  >
+                    Aceitar convite
+                  </Button>
+                </Flex>
+              ))}
             </VStack>
           )}
 
-          {podeConvidar ? (
+          {espacos.length > 1 && (
+            <Flex align="center" gap={3} flexWrap="wrap">
+              <Text color="white" fontWeight="semibold" fontSize="sm">Espaço</Text>
+              <Select
+                aria-label="Espaço compartilhado"
+                value={espacoId ?? ""}
+                onChange={(e) => selecionarEspaco(e.target.value)}
+                color="white"
+                bg="rgba(255,255,255,0.08)"
+                borderColor="whiteAlpha.300"
+                borderRadius="xl"
+                w={{ base: "100%", md: "260px" }}
+                sx={{ option: { color: "#111116" } }}
+              >
+                {espacos.map((e) => (
+                  <option key={e.id} value={e.id}>{e.nome}</option>
+                ))}
+              </Select>
+            </Flex>
+          )}
+
+          {espaco && (
             <VStack align="stretch" spacing={3}>
               <Text color="white" fontWeight="semibold" fontSize="sm">
-                {temGrupo ? "Convidar outra pessoa" : "Convidar seu par"}
+                Quem compartilha com você em "{espaco.nome}"
+              </Text>
+              {membros.length <= 1 ? (
+                <Text color="whiteAlpha.700" fontSize="sm">
+                  Ninguém ainda. Convide a outra pessoa abaixo.
+                </Text>
+              ) : null}
+              {membros.map((membro) => (
+                <Flex
+                  key={membro.userId || membro.email}
+                  align="center"
+                  justify="space-between"
+                  gap={3}
+                  p={3}
+                  bg="rgba(255,255,255,0.05)"
+                  border="1px solid"
+                  borderColor="whiteAlpha.100"
+                  borderRadius="xl"
+                  flexWrap="wrap"
+                >
+                  <HStack spacing={3} minW={0}>
+                    <Avatar size="sm" name={membro.nome || membro.email} bg="#7c5cff" color="white" />
+                    <VStack align="start" spacing={0} minW={0}>
+                      <Text color="white" fontWeight="semibold" noOfLines={1}>
+                        {membro.nome || membro.email || "Pessoa convidada"}
+                        {membro.voce ? " (você)" : ""}
+                      </Text>
+                      {membro.nome && membro.email && (
+                        <Text color="whiteAlpha.600" fontSize="xs" noOfLines={1}>{membro.email}</Text>
+                      )}
+                    </VStack>
+                  </HStack>
+                  <HStack spacing={2}>
+                    <Badge
+                      bg={membro.papel === "dono" ? "#7c5cff" : "whiteAlpha.200"}
+                      color="white"
+                      px={2}
+                      py={1}
+                      borderRadius="md"
+                      fontSize="xs"
+                    >
+                      {membro.papel === "dono" ? "Dono" : "Membro"}
+                    </Badge>
+                    {souDono && !membro.voce && membro.userId && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        color="red.300"
+                        leftIcon={<DeleteIcon aria-hidden="true" />}
+                        _hover={{ bg: "whiteAlpha.200" }}
+                        borderRadius="lg"
+                        isLoading={acao === `membro-${membro.userId}`}
+                        isDisabled={ocupado}
+                        onClick={() => removerMembro(membro)}
+                      >
+                        Remover
+                      </Button>
+                    )}
+                  </HStack>
+                </Flex>
+              ))}
+            </VStack>
+          )}
+
+          {espaco && souDono && (
+            <VStack align="stretch" spacing={3}>
+              <Text color="white" fontWeight="semibold" fontSize="sm">
+                Convidar outra pessoa
               </Text>
               <Flex gap={3} flexDirection={{ base: "column", md: "row" }}>
                 <Input
@@ -423,7 +565,7 @@ function CompartilhadoCasal() {
                   </Text>
                   {formatarExpiracao(ultimoConvite.expiraEm) && (
                     <Text color="whiteAlpha.600" fontSize="xs" mt={1}>
-                      Válido até {formatarExpiracao(ultimoConvite.expiraEm)}.
+                      Válido até {formatarExpiracao(ultimoConvite.expiraEm)}. O código só aparece agora.
                     </Text>
                   )}
                   <Button
@@ -442,14 +584,14 @@ function CompartilhadoCasal() {
                 </Box>
               )}
 
-              {estado.convites.length > 0 && (
+              {convites.length > 0 && (
                 <VStack align="stretch" spacing={2}>
                   <Text color="whiteAlpha.700" fontSize="xs" fontWeight="semibold">
                     Convites pendentes
                   </Text>
-                  {estado.convites.map((convite) => (
+                  {convites.map((convite) => (
                     <Flex
-                      key={convite.id || convite.codigo}
+                      key={convite.id}
                       align="center"
                       justify="space-between"
                       gap={3}
@@ -462,80 +604,109 @@ function CompartilhadoCasal() {
                     >
                       <Text color="whiteAlpha.800" fontSize="sm">
                         {convite.email || "Código sem e-mail"}
-                        {convite.codigo ? (
-                          <Text as="span" color="white" fontFamily="mono" fontWeight="bold">
-                            {" "}· {convite.codigo}
-                          </Text>
-                        ) : null}
                         {formatarExpiracao(convite.expiraEm)
                           ? ` · até ${formatarExpiracao(convite.expiraEm)}`
                           : ""}
                       </Text>
-                      {convite.id && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          color="red.300"
-                          _hover={{ bg: "whiteAlpha.200" }}
-                          borderRadius="lg"
-                          isLoading={acao === `convite-${convite.id}`}
-                          isDisabled={ocupado}
-                          onClick={() => cancelarConvite(convite)}
-                        >
-                          Cancelar
-                        </Button>
-                      )}
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        color="red.300"
+                        _hover={{ bg: "whiteAlpha.200" }}
+                        borderRadius="lg"
+                        isLoading={acao === `convite-${convite.id}`}
+                        isDisabled={ocupado}
+                        onClick={() => cancelarConvite(convite)}
+                      >
+                        Cancelar
+                      </Button>
                     </Flex>
                   ))}
                 </VStack>
               )}
             </VStack>
-          ) : (
+          )}
+
+          {espaco && !souDono && (
             <Text color="whiteAlpha.700" fontSize="sm">
-              Só quem criou o compartilhamento pode convidar outras pessoas.
+              Só quem criou o espaço pode convidar outras pessoas.
             </Text>
           )}
 
-          {!temGrupo && (
-            <>
-              <Divider borderColor="whiteAlpha.200" />
-              <VStack align="stretch" spacing={3}>
-                <Text color="white" fontWeight="semibold" fontSize="sm">
-                  Recebeu um código?
-                </Text>
-                <Flex gap={3} flexDirection={{ base: "column", md: "row" }}>
-                  <Input
-                    {...inputProps}
-                    placeholder="Cole o código de convite"
-                    aria-label="Código de convite recebido"
-                    autoCapitalize="characters"
-                    autoComplete="off"
-                    fontFamily="mono"
-                    value={codigoAceitar}
-                    onChange={(e) => setCodigoAceitar(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === "Enter") aceitar(); }}
-                  />
-                  <Button
-                    size="lg"
-                    bg="white"
-                    color="#14141c"
-                    _hover={{ opacity: 0.9 }}
-                    borderRadius="xl"
-                    px={6}
-                    flexShrink={0}
-                    isLoading={acao === "aceitar"}
-                    loadingText="Aceitando..."
-                    isDisabled={ocupado}
-                    onClick={aceitar}
-                  >
-                    Aceitar convite
-                  </Button>
-                </Flex>
-              </VStack>
-            </>
+          {!espaco && (
+            <VStack align="stretch" spacing={3}>
+              <Text color="white" fontWeight="semibold" fontSize="sm">
+                Criar um espaço compartilhado
+              </Text>
+              <Text color="whiteAlpha.700" fontSize="sm">
+                Crie o espaço do casal e depois convide a outra pessoa por
+                e-mail ou com um código. Você entra como dono.
+              </Text>
+              <Flex gap={3} flexDirection={{ base: "column", md: "row" }}>
+                <Input
+                  {...inputProps}
+                  placeholder="Nome do espaço (ex.: Casal)"
+                  aria-label="Nome do espaço compartilhado"
+                  maxLength={80}
+                  value={nomeEspaco}
+                  onChange={(e) => setNomeEspaco(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") criarEspaco(); }}
+                />
+                <Button
+                  size="lg"
+                  bg="#7c5cff"
+                  color="white"
+                  _hover={{ opacity: 0.9 }}
+                  borderRadius="xl"
+                  px={6}
+                  flexShrink={0}
+                  isLoading={acao === "criar"}
+                  loadingText="Criando..."
+                  isDisabled={ocupado}
+                  onClick={criarEspaco}
+                >
+                  Criar espaço
+                </Button>
+              </Flex>
+            </VStack>
           )}
 
-          {temGrupo && (
+          <Divider borderColor="whiteAlpha.200" />
+          <VStack align="stretch" spacing={3}>
+            <Text color="white" fontWeight="semibold" fontSize="sm">
+              Recebeu um código?
+            </Text>
+            <Flex gap={3} flexDirection={{ base: "column", md: "row" }}>
+              <Input
+                {...inputProps}
+                placeholder="Cole o código de convite"
+                aria-label="Código de convite recebido"
+                autoCapitalize="characters"
+                autoComplete="off"
+                fontFamily="mono"
+                value={codigoAceitar}
+                onChange={(e) => setCodigoAceitar(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") aceitarCodigo(); }}
+              />
+              <Button
+                size="lg"
+                bg="white"
+                color="#14141c"
+                _hover={{ opacity: 0.9 }}
+                borderRadius="xl"
+                px={6}
+                flexShrink={0}
+                isLoading={acao === "aceitar"}
+                loadingText="Aceitando..."
+                isDisabled={ocupado}
+                onClick={aceitarCodigo}
+              >
+                Aceitar convite
+              </Button>
+            </Flex>
+          </VStack>
+
+          {espaco && (
             <Button
               variant="ghost"
               color="red.300"
@@ -547,13 +718,13 @@ function CompartilhadoCasal() {
               isDisabled={ocupado}
               onClick={sair}
             >
-              {souDono ? "Encerrar compartilhamento" : "Sair do compartilhamento"}
+              Sair do espaço
             </Button>
           )}
 
           <Text color="whiteAlpha.600" fontSize="xs">
-            No dashboard e nos relatórios você alterna entre Pessoal,
-            Compartilhado e Tudo. Lançamentos sem a marca de compartilhado
+            No dashboard, nas entradas, saídas, metas e relatórios você
+            alterna entre Pessoal, Compartilhado e Tudo. Registros pessoais
             nunca aparecem para a outra pessoa.
           </Text>
         </>

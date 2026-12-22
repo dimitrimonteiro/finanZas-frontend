@@ -194,7 +194,7 @@ function Dashboard() {
   const ultimoAlvoRef = useRef(null);
   const pendenteRef = useRef(null);
   const toast = useToast();
-  const insightsWidget = useMemo(() => <InsightsResumo key="insights" />, []);
+  const insightsWidget = useMemo(() => <InsightsResumo key="insights" escopo={escopo} />, [escopo]);
   const layoutAtual = editando && rascunho ? rascunho : layout;
 
   const fetchDados = useCallback(async () => {
@@ -500,7 +500,7 @@ function Dashboard() {
   const widgets = {
     lancamento: <LancamentoRapido onLancamentoCriado={fetchDados} />,
     insights: insightsWidget,
-    projecao: (<GlassCard><ProjecaoMeses compacto /></GlassCard>),
+    projecao: (<GlassCard><ProjecaoMeses compacto escopo={escopo} /></GlassCard>),
     alertas: alertasOrcamento.length > 0 ? (<>          <MotionBox variants={itemVariants} mb={8}>
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="stretch" spacing={3}>

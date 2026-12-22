@@ -39,6 +39,10 @@ import { parseLocalDate } from "../utils/dates";
 import { Sk, ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
 import { AddIcon, CheckCircleIcon, CheckIcon, CloseIcon, ExternalLinkIcon, StarIcon, TriangleUpIcon, EditIcon, DeleteIcon } from "@chakra-ui/icons";
+import MarcarCompartilhado from "../components/MarcarCompartilhado";
+import EscopoToggle from "../components/EscopoToggle";
+import { useEscopoCompartilhado } from "../hooks/useEscopoCompartilhado";
+import { ehCompartilhado, espacoIdDoItem, filtrarPorEscopo, normalizarEspacoId } from "../utils/compartilhado";
 
 const MotionBox = motion(Box);
 
@@ -107,6 +111,7 @@ function Metas() {
     valorAtual: "",
     dataLimite: "",
     categoria: "viagem",
+    espacoId: null,
   });
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [metaParaExcluir, setMetaParaExcluir] = useState(null);
@@ -116,20 +121,21 @@ function Metas() {
   const cancelRef = useRef();
   const toast = useToast();
   const { currentUser } = useAuth();
+  const [escopo, setEscopo] = useEscopoCompartilhado(currentUser?.uid);
   const baseUrl = `${API_URL}/metas`;
 
   const fetchMetas = useCallback(async () => {
     if (!currentUser) return;
     try {
       const userId = currentUser.uid;
-      const response = await axios.get(`${baseUrl}?userId=${userId}`);
-      setMetas(response.data);
+      const response = await axios.get(`${baseUrl}?userId=${userId}&escopo=${escopo}`);
+      setMetas(filtrarPorEscopo(response.data, escopo, userId));
       setCarregando(false);
     } catch (error) {
       console.error("Erro ao buscar metas:", error);
       setCarregando(false);
     }
-  }, [currentUser, baseUrl]);
+  }, [currentUser, baseUrl, escopo]);
 
   useEffect(() => {
     fetchMetas();
@@ -178,10 +184,14 @@ function Metas() {
     }
 
     const payload = {
-      ...novaMeta,
+      nomeMeta: novaMeta.nomeMeta,
+      dataLimite: novaMeta.dataLimite,
+      categoria: novaMeta.categoria || "outros",
       userId,
-      valorObjetivo: Number(valorObjetivo), 
+      valorObjetivo: Number(valorObjetivo),
       valorAtual: Number(valorAtual) || 0,
+      // PUT reenvia o espacoId: null = pessoal, id = espaço compartilhado.
+      espacoId: normalizarEspacoId(novaMeta.espacoId),
     };
 
     try {
@@ -203,7 +213,7 @@ function Metas() {
         });
       }
 
-      setNovaMeta({ nomeMeta: "", valorObjetivo: "", valorAtual: "", dataLimite: "", categoria: "viagem" });
+      setNovaMeta({ nomeMeta: "", valorObjetivo: "", valorAtual: "", dataLimite: "", categoria: "viagem", espacoId: null });
       setMostrarFormulario(false);
       setMetaParaEditar(null);
       fetchMetas();
@@ -220,9 +230,12 @@ function Metas() {
 
   const iniciarEdicao = (meta) => {
     setNovaMeta({
-      ...meta,
+      nomeMeta: meta.nomeMeta || "",
       valorObjetivo: Number(meta.valorObjetivo),
       valorAtual: Number(meta.valorAtual),
+      dataLimite: meta.dataLimite || "",
+      categoria: meta.categoria || "outros",
+      espacoId: espacoIdDoItem(meta),
     });
     setMetaParaEditar(meta);
     setMostrarFormulario(true);
@@ -296,12 +309,13 @@ function Metas() {
             <Text color="whiteAlpha.700" fontSize={{ base: "sm", md: "md" }}>
               Estabeleça e alcance seus objetivos
             </Text>
+            <EscopoToggle escopo={escopo} onChange={setEscopo} />
           </VStack>
 
           <Button
             onClick={() => {
               setMostrarFormulario(!mostrarFormulario);
-              setNovaMeta({ nomeMeta: "", valorObjetivo: "", valorAtual: "", dataLimite: "", categoria: "viagem" });
+              setNovaMeta({ nomeMeta: "", valorObjetivo: "", valorAtual: "", dataLimite: "", categoria: "viagem", espacoId: null });
               setMetaParaEditar(null);
             }}
             size="lg"
@@ -505,6 +519,11 @@ function Metas() {
                   />
                 </FormControl>
 
+                <MarcarCompartilhado
+                  espacoId={novaMeta.espacoId}
+                  onChange={(espacoId) => setNovaMeta({ ...novaMeta, espacoId })}
+                />
+
                 <Button
                   onClick={adicionarMeta}
                   size="lg"
@@ -600,6 +619,11 @@ function Metas() {
                             </Badge>
                             <Text fontSize="xs" color="whiteAlpha.700">até {formatDate(meta.dataLimite)}
                             </Text>
+                            {ehCompartilhado(meta) && (
+                              <Badge bg="#7c5cff" color="white" px={2} py={1} borderRadius="md" fontSize="xs">
+                                Compartilhado
+                              </Badge>
+                            )}
                             {diasRestantes > 0 && (
                               <Badge
                                 colorScheme={diasRestantes < 30 ? "red" : diasRestantes < 90 ? "yellow" : "green"}
