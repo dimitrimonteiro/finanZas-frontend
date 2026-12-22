@@ -23,6 +23,7 @@ import axios from "axios";
 import { hojeISO } from "../utils/dates";
 import WhatsappVinculo from "../components/WhatsappVinculo";
 import InformacoesConta from "../components/InformacoesConta";
+import ImportarExtrato from "../components/ImportarExtrato";
 import { API_URL, WHATSAPP_URL } from "../config";
 import { ArrowUpIcon, AttachmentIcon, ChatIcon, DownloadIcon, LockIcon } from "@chakra-ui/icons";
 import {
@@ -382,6 +383,7 @@ function Configuracoes() {
                 </Box>
               </SimpleGrid>
 
+              <ImportarExtrato />
               <Text fontSize="xs" color="whiteAlpha.700">
                 Formato do CSV (uma linha por lançamento):
               </Text>
