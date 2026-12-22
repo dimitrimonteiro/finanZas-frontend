@@ -26,6 +26,7 @@ import CompartilhadoCasal from "../components/CompartilhadoCasal";
 import InformacoesConta from "../components/InformacoesConta";
 import ImportarExtrato from "../components/ImportarExtrato";
 import PreferenciasAlertas from "../components/PreferenciasAlertas";
+import AssinaturaPro from "../components/AssinaturaPro";
 import { API_URL, WHATSAPP_URL } from "../config";
 import { ArrowUpIcon, AttachmentIcon, BellIcon, ChatIcon, DownloadIcon, InfoIcon, LockIcon } from "@chakra-ui/icons";
 import {
@@ -281,6 +282,14 @@ function Configuracoes() {
                   </HStack>
                 </VStack>
               </Flex>
+            </GlassCard>
+          </MotionBox>
+        )}
+
+        {currentUser && (
+          <MotionBox variants={itemVariants} mb={6}>
+            <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
+              <AssinaturaPro />
             </GlassCard>
           </MotionBox>
         )}

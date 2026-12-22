@@ -61,6 +61,7 @@ const Metas = lazy(() => import('./pages/Metas'));
 const Recorrentes = lazy(() => import('./pages/Recorrentes'));
 const Orcamentos = lazy(() => import('./pages/Orcamentos'));
 const Cartoes = lazy(() => import('./pages/Cartoes'));
+const Assinatura = lazy(() => import('./pages/Assinatura'));
 
 const MotionBox = motion(Box);
 const MotionFlex = motion(Flex);
@@ -77,6 +78,7 @@ const menuItems = [
 ];
 
 const configItem = { name: 'Configurações', path: '/configuracoes', Icon: SettingsIcon };
+const assinaturaItem = { name: 'Assinatura', path: '/assinatura', Icon: StarIcon };
 
 function RotaPublica({ children }) {
   const { currentUser } = useAuth();
@@ -127,7 +129,8 @@ function Navigation() {
   };
 
  const currentPath = menuItems.find(item => item.path === location.pathname)
-    || (location.pathname === configItem.path ? configItem : undefined);
+    || (location.pathname === configItem.path ? configItem
+      : location.pathname === assinaturaItem.path ? assinaturaItem : undefined);
 
   return (
     <MotionBox
@@ -216,6 +219,14 @@ function Navigation() {
                 />
               </MenuButton>
               <MenuList bg="#2D2D2D" borderColor="whiteAlpha.200">
+                <MenuItem
+                  icon={<StarIcon aria-hidden="true" />}
+                  bg="#2D2D2D"
+                  _hover={{ bg: 'whiteAlpha.200' }}
+                  onClick={() => navigate('/assinatura')}
+                >
+                  Assinar Pro
+                </MenuItem>
                <MenuItem 
                   icon={<SettingsIcon aria-hidden="true" />}
                   bg="#2D2D2D" 
@@ -291,6 +302,16 @@ function Navigation() {
                         _hover={{ bg: 'whiteAlpha.200' }}
                       >
                         Configurações
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        color="whiteAlpha.700"
+                        leftIcon={<StarIcon aria-hidden="true" />}
+                        onClick={() => { navigate('/assinatura'); onClose(); }}
+                        _hover={{ bg: 'whiteAlpha.200' }}
+                      >
+                        Assinar Pro
                       </Button>
                     </VStack>
 
@@ -391,6 +412,7 @@ function Shell() {
               <Route path="/cartoes" element={<Cartoes />} />
               <Route path="/relatorios" element={<Relatorios />} />
               <Route path="/configuracoes" element={<Configuracoes />} />
+              <Route path="/assinatura" element={<Assinatura />} />
             </Route>
             <Route path="*" element={<RotaDesconhecida />} />
           </Routes>
