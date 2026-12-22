@@ -138,6 +138,11 @@ function Dashboard() {
   const [confirmandoRestaurar, setConfirmandoRestaurar] = useState(false);
   const [previewPadrao, setPreviewPadrao] = useState(false);
   const cancelarRestaurarRef = useRef(null);
+  const [arrasto, setArrasto] = useState(null); // {id,left,top,width,height,dx,dy,soltando}
+  const arrastoRef = useRef(null);
+  const cloneRef = useRef(null);
+  const widgetRefs = useRef({});
+  const ultimoAlvoRef = useRef(null);
   const toast = useToast();
   const layoutAtual = editando && rascunho ? rascunho : layout;
 
@@ -272,11 +277,64 @@ function Dashboard() {
       : { title: "Layout salvo neste aparelho", description: "Não consegui sincronizar agora; ele fica guardado aqui.", status: "warning", duration: 4000, isClosable: true, position: "bottom-right" });
   };
   const atualizarRascunho = (fn) => setRascunho((atual) => fn(atual || layout));
-  const arrastarSobre = (e, id) => {
-    if (!editando) return;
-    const alvo = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("[data-widget-id]");
-    const alvoId = alvo?.getAttribute("data-widget-id");
-    if (alvoId && alvoId !== id) atualizarRascunho((atual) => mover(atual, id, alvoId));
+
+  // Drag estilo iPhone: clone segue o pointer, original vira placeholder e os
+  // demais widgets animam (FLIP via framer-motion `layout`) abrindo espaço.
+  const iniciarArrasto = (e, id) => {
+    if (!editando || e.button > 0) return;
+    if (e.target.closest("button") && !e.target.closest("[data-drag-handle]")) return;
+    const el = widgetRefs.current[id];
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    e.preventDefault();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    const dados = { id, left: rect.left, top: rect.top, width: rect.width, height: rect.height,
+      inicioX: e.clientX, inicioY: e.clientY, dx: 0, dy: 0, soltando: false };
+    arrastoRef.current = dados;
+    ultimoAlvoRef.current = null;
+    setArrasto(dados);
+  };
+  const moverArrasto = (e) => {
+    const dados = arrastoRef.current;
+    if (!dados || dados.soltando) return;
+    dados.dx = e.clientX - dados.inicioX;
+    dados.dy = e.clientY - dados.inicioY;
+    if (cloneRef.current) {
+      cloneRef.current.style.transform = `translate(${dados.dx}px, ${dados.dy}px) scale(1.03) rotate(0.6deg)`;
+    }
+    // Auto-scroll perto das bordas, como na tela inicial do iPhone.
+    if (e.clientY < 90) window.scrollBy(0, -14);
+    else if (e.clientY > window.innerHeight - 90) window.scrollBy(0, 14);
+    // Alvo: widget sob o pointer; só troca ao cruzar o centro dele (sem tremer).
+    const ordem = (rascunho || layout).map((i) => i.id);
+    const meuIndice = ordem.indexOf(dados.id);
+    for (const [alvoId, el] of Object.entries(widgetRefs.current)) {
+      if (!el || alvoId === dados.id) continue;
+      const r = el.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) continue;
+      const alvoIndice = ordem.indexOf(alvoId);
+      const mesmaLinha = Math.abs((r.top + r.height / 2) - (dados.top + dados.dy + dados.height / 2)) < r.height / 2;
+      const cruzou = mesmaLinha
+        ? (meuIndice < alvoIndice ? e.clientX > r.left + r.width / 2 : e.clientX < r.left + r.width / 2)
+        : (meuIndice < alvoIndice ? e.clientY > r.top + r.height / 2 : e.clientY < r.top + r.height / 2);
+      if (cruzou && ultimoAlvoRef.current !== alvoId) {
+        ultimoAlvoRef.current = alvoId;
+        atualizarRascunho((atual) => mover(atual, dados.id, alvoId));
+      }
+      break;
+    }
+  };
+  const soltarArrasto = () => {
+    const dados = arrastoRef.current;
+    if (!dados || dados.soltando) return;
+    dados.soltando = true;
+    // Anima o clone até o placeholder e só então fixa no grid.
+    const destino = widgetRefs.current[dados.id]?.getBoundingClientRect();
+    if (cloneRef.current && destino) {
+      cloneRef.current.style.transition = "transform 0.22s cubic-bezier(0.2, 0.9, 0.25, 1.15)";
+      cloneRef.current.style.transform = `translate(${destino.left - dados.left}px, ${destino.top - dados.top}px) scale(1) rotate(0deg)`;
+    }
+    setTimeout(() => { arrastoRef.current = null; setArrasto(null); }, 230);
   };
   
   const totalEntradas = dadosMesAtual.entradas;
@@ -817,21 +875,31 @@ function Dashboard() {
 
       <Box display="grid" gridTemplateColumns={{ base: "repeat(1, minmax(0,1fr))", md: "repeat(12, minmax(0,1fr))" }} gap={6} alignItems="stretch" gridAutoFlow={{ base: "row", md: "dense" }}>
         {layoutAtual.filter((item) => item.visible || editando).map((item, index) => (
-          <Box
+          <MotionBox
             key={item.id}
+            ref={(el) => { widgetRefs.current[item.id] = el; }}
             data-widget-id={item.id}
+            layout={!arrasto || arrasto.id !== item.id}
+            transition={{ type: "spring", stiffness: 520, damping: 42, mass: 0.9 }}
             gridColumn={{ base: "span 1", md: `span ${spanDoWidget(item.id, item.size)}` }}
-            opacity={1}
             position="relative"
-            sx={editando ? { animation: "finanzasWiggle 0.28s ease-in-out infinite alternate", "@keyframes finanzasWiggle": { from: { transform: "rotate(-0.35deg)" }, to: { transform: "rotate(0.35deg)" } } } : undefined}
+            touchAction={editando ? "none" : "auto"}
+            userSelect={editando ? "none" : "auto"}
+            cursor={editando ? "grab" : "auto"}
+            onPointerDown={(e) => iniciarArrasto(e, item.id)}
+            onPointerMove={moverArrasto}
+            onPointerUp={soltarArrasto}
+            onPointerCancel={soltarArrasto}
           >
+          {arrasto?.id === item.id ? (
+            <Box h={`${arrasto.height}px`} borderRadius="2xl" border="2px dashed" borderColor="purple.300" bg="rgba(124,92,255,0.10)" />
+          ) : (<>
+
             {editando && (
               <Flex mb={2} gap={1} px={2} py={1} align="center" justify="space-between" bg="rgba(15,15,22,0.9)" borderRadius="full" border="1px solid" borderColor="whiteAlpha.300">
                 <Text color="white" fontSize="xs" fontWeight="semibold" noOfLines={1} pl={2}>{labelWidget(item.id)}{item.visible ? "" : " · oculto"}</Text>
                 <Flex gap={1} align="center">
-                <IconButton aria-label={`Arrastar ${labelWidget(item.id)}`} title="Arrastar" icon={<DragHandleIcon />} size="xs" variant="ghost" color="white" cursor="grab" touchAction="none"
-                  onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
-                  onPointerMove={(e) => { if (e.buttons) arrastarSobre(e, item.id); }} />
+                <IconButton data-drag-handle="true" aria-label={`Arrastar ${labelWidget(item.id)}`} title="Arrastar" icon={<DragHandleIcon />} size="xs" variant="ghost" color="white" cursor="grab" touchAction="none" />
                 <IconButton aria-label={`Mover ${labelWidget(item.id)} para cima`} icon={<ChevronUpIcon />} size="xs" variant="ghost" color="white" isDisabled={index === 0}
                   onClick={() => atualizarRascunho((atual) => mover(atual, item.id, atual[Math.max(0, atual.findIndex((i) => i.id === item.id) - 1)].id))} />
                 <IconButton aria-label={`Mover ${labelWidget(item.id)} para baixo`} icon={<ChevronDownIcon />} size="xs" variant="ghost" color="white"
@@ -852,12 +920,24 @@ function Dashboard() {
                 <Text color="whiteAlpha.700" fontSize="sm">Oculto no dashboard — toque no olho acima para mostrar de novo.</Text>
               </Flex>
             ) : (
-              <Box h="100%" pointerEvents={editando ? "none" : "auto"}>{widgets[item.id]}</Box>
+              <Box h="100%" pointerEvents={editando ? "none" : "auto"}
+                sx={editando ? { animation: "finanzasWiggle 0.28s ease-in-out infinite alternate", "@keyframes finanzasWiggle": { from: { transform: "rotate(-0.35deg)" }, to: { transform: "rotate(0.35deg)" } } } : undefined}>
+                {widgets[item.id]}
+              </Box>
             )}
-          </Box>
+          </>)}
+          </MotionBox>
         ))}
       </Box>
-<AlertDialog isOpen={confirmandoRestaurar} leastDestructiveRef={cancelarRestaurarRef} onClose={() => setConfirmandoRestaurar(false)} isCentered>
+{arrasto && (
+        <Box ref={cloneRef} position="fixed" left={`${arrasto.left}px`} top={`${arrasto.top}px`}
+          w={`${arrasto.width}px`} h={`${arrasto.height}px`} zIndex={1000} pointerEvents="none"
+          borderRadius="2xl" boxShadow="0 24px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(124,92,255,0.45)"
+          style={{ transform: `translate(${arrasto.dx}px, ${arrasto.dy}px) scale(1.03) rotate(0.6deg)`, willChange: "transform" }}>
+          <Box h="100%" overflow="hidden" borderRadius="2xl" bg="#101018">{widgets[arrasto.id]}</Box>
+        </Box>
+      )}
+      <AlertDialog isOpen={confirmandoRestaurar} leastDestructiveRef={cancelarRestaurarRef} onClose={() => setConfirmandoRestaurar(false)} isCentered>
         <AlertDialogOverlay backdropFilter="blur(10px)">
           <AlertDialogContent bg="#14141c" border="1px solid" borderColor="whiteAlpha.300" borderRadius="2xl" mx={4}>
             <AlertDialogHeader color="white" fontSize="lg" fontWeight="bold">Restaurar o layout padrão?</AlertDialogHeader>
