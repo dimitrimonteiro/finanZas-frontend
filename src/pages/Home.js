@@ -141,6 +141,7 @@ function Dashboard() {
   const [arrasto, setArrasto] = useState(null); // {id,left,top,width,height,dx,dy,soltando}
   const arrastoRef = useRef(null);
   const cloneRef = useRef(null);
+  const placeholderRef = useRef(null);
   const widgetRefs = useRef({});
   const ultimoAlvoRef = useRef(null);
   const pendenteRef = useRef(null);
@@ -300,9 +301,11 @@ function Dashboard() {
     if (e.target.closest("button") && !e.target.closest("[data-drag-handle]")) return;
     const el = widgetRefs.current[id];
     if (!el) return;
+    const mobile = window.innerWidth < 768;
+    if (mobile && !e.target.closest("[data-drag-handle]")) return;
     const ativar = () => {
       const rect = el.getBoundingClientRect();
-      const dados = { id, left: rect.left, top: rect.top, width: rect.width, height: rect.height, html: el.innerHTML,
+      const dados = { id, mobile, left: rect.left, top: rect.top, width: rect.width, height: rect.height, html: mobile ? null : el.innerHTML,
         inicioX: e.clientX, inicioY: e.clientY, dx: 0, dy: 0, soltando: false };
       arrastoRef.current = dados;
       ultimoAlvoRef.current = null;
@@ -322,7 +325,10 @@ function Dashboard() {
     e.preventDefault();
     dados.dx = e.clientX - dados.inicioX;
     dados.dy = e.clientY - dados.inicioY;
-    if (cloneRef.current) {
+    if (dados.mobile) {
+      const el = widgetRefs.current[dados.id];
+      if (el) el.style.transform = `translateY(${dados.dy}px) scale(1.02)`;
+    } else if (cloneRef.current) {
       cloneRef.current.style.transform = `translate(${dados.dx}px, ${dados.dy}px) scale(1.03) rotate(0.6deg)`;
     }
     // Auto-scroll perto das bordas, como na tela inicial do iPhone.
@@ -353,6 +359,16 @@ function Dashboard() {
     const dados = arrastoRef.current;
     if (!dados || dados.soltando) return;
     dados.soltando = true;
+    if (dados.mobile) {
+      const el = widgetRefs.current[dados.id];
+      const destino = placeholderRef.current?.getBoundingClientRect();
+      if (el && destino) {
+        el.style.transition = "transform 0.18s ease-out";
+        el.style.transform = `translateY(${destino.top - dados.top}px) scale(1)`;
+      }
+      setTimeout(() => { arrastoRef.current = null; setArrasto(null); }, 190);
+      return;
+    }
     // Anima o clone até o placeholder e só então fixa no grid.
     const destino = widgetRefs.current[dados.id]?.getBoundingClientRect();
     if (cloneRef.current && destino) {
@@ -900,15 +916,24 @@ function Dashboard() {
 
       <Box display="grid" gridTemplateColumns={{ base: "repeat(1, minmax(0,1fr))", md: "repeat(12, minmax(0,1fr))" }} gap={6} alignItems="stretch" gridAutoFlow={{ base: "row", md: "dense" }}>
         {layoutAtual.filter((item) => item.visible || editando).map((item, index) => (
+          <React.Fragment key={item.id}>
+          {arrasto?.mobile && arrasto.id === item.id && (
+            <Box ref={placeholderRef} h={`${arrasto.height}px`} borderRadius="2xl" border="2px dashed" borderColor="purple.300" bg="rgba(124,92,255,0.10)" />
+          )}
           <MotionBox
             key={item.id}
             ref={(el) => { widgetRefs.current[item.id] = el; }}
             data-widget-id={item.id}
-            layout={!arrasto || arrasto.id !== item.id}
+            layout={!(arrasto?.mobile) && (!arrasto || arrasto.id !== item.id)}
             transition={{ type: "spring", stiffness: 520, damping: 42, mass: 0.9 }}
             gridColumn={{ base: "span 1", md: `span ${spanDoWidget(item.id, item.size)}` }}
-            position="relative"
-            touchAction={editando ? "none" : "auto"}
+            position={arrasto?.mobile && arrasto.id === item.id ? "fixed" : "relative"}
+            left={arrasto?.mobile && arrasto.id === item.id ? `${arrasto.left}px` : undefined}
+            top={arrasto?.mobile && arrasto.id === item.id ? `${arrasto.top}px` : undefined}
+            width={arrasto?.mobile && arrasto.id === item.id ? `${arrasto.width}px` : undefined}
+            zIndex={arrasto?.mobile && arrasto.id === item.id ? 1000 : undefined}
+            boxShadow={arrasto?.mobile && arrasto.id === item.id ? "0 24px 60px rgba(0,0,0,0.55)" : undefined}
+            touchAction={editando ? { base: "pan-y", md: "none" } : "auto"}
             userSelect={editando ? "none" : "auto"}
             cursor={editando ? "grab" : "auto"}
             onPointerDown={(e) => iniciarArrasto(e, item.id)}
@@ -916,7 +941,7 @@ function Dashboard() {
             onPointerUp={soltarArrasto}
             onPointerCancel={soltarArrasto}
           >
-          {arrasto?.id === item.id ? (
+          {arrasto?.id === item.id && !arrasto.mobile ? (
             <Box h={`${arrasto.height}px`} borderRadius="2xl" border="2px dashed" borderColor="purple.300" bg="rgba(124,92,255,0.10)" />
           ) : (<>
 
@@ -946,15 +971,16 @@ function Dashboard() {
               </Flex>
             ) : (
               <Box h="100%" pointerEvents={editando ? "none" : "auto"}
-                sx={editando ? { animation: "finanzasWiggle 0.28s ease-in-out infinite alternate", "@keyframes finanzasWiggle": { from: { transform: "rotate(-0.35deg)" }, to: { transform: "rotate(0.35deg)" } } } : undefined}>
+                sx={editando && arrasto?.id !== item.id ? { animation: "finanzasWiggle 0.28s ease-in-out infinite alternate", "@keyframes finanzasWiggle": { from: { transform: "rotate(-0.35deg)" }, to: { transform: "rotate(0.35deg)" } } } : undefined}>
                 {widgets[item.id]}
               </Box>
             )}
           </>)}
           </MotionBox>
+          </React.Fragment>
         ))}
       </Box>
-{arrasto && (
+{arrasto && !arrasto.mobile && (
         <Box ref={cloneRef} position="fixed" left={`${arrasto.left}px`} top={`${arrasto.top}px`}
           w={`${arrasto.width}px`} h={`${arrasto.height}px`} zIndex={1000} pointerEvents="none"
           borderRadius="2xl" boxShadow="0 24px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(124,92,255,0.45)"
