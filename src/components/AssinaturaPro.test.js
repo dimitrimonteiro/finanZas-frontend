@@ -116,3 +116,11 @@ it("backend sem assinatura (erro no GET): não trava, mostra planos", async () =
   expect(await screen.findByText(/não conseguimos confirmar o status/i)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /assinar anual/i })).toBeInTheDocument();
 });
+
+it("pro vitalício: mostra para sempre, sem assinar nem cancelar", async () => {
+  axios.get.mockResolvedValue({ data: { plano: "PRO", planoEfetivo: "PRO", vitalicio: true, proLiberado: true } });
+  render(<AssinaturaPro />);
+  expect(await screen.findByText(/pro vitalício/i)).toBeInTheDocument();
+  expect(screen.getByText(/gratuito para sempre, sem cobrança/i)).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /assinar|cancelar/i })).not.toBeInTheDocument();
+});

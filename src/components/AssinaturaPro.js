@@ -125,8 +125,9 @@ export default function AssinaturaPro() {
           <HStack color="whiteAlpha.700"><Spinner size="sm" /><Text fontSize="sm">Carregando plano…</Text></HStack>
         ) : assinatura.pro ? (
           <Badge colorScheme="purple" px={3} py={1} borderRadius="full">
-            Pro {assinatura.periodo ? PERIODOS[assinatura.periodo].rotulo.toLowerCase() : ""}
-            {assinatura.cancelada ? " · cancelado" : " · ativo"}
+            {assinatura.vitalicio
+              ? "Pro vitalício"
+              : `Pro ${assinatura.periodo ? PERIODOS[assinatura.periodo].rotulo.toLowerCase() : ""}${assinatura.cancelada ? " · cancelado" : " · ativo"}`}
           </Badge>
         ) : (
           <Badge bg="whiteAlpha.200" color="white" px={3} py={1} borderRadius="full">
@@ -148,11 +149,13 @@ export default function AssinaturaPro() {
       {assinatura?.pro ? (
         <VStack align="stretch" spacing={3}>
           <Text color="whiteAlpha.800" fontSize="sm">
-            {assinatura.cancelada
+            {assinatura.vitalicio
+              ? "Você já tinha acesso antes do lançamento, então seu Pro é vitalício: gratuito para sempre, sem cobrança e sem renovação. Obrigado por estar desde o começo."
+              : assinatura.cancelada
               ? `Seu Pro foi cancelado e continua ativo${renovaEm ? ` até ${renovaEm}` : " até o fim do período já pago"}. Depois disso você volta ao plano Grátis, sem perder seus dados.`
               : `Você é Pro${assinatura.periodo ? ` (${PERIODOS[assinatura.periodo].rotulo.toLowerCase()})` : ""}${renovaEm ? `, com renovação em ${renovaEm}` : ""}. Obrigado por apoiar o FinanZas.`}
           </Text>
-          {!assinatura.cancelada && (
+          {!assinatura.cancelada && !assinatura.vitalicio && (
             <Button
               alignSelf="flex-start"
               size="sm"

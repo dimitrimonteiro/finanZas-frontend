@@ -77,3 +77,10 @@ describe("gating efetivo", () => {
     expect(normalizarAssinatura({ plano: "GRATIS", planoEfetivo: "GRATIS", proLiberado: false }).pro).toBe(false);
   });
 });
+
+describe("pro vitalício", () => {
+  it("vitalicio é pro para sempre, sem período/renovação/cancelamento", () => {
+    const a = normalizarAssinatura({ plano: "PRO", planoEfetivo: "PRO", vitalicio: true, periodo: "MENSAL", fimPeriodoAtual: "2027-02-01" });
+    expect(a).toEqual(expect.objectContaining({ pro: true, vitalicio: true, periodo: null, renovaEm: null, cancelada: false }));
+  });
+});

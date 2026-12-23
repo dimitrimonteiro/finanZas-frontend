@@ -42,7 +42,7 @@ const STATUS_PRO_ATIVO = ["ativa", "ativo", "active", "trialing", "em_dia", "pag
 // nome de campo do backend. Sem resposta válida, assume Grátis.
 export function normalizarAssinatura(dados) {
   if (!dados || typeof dados !== "object") {
-    return { plano: "gratis", pro: false, status: null, periodo: null, renovaEm: null, cancelada: false };
+    return { plano: "gratis", pro: false, vitalicio: false, status: null, periodo: null, renovaEm: null, cancelada: false };
   }
   const planoBruto = String(
     dados.planoEfetivo || dados.plano || dados.plan || dados.tipo || ""
@@ -51,7 +51,10 @@ export function normalizarAssinatura(dados) {
   const cancelada =
     status === "cancelada" || status === "cancelado" || status === "canceled" ||
     status === "cancelled" || dados.cancelada === true || dados.cancelAtPeriodEnd === true;
+  const vitalicio =
+    dados.vitalicio === true || dados.vitalício === true || dados.lifetime === true;
   const pro =
+    vitalicio ||
     dados.proLiberado === true ||
     (planoBruto === "pro" &&
       (status === null || STATUS_PRO_ATIVO.includes(status) || cancelada));
@@ -64,14 +67,15 @@ export function normalizarAssinatura(dados) {
         : null;
   const renovaEm =
     dados.renovaEm || dados.proximoVencimento || dados.proximaCobranca ||
-    dados.expiraEm || dados.validoAte || dados.currentPeriodEnd || null;
+    dados.expiraEm || dados.validoAte || dados.currentPeriodEnd || dados.fimPeriodoAtual || null;
   return {
     plano: pro ? "pro" : "gratis",
     pro,
-    status,
-    periodo,
-    renovaEm,
-    cancelada,
+    vitalicio,
+    status: vitalicio ? "ativa" : status,
+    periodo: vitalicio ? null : periodo,
+    renovaEm: vitalicio ? null : renovaEm,
+    cancelada: vitalicio ? false : cancelada,
   };
 }
 
