@@ -52,7 +52,8 @@ import ProjecaoMeses from "../components/ProjecaoMeses";
 import { processarDadosMensais } from "../utils/mensal";
 import { AddIcon, ArrowDownIcon, ArrowUpIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, DragHandleIcon, EditIcon, EmailIcon, MinusIcon, RepeatIcon, StarIcon, TimeIcon, TriangleUpIcon, ViewIcon, ViewOffIcon, WarningIcon } from "@chakra-ui/icons";
 import { WIDGETS, layoutPadrao, mover, normalizarLayout, spanDoWidget } from "../utils/dashboardLayout";
-import { PASSOS_ONBOARDING, chaveOnboarding, deveMostrarOnboarding } from "../utils/onboarding";
+import { chaveOnboarding, chaveProgressoOnboarding, deveMostrarOnboarding } from "../utils/onboarding";
+import OnboardingGuiado from "../components/OnboardingGuiado";
 import EscopoToggle from "../components/EscopoToggle";
 import { usePlano } from "../auth/PlanoContext";
 import { useEscopoCompartilhado } from "../hooks/useEscopoCompartilhado";
@@ -121,47 +122,6 @@ const formatPercentual = (percentual, aumentoBom = true) => {
   );
 };
 
-// Guia de primeiros passos: só no dashboard vazio e dispensável de vez
-// (a dispensa fica no localStorage, por usuário).
-function Onboarding({ onDispensar }) {
-  return (
-    <GlassCard mb={8} whileHover={{ y: 0 }}>
-      <Flex justify="space-between" align="start" gap={3} flexWrap="wrap" mb={1}>
-        <Heading size="md" color="white">Primeiros passos</Heading>
-        <Button size="sm" variant="ghost" color="whiteAlpha.800" leftIcon={<CloseIcon boxSize={3} />}
-          _hover={{ bg: "whiteAlpha.200" }} onClick={onDispensar}>
-          Dispensar
-        </Button>
-      </Flex>
-      <Text color="whiteAlpha.700" fontSize="sm" mb={5}>
-        Seu dashboard ainda está vazio. Comece por onde preferir — este guia
-        some sozinho quando houver lançamentos.
-      </Text>
-      <SimpleGrid columns={{ base: 1, md: 2, xl: 4 }} spacing={4}>
-        {PASSOS_ONBOARDING.map((passo, i) => (
-          <VStack key={passo.titulo} align="start" spacing={2} p={4} bg="rgba(255,255,255,0.03)"
-            border="1px solid" borderColor="whiteAlpha.100" borderRadius="xl" h="100%">
-            <Flex w={7} h={7} borderRadius="full" bg="rgba(124,92,255,0.25)" color="white"
-              align="center" justify="center" fontSize="sm" fontWeight="bold" aria-hidden="true">
-              {i + 1}
-            </Flex>
-            <Text color="white" fontWeight="semibold">{passo.titulo}</Text>
-            <Text color="whiteAlpha.700" fontSize="sm" flex={1}>{passo.texto}</Text>
-            <HStack spacing={2} flexWrap="wrap">
-              {passo.links.map((link) => (
-                <Button key={link.rota} as={RouterLink} to={link.rota} size="sm" variant="outline"
-                  color="white" borderColor="whiteAlpha.400" _hover={{ bg: "whiteAlpha.200" }}>
-                  {link.rotulo}
-                </Button>
-              ))}
-            </HStack>
-          </VStack>
-        ))}
-      </SimpleGrid>
-    </GlassCard>
-  );
-}
-
 function Dashboard() {
   const [carregando, setCarregando] = useState(true);
   const [erroCarregar, setErroCarregar] = useState(false);
@@ -181,6 +141,7 @@ function Dashboard() {
 
    const [alertasOrcamento, setAlertasOrcamento] = useState([]);
   const [onboardingDispensado, setOnboardingDispensado] = useState(false);
+  const [onboardingIniciado, setOnboardingIniciado] = useState(false);
   const [layout, setLayout] = useState(layoutPadrao);
   const [editando, setEditando] = useState(false);
   const [rascunho, setRascunho] = useState(null);
@@ -315,6 +276,7 @@ function Dashboard() {
     if (!currentUser) return;
     try {
       setOnboardingDispensado(localStorage.getItem(chaveOnboarding(currentUser.uid)) === "1");
+      setOnboardingIniciado(!!localStorage.getItem(chaveProgressoOnboarding(currentUser.uid)));
     } catch (e) { /* sem storage: o guia só some quando houver dados */ }
   }, [currentUser]);
 
@@ -982,8 +944,9 @@ function Dashboard() {
         </Flex>
       </MotionBox>
 
-      {!editando && escopo !== "compartilhado" && deveMostrarOnboarding({ entradas, saidas, dispensado: onboardingDispensado }) && (
-        <Onboarding onDispensar={dispensarOnboarding} />
+      {!editando && escopo !== "compartilhado" && deveMostrarOnboarding({ entradas, saidas, dispensado: onboardingDispensado, iniciado: onboardingIniciado }) && (
+        <OnboardingGuiado uid={currentUser?.uid} pro={pro} irParaAssinatura={irParaAssinatura}
+          onDispensar={dispensarOnboarding} onDadosMudaram={() => { setOnboardingIniciado(true); fetchDados(); }} />
       )}
 
       {editando && (
