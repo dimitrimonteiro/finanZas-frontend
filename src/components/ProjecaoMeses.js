@@ -11,13 +11,14 @@ const rotuloMes = (mes) => {
     .format(new Date(ano, m - 1, 1)).replace(/\.$/, "").replace(" de ", "/");
 };
 
-export default function ProjecaoMeses({ compacto = false }) {
+export default function ProjecaoMeses({ compacto = false, escopo = "tudo" }) {
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState(false);
   useEffect(() => {
-    axios.get(`${API_URL}/insights/projecao`, { params: { meses: 6 } })
+    setErro(false);
+    axios.get(`${API_URL}/insights/projecao`, { params: { meses: 6, escopo } })
       .then(({ data }) => setDados(data)).catch(() => setErro(true));
-  }, []);
+  }, [escopo]);
   if (erro) return <Text color="whiteAlpha.700" fontSize="sm">Projeção indisponível agora.</Text>;
   if (!dados) return <HStack color="whiteAlpha.700"><Spinner size="sm" /><Text fontSize="sm">Calculando projeção...</Text></HStack>;
   const grafico = dados.meses.map((m) => ({

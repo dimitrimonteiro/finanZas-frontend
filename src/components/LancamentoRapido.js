@@ -15,6 +15,7 @@ import { API_URL } from "../config";
 import { formatCurrency, mensagemErroApi, normalizeDraft } from "../utils/insights";
 import { categoriaDe } from "../utils/categoriasSaida";
 import { formatDateBR } from "../utils/dates";
+import MarcarCompartilhado from "./MarcarCompartilhado";
 
 // Lançamento rápido em linguagem natural: o usuário digita
 // "gastei 50 no mercado", o backend devolve um rascunho interpretado
@@ -24,6 +25,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
   const [rascunho, setRascunho] = useState(null);
   const [interpretando, setInterpretando] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
+  const [espacoId, setEspacoId] = useState(null);
   const toast = useToast();
 
   const interpretar = async () => {
@@ -35,6 +37,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
       const { data } = await axios.post(`${API_URL}/lancamentos/rapido`, {
         text,
         confirm: false,
+        espacoId,
       });
       const draft = normalizeDraft(data);
       if (!draft || draft.valor === null) {
@@ -70,6 +73,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
       await axios.post(`${API_URL}/lancamentos/rapido`, {
         text: texto.trim(),
         confirm: true,
+        espacoId,
       });
       toast({
         title: "Lançamento registrado!",
@@ -80,6 +84,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
       });
       setTexto("");
       setRascunho(null);
+      setEspacoId(null);
       if (onLancamentoCriado) onLancamentoCriado();
     } catch (error) {
       console.error("Erro ao confirmar lançamento rápido:", error);
@@ -175,6 +180,7 @@ function LancamentoRapido({ onLancamentoCriado }) {
                 {cfg ? cfg.label : "Sem categoria"}
                 {rascunho.data ? ` · ${formatDateBR(rascunho.data)}` : ""}
               </Text>
+              <MarcarCompartilhado espacoId={espacoId} onChange={setEspacoId} />
               <HStack spacing={3}>
                 <Button
                   onClick={confirmar}

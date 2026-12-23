@@ -37,6 +37,28 @@ for the whole ecosystem.
   transactions from Settings (`GET /api/export/transacoes.csv`,
   `POST /api/import/transacoes`; invalid import rows are skipped and
   reported line by line).
+- **Couple sharing (finanças do casal)** — in Settings, create a shared
+  space (`POST /api/espacos { nome }`, creator is `DONO`), invite your
+  partner by e-mail or with a shareable invite code, accept a code or a
+  pending e-mail invite, see members with owner/member roles, remove a
+  member (owner) or leave. Only records explicitly marked "Compartilhar
+  com o casal" (income, expense, goal and quick-add forms) are visible to
+  the other person; everything else stays private. Dashboard, Entradas,
+  Saídas, Metas and Reports share a persisted **Pessoal / Compartilhado /
+  Tudo** scope toggle. API contract (documented in
+  `src/utils/compartilhado.js`): `GET /api/espacos` → `[EspacoResponse]`,
+  `GET /api/espacos/{id}/membros`,
+  `DELETE /api/espacos/{id}/membros/{userId}`,
+  `POST /api/espacos/{id}/sair`, `POST|GET /api/espacos/{id}/convites`
+  (`{ email? }`; the invite `codigo` is only returned on creation),
+  `DELETE /api/espacos/{id}/convites/{conviteId}`,
+  `GET /api/espacos/convites/pendentes` and
+  `POST /api/espacos/convites/aceitar` (`{ codigo }` or `{ conviteId }`).
+  Records carry `espacoId: Long | null` (null = personal; there is no
+  `compartilhado` boolean) on create/update — updates resend it — and
+  list endpoints (`entradas`, `saidas`, `metas`, `insights/resumo`,
+  `insights/projecao`) accept `?escopo=pessoal|compartilhado|tudo`. The
+  scope is also filtered client-side as a safety net.
 - **WhatsApp linking** — generate a single-use 6-digit code in Settings and
   send `CONECTAR <code>` to the bot to link your number.
 - **Account** — e-mail/password and Google sign-in, password reset, profile

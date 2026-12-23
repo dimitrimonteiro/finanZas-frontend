@@ -39,6 +39,10 @@ import { ptBR } from "date-fns/locale";
 import { parseLocalDate, toISODateLocal, hojeISO } from "../utils/dates";
 import { Sk, ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
+import MarcarCompartilhado from "../components/MarcarCompartilhado";
+import { autorDoLancamento, ehCompartilhado, espacoIdDoItem, filtrarPorEscopo, normalizarEspacoId } from "../utils/compartilhado";
+import EscopoToggle from "../components/EscopoToggle";
+import { useEscopoCompartilhado } from "../hooks/useEscopoCompartilhado";
 import { AddIcon, ArrowUpIcon, CheckCircleIcon, CheckIcon, CloseIcon, EmailIcon, StarIcon, TriangleUpIcon, ViewIcon, EditIcon, DeleteIcon } from "@chakra-ui/icons";
 
 const MotionBox = motion(Box);
@@ -101,6 +105,7 @@ const [novaEntrada, setNovaEntrada] = useState({
     valor: "",
     data: hojeISO(),
     categoria: "outros",
+    espacoId: null,
   });
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [salvando, setSalvando] = useState(false);
@@ -111,14 +116,15 @@ const [novaEntrada, setNovaEntrada] = useState({
   const cancelRef = useRef();
   const toast = useToast();
   const { currentUser } = useAuth();
+  const [escopo, setEscopo] = useEscopoCompartilhado(currentUser?.uid);
 
   const fetchEntradas = useCallback(async () => {
     if (!currentUser) return;
     try {
       const userId = currentUser.uid;
-      const response = await axios.get(`${API_URL}/entradas?userId=${userId}`);
+      const response = await axios.get(`${API_URL}/entradas?userId=${userId}&escopo=${escopo}`);
       
-  const entradasDoMes = response.data.filter(entrada => {
+  const entradasDoMes = filtrarPorEscopo(response.data, escopo, userId).filter(entrada => {
         const dataEntrada = parseLocalDate(entrada.data);
         return dataEntrada.getMonth() === selectedMonth && dataEntrada.getFullYear() === selectedYear;
       });
@@ -136,7 +142,7 @@ const [novaEntrada, setNovaEntrada] = useState({
         position: "bottom-right",
       });
     }
-  }, [currentUser, selectedMonth, selectedYear, toast]);
+  }, [currentUser, selectedMonth, selectedYear, toast, escopo]);
 
 useEffect(() => {
     fetchEntradas();
@@ -187,9 +193,12 @@ useEffect(() => {
     }
 
     const payload = {
-      ...novaEntrada, 
-      userId,
+      descricao: novaEntrada.descricao,
       valor: Number(novaEntrada.valor),
+      data: novaEntrada.data,
+      categoria: novaEntrada.categoria || "outros",
+      userId,
+      espacoId: normalizarEspacoId(novaEntrada.espacoId),
     };
 
     setSalvando(true);
@@ -211,7 +220,7 @@ useEffect(() => {
           position: "bottom-right",
         });
       }
-      setNovaEntrada({ descricao: "", valor: "", data: hojeISO(), categoria: "outros" });
+      setNovaEntrada({ descricao: "", valor: "", data: hojeISO(), categoria: "outros", espacoId: null });
       setMostrarFormulario(false);
       setEntradaParaEditar(null);
       fetchEntradas();
@@ -230,9 +239,11 @@ useEffect(() => {
 
 const iniciarEdicao = (entrada) => {
     setNovaEntrada({
-      ...entrada,
+      descricao: entrada.descricao || "",
       valor: Number(entrada.valor),
+      data: entrada.data,
       categoria: entrada.categoria || "outros",
+      espacoId: espacoIdDoItem(entrada),
     });
     setEntradaParaEditar(entrada);
     setMostrarFormulario(true);
@@ -319,12 +330,13 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
             <Text color="whiteAlpha.700" fontSize={{ base: "sm", md: "md" }}>
               Gerencie suas fontes de renda
             </Text>
+            <EscopoToggle escopo={escopo} onChange={setEscopo} />
           </VStack>
 
           <Button
             onClick={() => {
               setMostrarFormulario(!mostrarFormulario);
-              setNovaEntrada({ descricao: "", valor: "", data: hojeISO(), categoria: "outros" });
+              setNovaEntrada({ descricao: "", valor: "", data: hojeISO(), categoria: "outros", espacoId: null });
               setEntradaParaEditar(null);
             }}
             size="lg"
@@ -502,6 +514,11 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                   </Select>
                 </FormControl>
 
+                <MarcarCompartilhado
+                  espacoId={novaEntrada.espacoId}
+                  onChange={(espacoId) => setNovaEntrada({ ...novaEntrada, espacoId })}
+                />
+
                 <Button
                   type="submit"
                   isLoading={salvando}
@@ -601,6 +618,11 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                             <Badge colorScheme="purple" px={2} py={1} borderRadius="md" fontSize="xs">Automática
                             </Badge>
                           )}
+                          {ehCompartilhado(entrada) && (
+                            <Badge bg="#7c5cff" color="white" px={2} py={1} borderRadius="md" fontSize="xs">
+                              Compartilhado{autorDoLancamento(entrada) && entrada.userId !== currentUser?.uid ? ` · ${autorDoLancamento(entrada)}` : ""}
+                            </Badge>
+                          )}
                         </HStack>
                       </VStack>
                     </HStack>
@@ -613,12 +635,14 @@ const totalSalarios = entradas.filter(e => e.categoria === "salario").reduce((ac
                       >
                         {formatCurrency(entrada.valor)}
                       </Text>
+                      {(!entrada.userId || entrada.userId === currentUser?.uid) && (<>
                       <IconButton size="sm" variant="ghost" color="gray.200" _hover={{ bg: "whiteAlpha.200" }} icon={<EditIcon boxSize={5} />} aria-label="Editar entrada" onClick={() => iniciarEdicao(entrada)}
                         borderRadius="lg"
                        />
                       <IconButton size="sm" variant="ghost" color="red.300" _hover={{ bg: "whiteAlpha.200" }} icon={<DeleteIcon boxSize={5} />} aria-label="Excluir entrada" onClick={() => confirmarExclusao(entrada.id)}
                         borderRadius="lg"
                        />
+                      </>)}
                     </HStack>
                   </Flex>
                 </GlassCard>

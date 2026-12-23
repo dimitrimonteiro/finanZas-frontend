@@ -22,11 +22,13 @@ import { useAuth } from '../auth/AuthContext';
 import axios from "axios";
 import { hojeISO } from "../utils/dates";
 import WhatsappVinculo from "../components/WhatsappVinculo";
+import CompartilhadoCasal from "../components/CompartilhadoCasal";
 import InformacoesConta from "../components/InformacoesConta";
 import ImportarExtrato from "../components/ImportarExtrato";
 import PreferenciasAlertas from "../components/PreferenciasAlertas";
+import AssinaturaPro from "../components/AssinaturaPro";
 import { API_URL, WHATSAPP_URL } from "../config";
-import { ArrowUpIcon, AttachmentIcon, BellIcon, ChatIcon, DownloadIcon, LockIcon } from "@chakra-ui/icons";
+import { ArrowUpIcon, AttachmentIcon, BellIcon, ChatIcon, DownloadIcon, InfoIcon, LockIcon } from "@chakra-ui/icons";
 import {
   CSV_FORMATO_EXEMPLO,
   resumirImportacao,
@@ -286,8 +288,24 @@ function Configuracoes() {
 
         {currentUser && (
           <MotionBox variants={itemVariants} mb={6}>
+            <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
+              <AssinaturaPro />
+            </GlassCard>
+          </MotionBox>
+        )}
+
+        {currentUser && (
+          <MotionBox variants={itemVariants} mb={6}>
             <GlassCard gradient="linear(to-br, #25d366, #128c7e)">
               <WhatsappVinculo />
+            </GlassCard>
+          </MotionBox>
+        )}
+
+        {currentUser && (
+          <MotionBox variants={itemVariants} mb={6}>
+            <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
+              <CompartilhadoCasal />
             </GlassCard>
           </MotionBox>
         )}
@@ -485,7 +503,7 @@ function Configuracoes() {
           <GlassCard>
             <VStack align="stretch" spacing={4}>
               <HStack>
-                <Text fontSize="2xl">ℹ️</Text>
+                <InfoIcon boxSize={6} aria-hidden="true" />
                 <Heading size="md" color="white">
                   Sobre o FinanZas
                 </Heading>

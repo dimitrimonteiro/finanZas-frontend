@@ -43,6 +43,9 @@ import { API_URL } from "../config";
 import { processarDadosMensais } from "../utils/mensal";
 import { ArrowUpIcon, AttachmentIcon, StarIcon, TimeIcon } from "@chakra-ui/icons";
 import ProjecaoMeses from "../components/ProjecaoMeses";
+import EscopoToggle from "../components/EscopoToggle";
+import { useEscopoCompartilhado } from "../hooks/useEscopoCompartilhado";
+import { filtrarPorEscopo } from "../utils/compartilhado";
 import { Select } from "@chakra-ui/react";
 
 const MotionBox = motion(Box);
@@ -99,6 +102,7 @@ function Relatorios() {
   const [mesSelecionado, setMesSelecionado] = useState(() => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; });
   const toast = useToast();
   const { currentUser } = useAuth();
+  const [escopo, setEscopo] = useEscopoCompartilhado(currentUser?.uid);
   
   const [dadosMesAnterior, setDadosMesAnterior] = useState({
       entradas: 0,
@@ -110,11 +114,11 @@ function Relatorios() {
     try {
       const userId = currentUser.uid;
       
-      const entradasResponse = await axios.get(`${API_URL}/entradas?userId=${userId}`);
-      const saidasResponse = await axios.get(`${API_URL}/saidas?userId=${userId}`);
+      const entradasResponse = await axios.get(`${API_URL}/entradas?userId=${userId}&escopo=${escopo}`);
+      const saidasResponse = await axios.get(`${API_URL}/saidas?userId=${userId}&escopo=${escopo}`);
       
-      const fetchedEntradas = entradasResponse.data;
-      const fetchedSaidas = saidasResponse.data;
+      const fetchedEntradas = filtrarPorEscopo(entradasResponse.data, escopo, userId);
+      const fetchedSaidas = filtrarPorEscopo(saidasResponse.data, escopo, userId);
 
       setAllEntradas(fetchedEntradas);
       setAllSaidas(fetchedSaidas);
@@ -160,7 +164,7 @@ function Relatorios() {
         position: "bottom-right",
       });
     }
-  }, [currentUser, toast]);
+  }, [currentUser, toast, escopo]);
 
   useEffect(() => {
     fetchDadosRelatorios();
@@ -363,8 +367,13 @@ function Relatorios() {
               Relatórios e Análises
             </Heading>
             <Text color="whiteAlpha.700" fontSize={{ base: "sm", md: "md" }}>
-              Insights completos das suas finanças
+              {escopo === "pessoal"
+                ? "Insights só dos seus lançamentos pessoais"
+                : escopo === "compartilhado"
+                  ? "Insights dos lançamentos compartilhados do casal"
+                  : "Insights completos das suas finanças"}
             </Text>
+            <EscopoToggle escopo={escopo} onChange={setEscopo} />
           </VStack>
 
           <HStack spacing={2}>
@@ -621,7 +630,7 @@ function Relatorios() {
             </MotionBox>
           </SimpleGrid>
 
-          <MotionBox variants={itemVariants} mb={8}><GlassCard><ProjecaoMeses /></GlassCard></MotionBox>
+          <MotionBox variants={itemVariants} mb={8}><GlassCard><ProjecaoMeses escopo={escopo} /></GlassCard></MotionBox>
           <MotionBox variants={itemVariants}>
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="stretch" spacing={4}>

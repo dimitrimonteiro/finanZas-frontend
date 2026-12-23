@@ -103,11 +103,21 @@ describe("Landing page pública", () => {
     expect(["escuro", "claro"]).toContain(window.localStorage.getItem("finanzas-tema"));
   });
 
-  it("é honesta sobre preço: grátis no lançamento, Pro em breve sem valor inventado", () => {
+  it("preços reais do Pro com toggle mensal/anual e grátis básico", () => {
     renderLanding();
-    expect(screen.getAllByText(/em breve/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/preço ainda será definido/i)).toBeInTheDocument();
-    expect(screen.queryByText(/R\$\s?\d+,\d{2}\/mês/i)).not.toBeInTheDocument();
+    // mensal por padrão
+    expect(screen.getAllByText(/R\$ 9,90/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: /assinar pro — R\$ 9,90\/mês/i })).toBeInTheDocument();
+    expect(screen.queryByText(/em breve/i)).not.toBeInTheDocument();
+    // toggle para anual
+    fireEvent.click(screen.getByRole("button", { name: /anual/i }));
+    expect(screen.getByRole("link", { name: /assinar pro — R\$ 79,90\/ano/i })).toBeInTheDocument();
+    expect(screen.getByText(/equivale a R\$ 6,66\/mês/i)).toBeInTheDocument();
+    // comparativo grátis vs pro
+    expect(screen.getByText(/lançamento básico de entradas e saídas/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/modo casal/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/alertas proativos/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/nada do que você já usa é bloqueado/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/acessa minha conta bancária/i)).toBeInTheDocument();
   });
 

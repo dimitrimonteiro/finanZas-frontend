@@ -53,6 +53,9 @@ import { processarDadosMensais } from "../utils/mensal";
 import { AddIcon, ArrowDownIcon, ArrowUpIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, DragHandleIcon, EditIcon, EmailIcon, MinusIcon, RepeatIcon, StarIcon, TimeIcon, TriangleUpIcon, ViewIcon, ViewOffIcon, WarningIcon } from "@chakra-ui/icons";
 import { WIDGETS, layoutPadrao, mover, normalizarLayout, spanDoWidget } from "../utils/dashboardLayout";
 import { PASSOS_ONBOARDING, chaveOnboarding, deveMostrarOnboarding } from "../utils/onboarding";
+import EscopoToggle from "../components/EscopoToggle";
+import { useEscopoCompartilhado } from "../hooks/useEscopoCompartilhado";
+import { autorDoLancamento, ehCompartilhado, filtrarPorEscopo } from "../utils/compartilhado";
 
 const MotionBox = motion(Box);
 
@@ -172,6 +175,7 @@ function Dashboard() {
     saidas: 0,
   });
   const { currentUser } = useAuth();
+  const [escopo, setEscopo] = useEscopoCompartilhado(currentUser?.uid);
 
    const [alertasOrcamento, setAlertasOrcamento] = useState([]);
   const [onboardingDispensado, setOnboardingDispensado] = useState(false);
@@ -190,7 +194,7 @@ function Dashboard() {
   const ultimoAlvoRef = useRef(null);
   const pendenteRef = useRef(null);
   const toast = useToast();
-  const insightsWidget = useMemo(() => <InsightsResumo key="insights" />, []);
+  const insightsWidget = useMemo(() => <InsightsResumo key="insights" escopo={escopo} />, [escopo]);
   const layoutAtual = editando && rascunho ? rascunho : layout;
 
   const fetchDados = useCallback(async () => {
@@ -203,12 +207,12 @@ function Dashboard() {
       // entradas/saídas depois vão em paralelo.
       await axios.post(`${API_URL}/recorrentes/gerar?userId=${userId}`);
       const [allEntradasResponse, allSaidasResponse] = await Promise.all([
-        axios.get(`${API_URL}/entradas?userId=${userId}`),
-        axios.get(`${API_URL}/saidas?userId=${userId}`),
+        axios.get(`${API_URL}/entradas?userId=${userId}&escopo=${escopo}`),
+        axios.get(`${API_URL}/saidas?userId=${userId}&escopo=${escopo}`),
       ]);
       
-      const allEntradas = allEntradasResponse.data;
-      const allSaidas = allSaidasResponse.data;
+      const allEntradas = filtrarPorEscopo(allEntradasResponse.data, escopo, userId);
+      const allSaidas = filtrarPorEscopo(allSaidasResponse.data, escopo, userId);
 
       const currentDate = new Date();
       const currentMonth = currentDate.getMonth();
@@ -286,7 +290,7 @@ function Dashboard() {
       setErroCarregar(true);
       setCarregando(false);
     }
-  }, [currentUser]);
+  }, [currentUser, escopo]);
 
   useEffect(() => {
     fetchDados();
@@ -496,7 +500,7 @@ function Dashboard() {
   const widgets = {
     lancamento: <LancamentoRapido onLancamentoCriado={fetchDados} />,
     insights: insightsWidget,
-    projecao: (<GlassCard><ProjecaoMeses compacto /></GlassCard>),
+    projecao: (<GlassCard><ProjecaoMeses compacto escopo={escopo} /></GlassCard>),
     alertas: alertasOrcamento.length > 0 ? (<>          <MotionBox variants={itemVariants} mb={8}>
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
               <VStack align="stretch" spacing={3}>
@@ -880,9 +884,16 @@ function Dashboard() {
                               <Text color="white" fontWeight="semibold">
                                 {item.descricao || 'Sem descrição'}
                               </Text>
-                              <Text fontSize="xs" color="whiteAlpha.700">
-                                {formatDateBR(item.data)}
-                              </Text>
+                              <HStack spacing={2} flexWrap="wrap">
+                                <Text fontSize="xs" color="whiteAlpha.700">
+                                  {formatDateBR(item.data)}
+                                </Text>
+                                {ehCompartilhado(item) && (
+                                  <Badge bg="#7c5cff" color="white" px={2} py={0.5} borderRadius="md" fontSize="xs">
+                                    Compartilhado{autorDoLancamento(item) && item.userId !== currentUser?.uid ? ` · ${autorDoLancamento(item)}` : ""}
+                                  </Badge>
+                                )}
+                              </HStack>
                             </VStack>
                           </HStack>
                           <Text
@@ -951,9 +962,16 @@ function Dashboard() {
           Olá, {currentUser?.displayName || currentUser?.email?.split('@')[0]}!
         </Heading>
         <Flex justify="space-between" align="center" gap={3} flexWrap="wrap">
-          <Text color="whiteAlpha.700" fontSize={{ base: "md", md: "lg" }}>
-            Aqui está o resumo das suas finanças
-          </Text>
+          <VStack align="start" spacing={3}>
+            <Text color="whiteAlpha.700" fontSize={{ base: "md", md: "lg" }}>
+              {escopo === "pessoal"
+                ? "Resumo pessoal, só seu"
+                : escopo === "compartilhado"
+                  ? "Resumo compartilhado do casal"
+                  : "Aqui está o resumo das suas finanças"}
+            </Text>
+            <EscopoToggle escopo={escopo} onChange={setEscopo} />
+          </VStack>
           {!editando && (
             <Button size="sm" variant="outline" color="white" borderColor="whiteAlpha.400" leftIcon={<EditIcon />} onClick={() => { setRascunho(layout); setPreviewPadrao(false); setEditando(true); }}>
               Personalizar <Badge ml={2} colorScheme="purple">Pro</Badge>
@@ -962,7 +980,7 @@ function Dashboard() {
         </Flex>
       </MotionBox>
 
-      {!editando && deveMostrarOnboarding({ entradas, saidas, dispensado: onboardingDispensado }) && (
+      {!editando && escopo !== "compartilhado" && deveMostrarOnboarding({ entradas, saidas, dispensado: onboardingDispensado }) && (
         <Onboarding onDispensar={dispensarOnboarding} />
       )}
 

@@ -3,6 +3,7 @@ import { Link as RouterLink, Navigate } from "react-router-dom";
 import { MoonIcon, SunIcon } from "@chakra-ui/icons";
 import { useAuth } from "../auth/AuthContext";
 import { WHATSAPP_URL } from "../config";
+import { COMPARATIVO, PERIODOS } from "../utils/planos";
 import "./Landing.css";
 
 // Landing pública ("/"). Design: página preta, header pill flutuante,
@@ -233,7 +234,7 @@ const perguntas = [
   { q: "O FinanZas acessa minha conta bancária?",
     a: "Não. Você registra suas entradas e saídas manualmente, pelo WhatsApp ou importando um arquivo OFX/PDF que você mesmo envia. O FinanZas não pede senha de banco, não conecta via Open Finance e não movimenta dinheiro." },
   { q: "Preciso pagar para começar?",
-    a: "Não. No lançamento, o FinanZas é gratuito e sem cartão. O plano Pro está em breve, ainda sem preço definido — e qualquer cobrança futura será opcional e anunciada antes." },
+    a: "Não. O lançamento básico é gratuito, sem cartão, e nada do que você já usa é bloqueado no lançamento. O Pro é opcional: R$ 9,90/mês ou R$ 79,90/ano, com dashboard customizável, modo casal, alertas, importação OFX/PDF, projeção e cartões. Cancele quando quiser." },
   { q: "Como importo meu extrato ou fatura?",
     a: "Nas configurações, envie o arquivo OFX do seu banco ou o PDF da fatura/extrato. O FinanZas lista os lançamentos encontrados, já desmarca os duplicados e só salva o que você revisar e confirmar. Nenhuma senha bancária é pedida." },
   { q: "Como funciona o registro pelo WhatsApp?",
@@ -471,56 +472,42 @@ export default function Landing() {
         </Secao>
 
         {/* Planos */}
-        <Secao id="planos" rotulo="Planos" titulo="Comece grátis. Sem letra miúda.">
+        <Secao id="planos" rotulo="Planos" titulo="Comece grátis. Pro quando fizer sentido."
+          sub="O lançamento básico é grátis e nada do que você já usa é bloqueado no lançamento. O Pro é opcional e você cancela quando quiser.">
           <div className="lz-segmented-wrap">
-            <div className="lz-segmented" role="group" aria-label="Período do plano">
+            <div className="lz-segmented" role="group" aria-label="Período do plano Pro">
               <button type="button" className={periodo === "mensal" ? "is-active" : ""}
                 aria-pressed={periodo === "mensal"} onClick={() => setPeriodo("mensal")}>Mensal</button>
               <button type="button" className={periodo === "anual" ? "is-active" : ""}
-                aria-pressed={periodo === "anual"} onClick={() => setPeriodo("anual")}>Anual</button>
+                aria-pressed={periodo === "anual"} onClick={() => setPeriodo("anual")}>Anual · economize 33%</button>
             </div>
           </div>
-          <div className="lz-pricing">
+          <div className="lz-pricing lz-pricing-2">
             <Reveal>
               <article className="lz-plan">
-                <div className="lz-plan-name">Essencial</div>
-                <div className="lz-plan-price">Grátis</div>
-                <div className="lz-plan-per">para conhecer</div>
+                <div className="lz-plan-name">Grátis</div>
+                <div className="lz-plan-price">R$ 0</div>
+                <div className="lz-plan-per">lançamento básico, sem cartão</div>
                 <ul>
-                  <li>Lançamento rápido em português</li>
-                  <li>Dashboard do mês</li>
-                  <li>Importação OFX/PDF e exportação em CSV</li>
+                  {COMPARATIVO.filter((c) => c.gratis).map((c) => <li key={c.recurso}>{c.recurso}</li>)}
+                  <li>Exportação dos seus dados em CSV</li>
                 </ul>
-                <RouterLink to="/cadastro" className="lz-btn lz-btn-outline">Criar conta</RouterLink>
+                <RouterLink to="/cadastro" className="lz-btn lz-btn-outline">Criar conta grátis</RouterLink>
               </article>
             </Reveal>
             <Reveal atraso={120}>
               <article className="lz-plan is-highlight">
-                <div className="lz-plan-badge">Lançamento</div>
-                <div className="lz-plan-name">Completo</div>
-                <div className="lz-plan-price">Grátis</div>
-                <div className="lz-plan-per">{periodo === "mensal" ? "neste momento, sem cartão" : "neste momento, sem cartão"}</div>
+                <div className="lz-plan-badge">Pro</div>
+                <div className="lz-plan-name">Pro {PERIODOS[periodo].rotulo.toLowerCase()}</div>
+                <div className="lz-plan-price">{PERIODOS[periodo].precoTexto}<span className="lz-plan-suffix">{PERIODOS[periodo].sufixo}</span></div>
+                <div className="lz-plan-per">{PERIODOS[periodo].detalhe}</div>
                 <ul>
-                  <li>Tudo do Essencial</li>
-                  <li>Cartões, faturas e parcelas</li>
-                  <li>Projeção dos próximos meses</li>
-                  <li>Metas, recorrências e orçamentos</li>
-                  <li>Registro pelo WhatsApp e relatórios</li>
+                  <li>Tudo do Grátis</li>
+                  {COMPARATIVO.filter((c) => c.pro && !c.gratis).map((c) => <li key={c.recurso}>{c.recurso}</li>)}
                 </ul>
-                <RouterLink to="/cadastro" className="lz-btn">Criar conta grátis</RouterLink>
-              </article>
-            </Reveal>
-            <Reveal atraso={240}>
-              <article className="lz-plan">
-                <div className="lz-plan-name">Pro</div>
-                <div className="lz-plan-price">Em breve</div>
-                <div className="lz-plan-per">preço ainda será definido</div>
-                <ul>
-                  <li>Dashboard customizável: arraste, redimensione e esconda widgets</li>
-                  <li>Recursos avançados em preparação</li>
-                  <li>Sem cobrança sem aviso e sem escolha</li>
-                </ul>
-                <RouterLink to="/cadastro" className="lz-btn lz-btn-outline">Entrar pelo cadastro</RouterLink>
+                <RouterLink to="/cadastro" className="lz-btn">
+                  Assinar Pro — {PERIODOS[periodo].precoTexto}{PERIODOS[periodo].sufixo}
+                </RouterLink>
               </article>
             </Reveal>
           </div>
@@ -599,6 +586,8 @@ export default function Landing() {
             </div>
             <div className="lz-footer-col">
               <h4>Confiança</h4>
+              <RouterLink to="/termos">Termos de Uso</RouterLink>
+              <RouterLink to="/privacidade">Privacidade</RouterLink>
               <a href="#seguranca">Segurança</a>
               <a href="#faq">Dúvidas frequentes</a>
             </div>
