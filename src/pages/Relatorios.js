@@ -34,10 +34,7 @@ import {
 import { motion } from "framer-motion";
 import axios from "axios";
 import { useAuth } from '../auth/AuthContext';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
-import 'jspdf-autotable';
-import { parseLocalDate, hojeISO } from "../utils/dates";
+import { parseLocalDate } from "../utils/dates";
 import { PageSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
 import { processarDadosMensais } from "../utils/mensal";
@@ -47,6 +44,8 @@ import EscopoToggle from "../components/EscopoToggle";
 import { useEscopoCompartilhado } from "../hooks/useEscopoCompartilhado";
 import { filtrarPorEscopo } from "../utils/compartilhado";
 import { Select } from "@chakra-ui/react";
+import { usePlano } from "../auth/PlanoContext";
+import { gerarRelatorioMensalPdf } from "../utils/relatorioPdf";
 
 const MotionBox = motion(Box);
 
@@ -57,11 +56,6 @@ const formatCurrency = (value) => {
   }).format(value);
 };
 
-const formatDate = (dateString) => {
-  if (!dateString) return '';
-  const date = dateString instanceof Date ? dateString : new Date(dateString + 'T00:00:00'); 
-  return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' }).format(date);
-};
 
 const GlassCard = ({ children, gradient, ...props }) => (
   <MotionBox
@@ -102,6 +96,7 @@ function Relatorios() {
   const [mesSelecionado, setMesSelecionado] = useState(() => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; });
   const toast = useToast();
   const { currentUser } = useAuth();
+  const { pro, irParaAssinatura } = usePlano();
   const [escopo, setEscopo] = useEscopoCompartilhado(currentUser?.uid);
   
   const [dadosMesAnterior, setDadosMesAnterior] = useState({
@@ -233,102 +228,17 @@ function Relatorios() {
 
   const dadosMensais = processarDadosMensais(allEntradas, allSaidas);
 
-  const handleExportPDF = () => {
+  const handleExportPDF = async () => {
+    if (pro === false) { irParaAssinatura("Relatório mensal em PDF"); return; }
     setIsGenerating(true);
-    const input = document.getElementById('relatorio-content'); 
-    
-    html2canvas(input, {
-        scale: 2, 
-        useCORS: true, 
-        backgroundColor: '#191919', 
-    }).then((canvas) => {
-        const imgData = canvas.toDataURL('image/png');
-        const pdf = new jsPDF('p', 'mm', 'a4'); 
-        const imgWidth = 210; 
-        const imgHeight = canvas.height * imgWidth / canvas.width;
-        
-        pdf.setFillColor(25, 25, 25); 
-        pdf.rect(0, 0, 210, 297, 'F'); 
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-        
-        pdf.addPage();
-        pdf.setFillColor(25, 25, 25); 
-        pdf.rect(0, 0, 210, 297, 'F'); 
-
-        pdf.setFontSize(22);
-        pdf.setTextColor(255, 255, 255);
-        pdf.text("Detalhes Completos - FinanZas", 14, 20);
-
-        const entradasRows = allEntradas.map(e => ({
-            data: formatDate(e.data),
-            descricao: e.descricao || '',
-            valor: formatCurrency(e.valor),
-            salario: e.categoria === 'salario' || e.salario ? 'Sim' : 'Não',
-        }));
-
-        pdf.autoTable({
-            startY: 35,
-            head: [['Data', 'Descrição', 'Valor', 'Salário']],
-            body: entradasRows.map(row => Object.values(row)),
-            theme: 'striped',
-            headStyles: { fillColor: [56, 239, 125], textColor: 255 }, 
-            styles: { fontSize: 10, cellPadding: 2, textColor: 255, fontStyle: 'bold' },
-            alternateRowStyles: { fillColor: [45, 45, 45] }, 
-            bodyStyles: { fillColor: [60, 60, 60] }, 
-            margin: { top: 10, left: 10, right: 10 },
-            didDrawPage: (data) => {
-                pdf.setFontSize(14);
-                pdf.text("Entradas", 14, 30);
-            }
-        });
-        
-        let startY = pdf.lastAutoTable.finalY;
-
-        const saidasRows = allSaidas.map(s => ({
-            data: formatDate(s.data),
-            descricao: s.descricao || '',
-            valor: formatCurrency(s.valor),
-            tipo: s.tipo ? s.tipo.charAt(0).toUpperCase() + s.tipo.slice(1) : '',
-        }));
-
-        pdf.autoTable({
-            startY: startY + 20,
-            head: [['Data', 'Descrição', 'Valor', 'Tipo']],
-            body: saidasRows.map(row => Object.values(row)),
-            theme: 'striped',
-            headStyles: { fillColor: [255, 106, 0], textColor: 255 }, 
-            styles: { fontSize: 10, cellPadding: 2, textColor: 255, fontStyle: 'bold' },
-            alternateRowStyles: { fillColor: [45, 45, 45] }, 
-            bodyStyles: { fillColor: [60, 60, 60] }, 
-            margin: { top: 10, left: 10, right: 10 },
-            didDrawPage: (data) => {
-                pdf.setFontSize(14);
-                pdf.text("Saídas", 14, startY + 15);
-            }
-        });
-
-        pdf.save(`relatorio_finanzas_${hojeISO()}.pdf`);
-        setIsGenerating(false);
-        toast({
-            title: "Relatório gerado!",
-            description: "Download concluído com sucesso.",
-            status: "success",
-            duration: 5000,
-            isClosable: true,
-            position: "bottom-right",
-        });
-    }).catch(error => {
-        console.error("Erro ao gerar PDF:", error);
-        setIsGenerating(false);
-        toast({
-            title: "Erro na exportação",
-            description: "Não foi possível gerar o PDF.",
-            status: "error",
-            duration: 5000,
-            isClosable: true,
-            position: "bottom-right",
-        });
-    });
+    try {
+      const { data } = await axios.get(`${API_URL}/insights/relatorio-mensal?mes=${mesSelecionado}&escopo=${escopo}`);
+      gerarRelatorioMensalPdf(data);
+      toast({ title: "Relatório gerado!", description: "Download concluído com sucesso.", status: "success", duration: 5000, isClosable: true, position: "bottom-right" });
+    } catch (error) {
+      if (error.response?.status === 403) { irParaAssinatura("Relatório mensal em PDF"); return; }
+      toast({ title: "Erro na exportação", description: "Não foi possível gerar o PDF.", status: "error", duration: 5000, isClosable: true, position: "bottom-right" });
+    } finally { setIsGenerating(false); }
   };
 
   if (carregando) {
@@ -402,7 +312,7 @@ function Relatorios() {
             borderRadius="xl"
             leftIcon={isGenerating ? <Spinner size="sm" /> : <AttachmentIcon boxSize={5} aria-hidden="true" />}
           >
-            Exportar PDF
+            {pro === false ? "Relatório PDF · Pro" : "Exportar PDF"}
           </Button>
         </Flex>
       </MotionBox>

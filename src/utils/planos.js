@@ -33,6 +33,7 @@ export const COMPARATIVO = [
   { recurso: "Importação OFX/PDF de extrato e fatura", gratis: false, pro: true },
   { recurso: "Projeção dos próximos meses", gratis: false, pro: true },
   { recurso: "Cartões, faturas e parcelas", gratis: false, pro: true },
+  { recurso: "Relatório mensal em PDF", gratis: false, pro: true },
 ];
 
 const STATUS_PRO_ATIVO = ["ativa", "ativo", "active", "trialing", "em_dia", "paga", "paid"];

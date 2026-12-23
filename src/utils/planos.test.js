@@ -18,7 +18,7 @@ describe("preços do Pro", () => {
   it("comparativo: lançamento básico no grátis, avançados só no Pro", () => {
     const basico = COMPARATIVO.find((c) => /lançamento básico/i.test(c.recurso));
     expect(basico).toEqual(expect.objectContaining({ gratis: true, pro: true }));
-    ["dashboard customizável", "casal", "alertas", "OFX/PDF", "projeção", "cartões"].forEach(
+    ["dashboard customizável", "casal", "alertas", "OFX/PDF", "projeção", "cartões", "relatório mensal"].forEach(
       (termo) => {
         const item = COMPARATIVO.find((c) => c.recurso.toLowerCase().includes(termo.toLowerCase()));
         expect(item).toEqual(expect.objectContaining({ gratis: false, pro: true }));
