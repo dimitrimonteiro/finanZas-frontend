@@ -44,7 +44,7 @@ import NotificationBell from './components/NotificationBell';
 import AcordandoServidor from './components/AcordandoServidor';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { WHATSAPP_URL } from './config';
-import { DESTINO_POS_LOGOUT } from './utils/rotas';
+import { DESTINO_POS_LOGOUT, destinoPosLogin } from './utils/rotas';
 
 // Code splitting por rota: gráficos (Recharts) e PDF (jsPDF/html2canvas)
 // só baixam quando a página é aberta, não na tela de login.
@@ -83,7 +83,8 @@ const assinaturaItem = { name: 'Assinatura', path: '/assinatura', Icon: StarIcon
 
 function RotaPublica({ children }) {
   const { currentUser } = useAuth();
-  return currentUser ? <Navigate to="/dashboard" replace /> : children;
+  const location = useLocation();
+  return currentUser ? <Navigate to={destinoPosLogin(location.state, location.search)} replace /> : children;
 }
 
 // Rota desconhecida: logado volta ao dashboard; deslogado vai para o

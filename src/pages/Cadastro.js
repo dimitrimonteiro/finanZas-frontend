@@ -42,7 +42,7 @@ function CadastroPage() {
   const { signup, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const destino = destinoPosLogin(location.state);
+  const destino = destinoPosLogin(location.state, location.search);
 
   const handleCadastro = async (e) => {
     e.preventDefault();
@@ -372,7 +372,7 @@ function CadastroPage() {
                 Já tem uma conta?{' '}
                 <ChakraLink 
                   as={RouterLink} 
-                  to="/login" 
+                  to={{ pathname: "/login", search: location.search }} state={{ from: location.state?.from }} 
                   color="green.300"
                   fontWeight="bold"
                   _hover={{ color: 'green.200', textDecoration: 'underline' }}

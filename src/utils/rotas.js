@@ -7,11 +7,12 @@ const ROTAS_AUTH = new Set(["/login", "/cadastro", "/esqueci-senha"]);
 // para a tela de login.
 export const DESTINO_POS_LOGOUT = "/";
 
-export function destinoPosLogin(state) {
-  const from = state?.from;
-  const pathname = typeof from === "string" ? from : from?.pathname;
+export function destinoPosLogin(state, search = "") {
+  const next = new URLSearchParams(search).get("next");
+  const from = state?.from || next;
+  const pathname = (typeof from === "string" ? from : from?.pathname)?.split("?")[0];
   if (!pathname || !pathname.startsWith("/") || pathname.startsWith("//")) return "/dashboard";
   if (ROTAS_AUTH.has(pathname) || pathname === "/" || pathname === "/home") return "/dashboard";
-  const search = typeof from === "object" && from?.search ? from.search : "";
-  return pathname + search;
+  if (typeof from === "string") return from;
+  return pathname + (from?.search || "");
 }

@@ -505,7 +505,7 @@ export default function Landing() {
                   <li>Tudo do Grátis</li>
                   {COMPARATIVO.filter((c) => c.pro && !c.gratis).map((c) => <li key={c.recurso}>{c.recurso}</li>)}
                 </ul>
-                <RouterLink to="/cadastro" className="lz-btn">
+                <RouterLink to={`/cadastro?next=${encodeURIComponent(`/assinatura?plano=${periodo}`)}`} state={{ from: { pathname: "/assinatura", search: `?plano=${periodo}` } }} className="lz-btn">
                   Assinar Pro — {PERIODOS[periodo].precoTexto}{PERIODOS[periodo].sufixo}
                 </RouterLink>
               </article>

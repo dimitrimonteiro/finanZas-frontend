@@ -107,11 +107,11 @@ describe("Landing page pública", () => {
     renderLanding();
     // mensal por padrão
     expect(screen.getAllByText(/R\$ 9,90/).length).toBeGreaterThan(0);
-    expect(screen.getByRole("link", { name: /assinar pro — R\$ 9,90\/mês/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /assinar pro — R\$ 9,90\/mês/i })).toHaveAttribute("href", "/cadastro?next=%2Fassinatura%3Fplano%3Dmensal");
     expect(screen.queryByText(/em breve/i)).not.toBeInTheDocument();
     // toggle para anual
     fireEvent.click(screen.getByRole("button", { name: /anual/i }));
-    expect(screen.getByRole("link", { name: /assinar pro — R\$ 79,90\/ano/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /assinar pro — R\$ 79,90\/ano/i })).toHaveAttribute("href", "/cadastro?next=%2Fassinatura%3Fplano%3Danual");
     expect(screen.getByText(/equivale a R\$ 6,66\/mês/i)).toBeInTheDocument();
     // comparativo grátis vs pro
     expect(screen.getByText(/lançamento básico de entradas e saídas/i)).toBeInTheDocument();

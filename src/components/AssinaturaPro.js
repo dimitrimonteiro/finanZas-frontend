@@ -35,7 +35,7 @@ export default function AssinaturaPro() {
   const toast = useToast();
   const [assinatura, setAssinatura] = useState(null); // null = carregando
   const [erroStatus, setErroStatus] = useState(false);
-  const [periodo, setPeriodo] = useState("anual");
+  const [periodo, setPeriodo] = useState(() => new URLSearchParams(window.location.search).get("plano") === "mensal" ? "mensal" : "anual");
   const [assinando, setAssinando] = useState(null); // período em checkout
   const [cancelando, setCancelando] = useState(false);
 

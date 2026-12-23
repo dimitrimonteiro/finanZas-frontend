@@ -6,6 +6,11 @@ describe("destinoPosLogin", () => {
     expect(destinoPosLogin({ from: { pathname: "/metas", search: "?mes=12" } })).toBe("/metas?mes=12");
   });
 
+  it("preserva assinatura e plano escolhido via next", () => {
+    expect(destinoPosLogin(undefined, "?next=%2Fassinatura%3Fplano%3Dmensal")).toBe("/assinatura?plano=mensal");
+    expect(destinoPosLogin({ from: { pathname: "/assinatura", search: "?plano=anual" } })).toBe("/assinatura?plano=anual");
+  });
+
   it("alias /home cai no dashboard", () => {
     expect(destinoPosLogin({ from: { pathname: "/home" } })).toBe("/dashboard");
   });
