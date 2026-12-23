@@ -79,7 +79,7 @@ function Privacidade() {
         <P>Usamos conexões criptografadas (HTTPS), isolamento dos dados por usuário e boas práticas de desenvolvimento. Nenhum sistema é 100% seguro; se ocorrer um incidente relevante com seus dados, você será comunicado conforme a LGPD.</P>
       </Secao>
       <Secao titulo="8. Seus direitos">
-        <P>Você pode, a qualquer momento: acessar e exportar seus dados (em Configurações), corrigir dados incompletos ou desatualizados, solicitar a exclusão da conta e dos dados, revogar consentimentos e pedir informações sobre o tratamento. Para exercer qualquer direito, escreva para {CONTATO}. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</P>
+        <P>Você pode, a qualquer momento: acessar e exportar seus dados (em Configurações), corrigir dados incompletos ou desatualizados, excluir a conta e os dados direto em Configurações (a assinatura Pro é cancelada no processo), revogar consentimentos e pedir informações sobre o tratamento. Para exercer qualquer direito, escreva para {CONTATO}. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</P>
       </Secao>
       <Secao titulo="9. Cookies e armazenamento local">
         <P>Usamos apenas armazenamento essencial para manter você conectado e lembrar preferências (como o tema claro/escuro e o layout do dashboard). Não usamos cookies de publicidade.</P>

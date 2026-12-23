@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { initializeApp } from 'firebase/app';
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, updatePassword, reauthenticateWithCredential, EmailAuthProvider, verifyBeforeUpdateEmail } from 'firebase/auth';
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, updatePassword, reauthenticateWithCredential, EmailAuthProvider, verifyBeforeUpdateEmail, deleteUser, reauthenticateWithPopup } from 'firebase/auth';
 import axios from 'axios';
 import { API_URL } from "../config";
 import {
@@ -144,6 +144,27 @@ export const AuthProvider = ({ children }) => {
     await verifyBeforeUpdateEmail(auth.currentUser, novoEmail);
   };
 
+  // LGPD: reautentica, apaga os dados no backend (que cancela a
+  // assinatura Pro antes) e só então apaga o usuário do Firebase.
+  const excluirConta = async (senhaAtual) => {
+    const user = auth.currentUser;
+    if (!user) throw new Error('Não autenticado.');
+    if (user.providerData?.some((p) => p.providerId === 'password')) {
+      await reautenticar(senhaAtual);
+    } else {
+      await reauthenticateWithPopup(user, googleProvider);
+    }
+    await user.getIdToken(true);
+    await axios.delete(`${API_BASE_URL}/conta`, { data: { confirmacao: 'EXCLUIR' } });
+    await deleteUser(user);
+    try {
+      Object.keys(localStorage)
+        .filter((k) => k.startsWith('finanzas'))
+        .forEach((k) => localStorage.removeItem(k));
+    } catch (e) {}
+    setCurrentUser(null);
+  };
+
   const temSenha = !!currentUser?.providerData?.some((p) => p.providerId === 'password');
 
   const value = {
@@ -151,6 +172,7 @@ export const AuthProvider = ({ children }) => {
     atualizarNome,
     alterarSenha,
     alterarEmail,
+    excluirConta,
     temSenha,
     currentUser,
     login,

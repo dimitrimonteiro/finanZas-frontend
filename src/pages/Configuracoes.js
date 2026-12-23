@@ -28,6 +28,7 @@ import ImportarExtrato from "../components/ImportarExtrato";
 import { ProGate } from "../components/ProGate";
 import PreferenciasAlertas from "../components/PreferenciasAlertas";
 import AssinaturaPro from "../components/AssinaturaPro";
+import ExcluirConta from "../components/ExcluirConta";
 import { API_URL, WHATSAPP_URL } from "../config";
 import { ArrowUpIcon, AttachmentIcon, BellIcon, ChatIcon, DownloadIcon, InfoIcon, LockIcon } from "@chakra-ui/icons";
 import {
@@ -498,6 +499,14 @@ function Configuracoes() {
             </VStack>
           </GlassCard>
         </MotionBox>
+        )}
+
+        {currentUser && (
+          <MotionBox variants={itemVariants} mb={6}>
+            <GlassCard>
+              <ExcluirConta />
+            </GlassCard>
+          </MotionBox>
         )}
 
         <MotionBox variants={itemVariants}>
