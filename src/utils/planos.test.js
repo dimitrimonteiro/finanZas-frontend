@@ -70,3 +70,10 @@ describe("formatarDataAssinatura", () => {
     expect(formatarDataAssinatura(null)).toBeNull();
   });
 });
+
+describe("gating efetivo", () => {
+  it("allowlist/proLiberado conta como pro mesmo sem assinatura paga", () => {
+    expect(normalizarAssinatura({ plano: "GRATIS", planoEfetivo: "PRO", proLiberado: true }).pro).toBe(true);
+    expect(normalizarAssinatura({ plano: "GRATIS", planoEfetivo: "GRATIS", proLiberado: false }).pro).toBe(false);
+  });
+});

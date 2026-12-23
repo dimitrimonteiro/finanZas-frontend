@@ -30,7 +30,7 @@ import {
 //   GET  /api/assinatura            -> { plano, status, periodo, renovaEm }
 //   POST /api/assinatura/checkout   { periodo: "mensal" | "anual" } -> { url }
 //   POST /api/assinatura/cancelar   -> status atualizado
-// Nada do uso atual é bloqueado no lançamento: assinar é opcional.
+// Gating ativo: free tentando recurso Pro cai nesta tela.
 export default function AssinaturaPro() {
   const toast = useToast();
   const [assinatura, setAssinatura] = useState(null); // null = carregando
@@ -81,7 +81,7 @@ export default function AssinaturaPro() {
   };
 
   const cancelar = async () => {
-    if (!window.confirm("Cancelar o Pro? Você mantém o acesso até o fim do período já pago e nada é bloqueado no lançamento.")) return;
+    if (!window.confirm("Cancelar o Pro? Você mantém o acesso até o fim do período já pago ")) return;
     setCancelando(true);
     try {
       const { data } = await axios.post(`${API_URL}/assinatura/cancelar`);
@@ -170,8 +170,8 @@ export default function AssinaturaPro() {
       ) : (
         <VStack align="stretch" spacing={4}>
           <Text color="whiteAlpha.800" fontSize="sm">
-            O lançamento básico continua grátis e nada do que você já usa é
-            bloqueado no lançamento. O Pro libera os recursos avançados:
+            O lançamento básico continua grátis. O Pro libera os recursos
+            avançados:
           </Text>
 
           <HStack spacing={2} role="group" aria-label="Período do plano Pro">

@@ -43,6 +43,8 @@ import ProtectedRoutes from './ProtectedRoutes';
 import NotificationBell from './components/NotificationBell';
 import AcordandoServidor from './components/AcordandoServidor';
 import { AuthProvider, useAuth } from './auth/AuthContext';
+import { PlanoProvider } from './auth/PlanoContext';
+import { RotaPro } from './components/ProGate';
 import { WHATSAPP_URL } from './config';
 import { DESTINO_POS_LOGOUT, destinoPosLogin } from './utils/rotas';
 
@@ -413,7 +415,7 @@ function Shell() {
               <Route path="/metas" element={<Metas />} />
               <Route path="/recorrentes" element={<Recorrentes />} />
               <Route path="/orcamentos" element={<Orcamentos />} />
-              <Route path="/cartoes" element={<Cartoes />} />
+              <Route path="/cartoes" element={<RotaPro recurso="Cartões"><Cartoes /></RotaPro>} />
               <Route path="/relatorios" element={<Relatorios />} />
               <Route path="/configuracoes" element={<Configuracoes />} />
               <Route path="/assinatura" element={<Assinatura />} />
@@ -462,8 +464,10 @@ function App() {
   return (
     <Router>
       <AuthProvider>
-        <Shell />
-        <AcordandoServidor />
+        <PlanoProvider>
+          <Shell />
+          <AcordandoServidor />
+        </PlanoProvider>
       </AuthProvider>
     </Router>
   );

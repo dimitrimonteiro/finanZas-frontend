@@ -234,7 +234,7 @@ const perguntas = [
   { q: "O FinanZas acessa minha conta bancária?",
     a: "Não. Você registra suas entradas e saídas manualmente, pelo WhatsApp ou importando um arquivo OFX/PDF que você mesmo envia. O FinanZas não pede senha de banco, não conecta via Open Finance e não movimenta dinheiro." },
   { q: "Preciso pagar para começar?",
-    a: "Não. O lançamento básico é gratuito, sem cartão, e nada do que você já usa é bloqueado no lançamento. O Pro é opcional: R$ 9,90/mês ou R$ 79,90/ano, com dashboard customizável, modo casal, alertas, importação OFX/PDF, projeção e cartões. Cancele quando quiser." },
+    a: "Não. O lançamento básico é gratuito, sem cartão, e o Pro libera os recursos avançados: R$ 9,90/mês ou R$ 79,90/ano, com dashboard customizável, modo casal, alertas, importação OFX/PDF, projeção e cartões. Cancele quando quiser." },
   { q: "Como importo meu extrato ou fatura?",
     a: "Nas configurações, envie o arquivo OFX do seu banco ou o PDF da fatura/extrato. O FinanZas lista os lançamentos encontrados, já desmarca os duplicados e só salva o que você revisar e confirmar. Nenhuma senha bancária é pedida." },
   { q: "Como funciona o registro pelo WhatsApp?",
@@ -473,7 +473,7 @@ export default function Landing() {
 
         {/* Planos */}
         <Secao id="planos" rotulo="Planos" titulo="Comece grátis. Pro quando fizer sentido."
-          sub="O lançamento básico é grátis e nada do que você já usa é bloqueado no lançamento. O Pro é opcional e você cancela quando quiser.">
+          sub="O lançamento básico é grátis. O Pro libera dashboard customizável, casal, alertas, importação, projeção e cartões — cancele quando quiser.">
           <div className="lz-segmented-wrap">
             <div className="lz-segmented" role="group" aria-label="Período do plano Pro">
               <button type="button" className={periodo === "mensal" ? "is-active" : ""}

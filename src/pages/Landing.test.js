@@ -117,7 +117,7 @@ describe("Landing page pública", () => {
     expect(screen.getByText(/lançamento básico de entradas e saídas/i)).toBeInTheDocument();
     expect(screen.getAllByText(/modo casal/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/alertas proativos/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/nada do que você já usa é bloqueado/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/lançamento básico é gratuito|lançamento básico é grátis/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/acessa minha conta bancária/i)).toBeInTheDocument();
   });
 

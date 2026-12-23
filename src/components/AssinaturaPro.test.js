@@ -65,7 +65,7 @@ it("grátis: mostra status, preços reais, comparativo e assina mensal via check
   expect(screen.getAllByText(/lançamento básico/i).length).toBeGreaterThan(0);
   expect(screen.getByText(/dashboard customizável/i)).toBeInTheDocument();
   expect(screen.getByText(/importação OFX\/PDF/i)).toBeInTheDocument();
-  expect(screen.getByText(/nada do que você já usa é bloqueado/i)).toBeInTheDocument();
+  expect(screen.getByText(/lançamento básico continua grátis/i)).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole("button", { name: /assinar mensal/i }));
   await waitFor(() =>

@@ -20,6 +20,7 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 import { useNotificacoes } from "../hooks/useNotificacoes";
 import PreferenciasAlertas from "./PreferenciasAlertas";
+import { usePlano } from "../auth/PlanoContext";
 import { BellIcon, CheckCircleIcon, InfoOutlineIcon, WarningIcon, WarningTwoIcon } from "@chakra-ui/icons";
 
 const estilos = {
@@ -43,12 +44,17 @@ function NotificationBell() {
   const [mostrarPreferencias, setMostrarPreferencias] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { pro, irParaAssinatura } = usePlano();
 
   useEffect(() => {
-    refresh();
-  }, [location.pathname, refresh]);
+    if (pro !== false) refresh();
+  }, [location.pathname, refresh, pro]);
 
   const abrir = () => {
+    if (pro === false) {
+      irParaAssinatura("Alertas proativos");
+      return;
+    }
     onOpen();
     refresh(true); // ao abrir, sempre busca dados frescos
   };

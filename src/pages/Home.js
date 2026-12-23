@@ -54,6 +54,7 @@ import { AddIcon, ArrowDownIcon, ArrowUpIcon, CheckIcon, ChevronDownIcon, Chevro
 import { WIDGETS, layoutPadrao, mover, normalizarLayout, spanDoWidget } from "../utils/dashboardLayout";
 import { PASSOS_ONBOARDING, chaveOnboarding, deveMostrarOnboarding } from "../utils/onboarding";
 import EscopoToggle from "../components/EscopoToggle";
+import { usePlano } from "../auth/PlanoContext";
 import { useEscopoCompartilhado } from "../hooks/useEscopoCompartilhado";
 import { autorDoLancamento, ehCompartilhado, filtrarPorEscopo } from "../utils/compartilhado";
 
@@ -176,6 +177,7 @@ function Dashboard() {
   });
   const { currentUser } = useAuth();
   const [escopo, setEscopo] = useEscopoCompartilhado(currentUser?.uid);
+  const { pro, irParaAssinatura } = usePlano();
 
    const [alertasOrcamento, setAlertasOrcamento] = useState([]);
   const [onboardingDispensado, setOnboardingDispensado] = useState(false);
@@ -973,7 +975,7 @@ function Dashboard() {
             <EscopoToggle escopo={escopo} onChange={setEscopo} />
           </VStack>
           {!editando && (
-            <Button size="sm" variant="outline" color="white" borderColor="whiteAlpha.400" leftIcon={<EditIcon />} onClick={() => { setRascunho(layout); setPreviewPadrao(false); setEditando(true); }}>
+            <Button size="sm" variant="outline" color="white" borderColor="whiteAlpha.400" leftIcon={<EditIcon />} onClick={() => { if (pro === false) { irParaAssinatura("Dashboard customizável"); return; } setRascunho(layout); setPreviewPadrao(false); setEditando(true); }}>
               Personalizar <Badge ml={2} colorScheme="purple">Pro</Badge>
             </Button>
           )}

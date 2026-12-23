@@ -4,6 +4,7 @@ import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, T
 import axios from "axios";
 import { API_URL } from "../config";
 import { formatCurrency } from "../utils/insights";
+import { ProGate } from "./ProGate";
 
 const rotuloMes = (mes) => {
   const [ano, m] = mes.split("-").map(Number);
@@ -11,7 +12,15 @@ const rotuloMes = (mes) => {
     .format(new Date(ano, m - 1, 1)).replace(/\.$/, "").replace(" de ", "/");
 };
 
-export default function ProjecaoMeses({ compacto = false, escopo = "tudo" }) {
+export default function ProjecaoMeses(props) {
+  return (
+    <ProGate recurso="Projeção dos próximos meses">
+      <ProjecaoMesesConteudo {...props} />
+    </ProGate>
+  );
+}
+
+function ProjecaoMesesConteudo({ compacto = false, escopo = "tudo" }) {
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState(false);
   useEffect(() => {

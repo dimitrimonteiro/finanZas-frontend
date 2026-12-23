@@ -25,6 +25,7 @@ import WhatsappVinculo from "../components/WhatsappVinculo";
 import CompartilhadoCasal from "../components/CompartilhadoCasal";
 import InformacoesConta from "../components/InformacoesConta";
 import ImportarExtrato from "../components/ImportarExtrato";
+import { ProGate } from "../components/ProGate";
 import PreferenciasAlertas from "../components/PreferenciasAlertas";
 import AssinaturaPro from "../components/AssinaturaPro";
 import { API_URL, WHATSAPP_URL } from "../config";
@@ -305,7 +306,7 @@ function Configuracoes() {
         {currentUser && (
           <MotionBox variants={itemVariants} mb={6}>
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
-              <CompartilhadoCasal />
+              <ProGate recurso="Finanças do casal"><CompartilhadoCasal /></ProGate>
             </GlassCard>
           </MotionBox>
         )}
@@ -329,7 +330,7 @@ function Configuracoes() {
                 Escolha quais avisos aparecem no sininho. A preferência fica
                 salva neste navegador.
               </Text>
-              <PreferenciasAlertas />
+              <ProGate recurso="Alertas proativos"><PreferenciasAlertas /></ProGate>
             </VStack>
           </GlassCard>
         </MotionBox>
@@ -420,7 +421,7 @@ function Configuracoes() {
                 </Box>
               </SimpleGrid>
 
-              <ImportarExtrato />
+              <ProGate recurso="Importação OFX/PDF"><ImportarExtrato /></ProGate>
               <Text fontSize="xs" color="whiteAlpha.700">
                 Formato do CSV (uma linha por lançamento):
               </Text>

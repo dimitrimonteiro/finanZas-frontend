@@ -1,5 +1,5 @@
 // Planos do FinanZas — fonte única de preços e do comparativo.
-// Grátis: lançamento básico, sem bloquear o uso atual no lançamento.
+// Grátis: lançamento básico. Pro: recursos avançados (gating ativo).
 // Pro: R$ 9,90/mês ou R$ 79,90/ano (equivale a ~R$ 6,66/mês).
 
 export const PRECO_PRO_MENSAL = 9.9;
@@ -43,14 +43,17 @@ export function normalizarAssinatura(dados) {
   if (!dados || typeof dados !== "object") {
     return { plano: "gratis", pro: false, status: null, periodo: null, renovaEm: null, cancelada: false };
   }
-  const planoBruto = String(dados.plano || dados.plan || dados.tipo || "").toLowerCase();
+  const planoBruto = String(
+    dados.planoEfetivo || dados.plano || dados.plan || dados.tipo || ""
+  ).toLowerCase();
   const status = dados.status ? String(dados.status).toLowerCase() : null;
   const cancelada =
     status === "cancelada" || status === "cancelado" || status === "canceled" ||
     status === "cancelled" || dados.cancelada === true || dados.cancelAtPeriodEnd === true;
   const pro =
-    planoBruto === "pro" &&
-    (status === null || STATUS_PRO_ATIVO.includes(status) || cancelada);
+    dados.proLiberado === true ||
+    (planoBruto === "pro" &&
+      (status === null || STATUS_PRO_ATIVO.includes(status) || cancelada));
   const periodoBruto = String(dados.periodo || dados.period || dados.ciclo || "").toLowerCase();
   const periodo =
     periodoBruto.startsWith("anual") || periodoBruto === "annual" || periodoBruto === "yearly"

@@ -1,6 +1,8 @@
 import React, { useId } from "react";
 import { Flex, FormLabel, Select, Switch, Text, VStack } from "@chakra-ui/react";
 import { useEspacos } from "../hooks/useEspacos";
+import { usePlano } from "../auth/PlanoContext";
+import { Button } from "@chakra-ui/react";
 import { espacoPadraoId, normalizarEspacoId } from "../utils/compartilhado";
 
 // Seletor pessoal/compartilhado dos formulários de registro.
@@ -14,6 +16,7 @@ import { espacoPadraoId, normalizarEspacoId } from "../utils/compartilhado";
 function MarcarCompartilhado({ espacoId, onChange, isDisabled = false }) {
   const id = useId();
   const { espacos, carregando, erro } = useEspacos();
+  const { pro, irParaAssinatura } = usePlano();
   const atual = normalizarEspacoId(espacoId);
   const compartilhado = atual !== null;
   const espacoAtual = espacos.find((e) => e.id === atual) || null;
@@ -24,6 +27,24 @@ function MarcarCompartilhado({ espacoId, onChange, isDisabled = false }) {
       ? `Visível para quem está em "${espacoAtual.nome}".`
       : "Visível para quem compartilha este espaço com você."
     : "Só você vê este registro.";
+
+  if (pro === false) {
+    return (
+      <Flex align="center" justify="space-between" gap={4} p={4}
+        bg="rgba(124,92,255,0.08)" border="1px solid" borderColor="rgba(124,92,255,0.35)"
+        borderRadius="xl" flexWrap="wrap">
+        <VStack align="start" spacing={0} flex={1} minW="200px">
+          <Text color="white" fontWeight="semibold">Compartilhar com o casal</Text>
+          <Text color="whiteAlpha.700" fontSize="xs">
+            Recurso do plano Pro. Este registro fica pessoal no plano grátis.
+          </Text>
+        </VStack>
+        <Button size="sm" colorScheme="purple" onClick={() => irParaAssinatura("Finanças do casal")}>
+          Assinar o Pro
+        </Button>
+      </Flex>
+    );
+  }
 
   return (
     <Flex

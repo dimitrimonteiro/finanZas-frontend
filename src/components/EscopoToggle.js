@@ -1,10 +1,25 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Box, Button, HStack, Text } from "@chakra-ui/react";
 import { ESCOPOS } from "../utils/compartilhado";
+import { usePlano } from "../auth/PlanoContext";
 
 // Seletor segmentado Pessoal / Compartilhado / Tudo, no preto/roxo do app.
 function EscopoToggle({ escopo, onChange, mostrarDescricao = false }) {
+  const { pro, irParaAssinatura } = usePlano();
   const atual = ESCOPOS.find((e) => e.valor === escopo) || ESCOPOS[2];
+  // Free: escopo compartilhado/tudo é Pro — volta para pessoal e, ao
+  // tentar trocar, cai na tela de assinatura.
+  useEffect(() => {
+    if (pro === false && escopo !== "pessoal") onChange("pessoal");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pro]);
+  const trocar = (valor) => {
+    if (pro === false && valor !== "pessoal") {
+      irParaAssinatura("Finanças do casal");
+      return;
+    }
+    onChange(valor);
+  };
   return (
     <Box>
       <HStack
@@ -35,7 +50,7 @@ function EscopoToggle({ escopo, onChange, mostrarDescricao = false }) {
               fontWeight={ativo ? "bold" : "semibold"}
               _hover={{ bg: ativo ? "#7c5cff" : "whiteAlpha.200", color: "white" }}
               _focusVisible={{ boxShadow: "0 0 0 2px #7c5cff" }}
-              onClick={() => onChange(opcao.valor)}
+              onClick={() => trocar(opcao.valor)}
             >
               {opcao.rotulo}
             </Button>
