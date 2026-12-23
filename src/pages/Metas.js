@@ -36,6 +36,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import { ptBR } from "date-fns/locale";
 import AportesMeta from "../components/AportesMeta";
 import { parseLocalDate } from "../utils/dates";
+import { calcularRitmoMeta, salarioMensalDasRecorrentes } from "../utils/ritmoMeta";
 import { Sk, ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
 import { AddIcon, CheckCircleIcon, CheckIcon, CloseIcon, ExternalLinkIcon, StarIcon, TriangleUpIcon, EditIcon, DeleteIcon } from "@chakra-ui/icons";
@@ -116,6 +117,7 @@ function Metas() {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [metaParaExcluir, setMetaParaExcluir] = useState(null);
   const [metaParaEditar, setMetaParaEditar] = useState(null);
+  const [salarioMensal, setSalarioMensal] = useState(0);
 
   const { isOpen, onOpen, onClose } = useDisclosure();
   const cancelRef = useRef();
@@ -140,6 +142,17 @@ function Metas() {
   useEffect(() => {
     fetchMetas();
   }, [fetchMetas]);
+
+  // Salário (recorrente marcada como salário) só para mostrar quanto
+  // o ritmo de cada meta representa dele; se falhar, a meta mostra
+  // mês/semana/dia sem o percentual.
+  useEffect(() => {
+    if (!currentUser) return;
+    axios
+      .get(`${API_URL}/recorrentes?userId=${currentUser.uid}`)
+      .then((response) => setSalarioMensal(salarioMensalDasRecorrentes(response.data)))
+      .catch(() => setSalarioMensal(0));
+  }, [currentUser]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -687,6 +700,34 @@ function Metas() {
                           </Badge>
                         )}
                       </Flex>
+                      {(() => {
+                        const ritmo = calcularRitmoMeta(meta, salarioMensal);
+                        if (!ritmo) return null;
+                        return (
+                          <Box bg="whiteAlpha.100" borderRadius="xl" px={4} py={3}>
+                            <Text fontSize="xs" color="whiteAlpha.700" mb={1}>
+                              Para chegar lá no prazo, guarde
+                            </Text>
+                            <HStack spacing={4} flexWrap="wrap">
+                              <Text color="white" fontWeight="bold">
+                                {formatCurrency(ritmo.porMes)}
+                                <Text as="span" fontSize="xs" color="whiteAlpha.700" fontWeight="normal">/mês</Text>
+                              </Text>
+                              <Text color="whiteAlpha.900" fontSize="sm">
+                                {formatCurrency(ritmo.porSemana)}/semana
+                              </Text>
+                              <Text color="whiteAlpha.900" fontSize="sm">
+                                {formatCurrency(ritmo.porDia)}/dia
+                              </Text>
+                            </HStack>
+                            {ritmo.percentualSalario !== null && (
+                              <Text fontSize="xs" color="whiteAlpha.700" mt={1}>
+                                Isso é {ritmo.percentualSalario.toFixed(0)}% do seu salário.
+                              </Text>
+                            )}
+                          </Box>
+                        );
+                      })()}
                       <AportesMeta meta={meta} userId={currentUser.uid} onChange={fetchMetas} />
                     </VStack>
                   </GlassCard>
