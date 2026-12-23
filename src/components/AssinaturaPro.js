@@ -69,7 +69,7 @@ export default function AssinaturaPro() {
       toast({
         title: "Não foi possível iniciar o checkout",
         description:
-          e.response?.data?.message ||
+          e.response?.data?.erro || e.response?.data?.mensagem || e.response?.data?.message ||
           "Tente de novo em instantes. Nenhuma cobrança foi feita.",
         status: "error",
         duration: 5000,
@@ -101,7 +101,7 @@ export default function AssinaturaPro() {
     } catch (e) {
       toast({
         title: "Não foi possível cancelar agora",
-        description: e.response?.data?.message || "Tente de novo em instantes.",
+        description: e.response?.data?.erro || e.response?.data?.mensagem || e.response?.data?.message || "Tente de novo em instantes.",
         status: "error",
         duration: 5000,
         isClosable: true,
