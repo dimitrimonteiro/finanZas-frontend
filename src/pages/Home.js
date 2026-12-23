@@ -976,7 +976,7 @@ function Dashboard() {
           </VStack>
           {!editando && (
             <Button size="sm" variant="outline" color="white" borderColor="whiteAlpha.400" leftIcon={<EditIcon />} onClick={() => { if (pro === false) { irParaAssinatura("Dashboard customizável"); return; } setRascunho(layout); setPreviewPadrao(false); setEditando(true); }}>
-              Personalizar <Badge ml={2} colorScheme="purple">Pro</Badge>
+              Personalizar{pro === false && <Badge ml={2} colorScheme="purple">Pro</Badge>}
             </Button>
           )}
         </Flex>

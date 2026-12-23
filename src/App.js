@@ -23,6 +23,7 @@ import {
   MenuItem,
   Spinner,
   Center,
+  Icon,
 } from '@chakra-ui/react';
 import {
   BrowserRouter as Router,
@@ -43,7 +44,7 @@ import ProtectedRoutes from './ProtectedRoutes';
 import NotificationBell from './components/NotificationBell';
 import AcordandoServidor from './components/AcordandoServidor';
 import { AuthProvider, useAuth } from './auth/AuthContext';
-import { PlanoProvider } from './auth/PlanoContext';
+import { PlanoProvider, usePlano } from './auth/PlanoContext';
 import { RotaPro } from './components/ProGate';
 import { WHATSAPP_URL } from './config';
 import { DESTINO_POS_LOGOUT, destinoPosLogin } from './utils/rotas';
@@ -69,6 +70,14 @@ const Legal = lazy(() => import('./pages/Legal'));
 const MotionBox = motion(Box);
 const MotionFlex = motion(Flex);
 
+// Ícone de cartão de crédito (contorno), distinto do check de Orçamentos.
+const CartaoIcon = (props) => (
+  <Icon viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <rect x="2" y="5" width="20" height="14" rx="2" />
+    <line x1="2" y1="10" x2="22" y2="10" />
+  </Icon>
+);
+
 const menuItems = [
   { name: 'Dashboard', path: '/dashboard', Icon: ViewIcon },
   { name: 'Entradas', path: '/entradas', Icon: ArrowUpIcon },
@@ -77,7 +86,7 @@ const menuItems = [
   { name: 'Relatórios', path: '/relatorios', Icon: TimeIcon },
   { name: 'Recorrências', path: '/recorrentes', Icon: RepeatIcon },
   { name: 'Orçamentos', path: '/orcamentos', Icon: CheckCircleIcon },
-  { name: 'Cartões', path: '/cartoes', Icon: CheckCircleIcon },
+  { name: 'Cartões', path: '/cartoes', Icon: CartaoIcon },
 ];
 
 const configItem = { name: 'Configurações', path: '/configuracoes', Icon: SettingsIcon };
@@ -107,6 +116,7 @@ function Navigation() {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const isDesktop = useBreakpointValue({ base: false, lg: true });
   const { currentUser, logout } = useAuth();
+  const { pro } = usePlano();
   const navigate = useNavigate();
   const toast = useToast();
 
@@ -223,6 +233,7 @@ function Navigation() {
                 />
               </MenuButton>
               <MenuList bg="#2D2D2D" borderColor="whiteAlpha.200">
+                {pro === false && (
                 <MenuItem
                   icon={<StarIcon aria-hidden="true" />}
                   bg="#2D2D2D"
@@ -231,6 +242,7 @@ function Navigation() {
                 >
                   Assinar Pro
                 </MenuItem>
+                )}
                <MenuItem 
                   icon={<SettingsIcon aria-hidden="true" />}
                   bg="#2D2D2D" 
@@ -307,6 +319,7 @@ function Navigation() {
                       >
                         Configurações
                       </Button>
+                      {pro === false && (
                       <Button
                         size="sm"
                         variant="ghost"
@@ -317,6 +330,7 @@ function Navigation() {
                       >
                         Assinar Pro
                       </Button>
+                      )}
                     </VStack>
 
                     {menuItems.map((item) => (
