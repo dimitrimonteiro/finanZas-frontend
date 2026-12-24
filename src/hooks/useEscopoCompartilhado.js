@@ -6,10 +6,13 @@ import {
   salvarEscopo,
 } from "../utils/compartilhado";
 
+import { useCasalAtivo } from "./useCasalAtivo";
+
 // Escopo pessoal/compartilhado/tudo persistido por usuário e sincronizado
 // entre dashboard e relatórios (mesma aba via evento, outras abas via
 // evento "storage").
 export function useEscopoCompartilhado(uid) {
+  const { casalAtivo } = useCasalAtivo();
   const [escopo, setEscopo] = useState(() => lerEscopo(uid));
 
   useEffect(() => {
@@ -43,7 +46,9 @@ export function useEscopoCompartilhado(uid) {
     [uid]
   );
 
-  return [escopo, alterar];
+  // Conta casal desligada: só o pessoal aparece, sem apagar a escolha
+  // salva — religar volta ao escopo que estava.
+  return [casalAtivo ? escopo : "pessoal", alterar];
 }
 
 export default useEscopoCompartilhado;

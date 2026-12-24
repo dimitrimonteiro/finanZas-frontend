@@ -16,6 +16,8 @@ import {
   SimpleGrid,
   Badge,
   Divider,
+  Switch,
+  FormLabel,
 } from "@chakra-ui/react";
 import { motion } from "framer-motion";
 import { useAuth } from '../auth/AuthContext';
@@ -26,6 +28,7 @@ import CompartilhadoCasal from "../components/CompartilhadoCasal";
 import InformacoesConta from "../components/InformacoesConta";
 import ImportarExtrato from "../components/ImportarExtrato";
 import { ProGate } from "../components/ProGate";
+import { useCasalAtivo } from "../hooks/useCasalAtivo";
 import PreferenciasAlertas from "../components/PreferenciasAlertas";
 import AssinaturaPro from "../components/AssinaturaPro";
 import ExcluirConta from "../components/ExcluirConta";
@@ -79,6 +82,23 @@ function Configuracoes() {
   const toast = useToast();
 
   const { currentUser } = useAuth();
+  const { casalAtivo, alterarCasalAtivo } = useCasalAtivo();
+
+  const alternarCasal = async (ativo) => {
+    const sincronizado = await alterarCasalAtivo(ativo);
+    toast({
+      title: ativo ? "Conta casal ligada" : "Conta casal desligada",
+      description: sincronizado
+        ? ativo
+          ? "O compartilhado voltou a aparecer no app."
+          : "Pronto: nada de casal aparece no app. Seus dados ficam guardados."
+        : "Salvo neste aparelho; não consegui sincronizar agora.",
+      status: sincronizado ? "success" : "warning",
+      duration: 4000,
+      isClosable: true,
+      position: "bottom-right",
+    });
+  };
 
   const handleExportData = async () => {
     if (!currentUser) return;
@@ -307,7 +327,36 @@ function Configuracoes() {
         {currentUser && (
           <MotionBox variants={itemVariants} mb={6}>
             <GlassCard gradient="linear(to-br, #7c5cff, #7c5cff)">
-              <ProGate recurso="Finanças do casal"><CompartilhadoCasal /></ProGate>
+              <VStack align="stretch" spacing={4}>
+                <Flex align="center" justify="space-between" gap={4} flexWrap="wrap">
+                  <VStack align="start" spacing={0} flex={1} minW="220px">
+                    <FormLabel htmlFor="conta-casal" color="white" fontWeight="semibold" mb={0} cursor="pointer">
+                      Conta casal
+                    </FormLabel>
+                    <Text color="whiteAlpha.700" fontSize="sm">
+                      {casalAtivo
+                        ? "Compartilhe entradas, saídas e metas com outra pessoa."
+                        : "Desligada: o app mostra só as suas finanças pessoais."}
+                    </Text>
+                  </VStack>
+                  <Switch
+                    id="conta-casal"
+                    isChecked={casalAtivo}
+                    onChange={(e) => alternarCasal(e.target.checked)}
+                    colorScheme="purple"
+                    size="lg"
+                    aria-label="Conta casal"
+                  />
+                </Flex>
+                {casalAtivo ? (
+                  <ProGate recurso="Finanças do casal"><CompartilhadoCasal /></ProGate>
+                ) : (
+                  <Text color="whiteAlpha.600" fontSize="xs">
+                    Usa o FinanZas sozinho? Deixe desligado. Nada é apagado:
+                    se um dia quiser compartilhar, é só ligar de novo.
+                  </Text>
+                )}
+              </VStack>
             </GlassCard>
           </MotionBox>
         )}

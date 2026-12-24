@@ -2,6 +2,7 @@ import React, { useId } from "react";
 import { Flex, FormLabel, Select, Switch, Text, VStack } from "@chakra-ui/react";
 import { useEspacos } from "../hooks/useEspacos";
 import { usePlano } from "../auth/PlanoContext";
+import { useCasalAtivo } from "../hooks/useCasalAtivo";
 import { Button } from "@chakra-ui/react";
 import { espacoPadraoId, normalizarEspacoId } from "../utils/compartilhado";
 
@@ -17,10 +18,15 @@ function MarcarCompartilhado({ espacoId, onChange, isDisabled = false }) {
   const id = useId();
   const { espacos, carregando, erro } = useEspacos();
   const { pro, irParaAssinatura } = usePlano();
+  const { casalAtivo } = useCasalAtivo();
   const atual = normalizarEspacoId(espacoId);
   const compartilhado = atual !== null;
   const espacoAtual = espacos.find((e) => e.id === atual) || null;
   const orfao = compartilhado && !carregando && !espacoAtual;
+
+  // Conta casal desligada: sem seletor e sem upsell do Pro. O espacoId
+  // atual é preservado (registro compartilhado antigo não muda sozinho).
+  if (!casalAtivo) return null;
 
   const descricao = compartilhado
     ? espacoAtual

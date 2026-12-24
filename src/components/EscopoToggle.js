@@ -2,10 +2,12 @@ import React, { useEffect } from "react";
 import { Box, Button, HStack, Text } from "@chakra-ui/react";
 import { ESCOPOS } from "../utils/compartilhado";
 import { usePlano } from "../auth/PlanoContext";
+import { useCasalAtivo } from "../hooks/useCasalAtivo";
 
 // Seletor segmentado Pessoal / Compartilhado / Tudo, no preto/roxo do app.
 function EscopoToggle({ escopo, onChange, mostrarDescricao = false }) {
   const { pro, irParaAssinatura } = usePlano();
+  const { casalAtivo } = useCasalAtivo();
   const atual = ESCOPOS.find((e) => e.valor === escopo) || ESCOPOS[2];
   // Free: escopo compartilhado/tudo é Pro — volta para pessoal e, ao
   // tentar trocar, cai na tela de assinatura.
@@ -13,6 +15,8 @@ function EscopoToggle({ escopo, onChange, mostrarDescricao = false }) {
     if (pro === false && escopo !== "pessoal") onChange("pessoal");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pro]);
+  // Conta casal desligada (uso solo): o seletor some por completo.
+  if (!casalAtivo) return null;
   const trocar = (valor) => {
     if (pro === false && valor !== "pessoal") {
       irParaAssinatura("Finanças do casal");

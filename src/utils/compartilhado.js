@@ -40,6 +40,35 @@ export const ESCOPOS = [
 ];
 
 export const ESCOPO_PADRAO = "tudo";
+
+// Conta casal ligada/desligada: quem usa sozinho desliga e some tudo que
+// é compartilhado da interface. Padrão ligado (comportamento histórico);
+// a escolha persiste no backend (GET/PUT /preferencias/casal) com cache
+// local para a tela já abrir no estado certo.
+export const EVENTO_CASAL = "finanzas-casal-ativo";
+
+export const chaveCasalAtivo = (uid) =>
+  `finanzas-casal-ativo-${uid || "anonimo"}`;
+
+export function lerCasalAtivo(uid, storage) {
+  try {
+    const store = storage || (typeof localStorage !== "undefined" ? localStorage : null);
+    return store?.getItem(chaveCasalAtivo(uid)) !== "0";
+  } catch (e) {
+    return true;
+  }
+}
+
+export function salvarCasalAtivo(uid, ativo, storage) {
+  const valor = ativo !== false;
+  try {
+    const store = storage || (typeof localStorage !== "undefined" ? localStorage : null);
+    store?.setItem(chaveCasalAtivo(uid), valor ? "1" : "0");
+  } catch (e) {
+    // Sem storage a escolha vale só nesta sessão.
+  }
+  return valor;
+}
 export const EVENTO_ESCOPO = "finanzas-escopo-compartilhado";
 
 export const escopoValido = (valor) =>

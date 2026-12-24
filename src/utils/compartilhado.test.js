@@ -6,6 +6,7 @@ import {
   escopoValido,
   espacoPadraoId,
   filtrarPorEscopo,
+  lerCasalAtivo,
   lerEscopo,
   mensagemErroCompartilhado,
   normalizarCodigo,
@@ -13,6 +14,7 @@ import {
   normalizarEspaco,
   normalizarEspacoId,
   normalizarMembro,
+  salvarCasalAtivo,
   salvarEscopo,
 } from "./compartilhado";
 
@@ -134,5 +136,20 @@ describe("validações e erros", () => {
     ).toBe("Convite não encontrado. Confira o código.");
     expect(mensagemErroCompartilhado({ response: { status: 410 } })).toMatch(/expirou/);
     expect(mensagemErroCompartilhado({ response: { status: 409 } })).toMatch(/já faz parte/);
+  });
+});
+
+describe("conta casal ligada/desligada", () => {
+  it("padrão é ligada, inclusive sem nada salvo", () => {
+    expect(lerCasalAtivo("u1", storageFake())).toBe(true);
+  });
+
+  it("desliga, persiste por usuário e religa", () => {
+    const storage = storageFake();
+    salvarCasalAtivo("u1", false, storage);
+    expect(lerCasalAtivo("u1", storage)).toBe(false);
+    expect(lerCasalAtivo("u2", storage)).toBe(true);
+    salvarCasalAtivo("u1", true, storage);
+    expect(lerCasalAtivo("u1", storage)).toBe(true);
   });
 });
