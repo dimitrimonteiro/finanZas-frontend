@@ -16,7 +16,7 @@ export default function ImportarExtrato(){
  const confirmar=async()=>{const escolhidos=itens.filter((_,i)=>sel[i]);if(!escolhidos.length)return;setLoading(true);
   try{const {data}=await axios.post(`${API_URL}/import/extrato/confirmar`,{itens:escolhidos});
    toast({title:`${data.importadas} importado(s)`,description:data.duplicadasIgnoradas?`${data.duplicadasIgnoradas} duplicado(s) ignorado(s).`:undefined,status:"success",position:"bottom-right"});setItens([]);
-  }catch(err){toast({title:"Erro ao importar",description:err.response?.data?.message,status:"error",position:"bottom-right"});}finally{setLoading(false);}};
+  }catch(err){toast({title:"Erro ao importar",description:err.response?.data?.erro||err.response?.data?.message||"Não foi possível importar. Tente novamente.",status:"error",position:"bottom-right"});}finally{setLoading(false);}};
  return <Box p={4} bg="rgba(255,255,255,0.08)" borderRadius="xl">
   <Text color="white" fontWeight="semibold">Importar extrato ou fatura (OFX/PDF/CSV/Excel)</Text>
   <Text fontSize="xs" color="whiteAlpha.700" mb={3}>Nubank, Itaú, BB, Inter, Caixa e outros. Você revisa antes de salvar.</Text>
