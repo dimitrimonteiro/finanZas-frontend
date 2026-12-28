@@ -52,3 +52,35 @@ describe("salarioMensalDasRecorrentes", () => {
     expect(salario).toBe(4500);
   });
 });
+
+import { calcularStatusMeta } from "./ritmoMeta";
+
+describe("calcularStatusMeta", () => {
+  const hoje = new Date(2026, 11, 28); // 28/dez/2026
+
+  it("marca atrasado quando o guardado está atrás do esperado", () => {
+    const s = calcularStatusMeta(
+      { valorObjetivo: 6000, valorAtual: 1200, criadoEm: "2026-10-22T10:00:00", dataLimite: "2027-06-22" },
+      hoje
+    );
+    expect(s.esperadoPercentual).toBeCloseTo(27.6, 1);
+    expect(s.status).toBe("atrasado");
+    expect(s.dataProjetada.getFullYear()).toBe(2027);
+    expect(s.mesesDiferenca).toBeGreaterThan(0);
+  });
+
+  it("marca adiantado quando o guardado passou do esperado", () => {
+    const s = calcularStatusMeta(
+      { valorObjetivo: 12000, valorAtual: 3400, criadoEm: "2026-09-28T10:00:00", dataLimite: "2027-12-22" },
+      hoje
+    );
+    expect(s.status).toBe("adiantado");
+    expect(s.mesesDiferenca).toBeLessThan(0);
+  });
+
+  it("sem criadoEm não inventa status", () => {
+    expect(
+      calcularStatusMeta({ valorObjetivo: 1000, valorAtual: 100, dataLimite: "2027-06-22" }, hoje)
+    ).toBeNull();
+  });
+});
