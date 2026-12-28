@@ -36,9 +36,14 @@ import "react-datepicker/dist/react-datepicker.css";
 import { ptBR } from "date-fns/locale";
 import AportesMeta from "../components/AportesMeta";
 import { parseLocalDate } from "../utils/dates";
+import { calcularRitmoMeta, calcularStatusMeta, salarioMensalDasRecorrentes } from "../utils/ritmoMeta";
 import { Sk, ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
 import { AddIcon, CheckCircleIcon, CheckIcon, CloseIcon, ExternalLinkIcon, StarIcon, TriangleUpIcon, EditIcon, DeleteIcon } from "@chakra-ui/icons";
+import MarcarCompartilhado from "../components/MarcarCompartilhado";
+import EscopoToggle from "../components/EscopoToggle";
+import { useEscopoCompartilhado } from "../hooks/useEscopoCompartilhado";
+import { ehCompartilhado, espacoIdDoItem, filtrarPorEscopo, normalizarEspacoId } from "../utils/compartilhado";
 
 const MotionBox = motion(Box);
 
@@ -107,33 +112,47 @@ function Metas() {
     valorAtual: "",
     dataLimite: "",
     categoria: "viagem",
+    espacoId: null,
   });
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [metaParaExcluir, setMetaParaExcluir] = useState(null);
   const [metaParaEditar, setMetaParaEditar] = useState(null);
+  const [salarioMensal, setSalarioMensal] = useState(0);
 
   const { isOpen, onOpen, onClose } = useDisclosure();
   const cancelRef = useRef();
   const toast = useToast();
   const { currentUser } = useAuth();
+  const [escopo, setEscopo] = useEscopoCompartilhado(currentUser?.uid);
   const baseUrl = `${API_URL}/metas`;
 
   const fetchMetas = useCallback(async () => {
     if (!currentUser) return;
     try {
       const userId = currentUser.uid;
-      const response = await axios.get(`${baseUrl}?userId=${userId}`);
-      setMetas(response.data);
+      const response = await axios.get(`${baseUrl}?userId=${userId}&escopo=${escopo}`);
+      setMetas(filtrarPorEscopo(response.data, escopo, userId));
       setCarregando(false);
     } catch (error) {
       console.error("Erro ao buscar metas:", error);
       setCarregando(false);
     }
-  }, [currentUser, baseUrl]);
+  }, [currentUser, baseUrl, escopo]);
 
   useEffect(() => {
     fetchMetas();
   }, [fetchMetas]);
+
+  // Salário (recorrente marcada como salário) só para mostrar quanto
+  // o ritmo de cada meta representa dele; se falhar, a meta mostra
+  // mês/semana/dia sem o percentual.
+  useEffect(() => {
+    if (!currentUser) return;
+    axios
+      .get(`${API_URL}/recorrentes?userId=${currentUser.uid}`)
+      .then((response) => setSalarioMensal(salarioMensalDasRecorrentes(response.data)))
+      .catch(() => setSalarioMensal(0));
+  }, [currentUser]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -178,10 +197,14 @@ function Metas() {
     }
 
     const payload = {
-      ...novaMeta,
+      nomeMeta: novaMeta.nomeMeta,
+      dataLimite: novaMeta.dataLimite,
+      categoria: novaMeta.categoria || "outros",
       userId,
-      valorObjetivo: Number(valorObjetivo), 
+      valorObjetivo: Number(valorObjetivo),
       valorAtual: Number(valorAtual) || 0,
+      // PUT reenvia o espacoId: null = pessoal, id = espaço compartilhado.
+      espacoId: normalizarEspacoId(novaMeta.espacoId),
     };
 
     try {
@@ -203,7 +226,7 @@ function Metas() {
         });
       }
 
-      setNovaMeta({ nomeMeta: "", valorObjetivo: "", valorAtual: "", dataLimite: "", categoria: "viagem" });
+      setNovaMeta({ nomeMeta: "", valorObjetivo: "", valorAtual: "", dataLimite: "", categoria: "viagem", espacoId: null });
       setMostrarFormulario(false);
       setMetaParaEditar(null);
       fetchMetas();
@@ -220,9 +243,12 @@ function Metas() {
 
   const iniciarEdicao = (meta) => {
     setNovaMeta({
-      ...meta,
+      nomeMeta: meta.nomeMeta || "",
       valorObjetivo: Number(meta.valorObjetivo),
       valorAtual: Number(meta.valorAtual),
+      dataLimite: meta.dataLimite || "",
+      categoria: meta.categoria || "outros",
+      espacoId: espacoIdDoItem(meta),
     });
     setMetaParaEditar(meta);
     setMostrarFormulario(true);
@@ -260,6 +286,27 @@ function Metas() {
   
   const totalGeral = metas.reduce((acc, meta) => acc + Number(meta.valorObjetivo), 0);
   const totalAtual = metas.reduce((acc, meta) => acc + Number(meta.valorAtual), 0);
+
+  const [guardandoHoje, setGuardandoHoje] = useState(null);
+  const guardarHoje = async (meta, valor) => {
+    setGuardandoHoje(meta.id);
+    try {
+      const d = new Date();
+      const data = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      await axios.post(`${API_URL}/metas/${meta.id}/aportes?userId=${currentUser.uid}`, {
+        valor: Math.round(valor * 100) / 100,
+        data,
+        descricao: "Aporte do dia",
+      });
+      toast({ title: "Guardado!", description: `${formatCurrency(valor)} registrados na meta ${meta.nomeMeta}.`, status: "success", duration: 4000, position: "bottom-right" });
+      await fetchMetas();
+    } catch (error) {
+      toast({ title: "Erro ao guardar", description: "Não foi possível registrar o aporte.", status: "error", duration: 4000, position: "bottom-right" });
+    } finally {
+      setGuardandoHoje(null);
+    }
+  };
+
   const percentualGeral = totalGeral > 0 ? (totalAtual / totalGeral) * 100 : 0;
 
   const containerVariants = {
@@ -296,12 +343,13 @@ function Metas() {
             <Text color="whiteAlpha.700" fontSize={{ base: "sm", md: "md" }}>
               Estabeleça e alcance seus objetivos
             </Text>
+            <EscopoToggle escopo={escopo} onChange={setEscopo} />
           </VStack>
 
           <Button
             onClick={() => {
               setMostrarFormulario(!mostrarFormulario);
-              setNovaMeta({ nomeMeta: "", valorObjetivo: "", valorAtual: "", dataLimite: "", categoria: "viagem" });
+              setNovaMeta({ nomeMeta: "", valorObjetivo: "", valorAtual: "", dataLimite: "", categoria: "viagem", espacoId: null });
               setMetaParaEditar(null);
             }}
             size="lg"
@@ -505,6 +553,11 @@ function Metas() {
                   />
                 </FormControl>
 
+                <MarcarCompartilhado
+                  espacoId={novaMeta.espacoId}
+                  onChange={(espacoId) => setNovaMeta({ ...novaMeta, espacoId })}
+                />
+
                 <Button
                   onClick={adicionarMeta}
                   size="lg"
@@ -600,6 +653,11 @@ function Metas() {
                             </Badge>
                             <Text fontSize="xs" color="whiteAlpha.700">até {formatDate(meta.dataLimite)}
                             </Text>
+                            {ehCompartilhado(meta) && (
+                              <Badge bg="#7c5cff" color="white" px={2} py={1} borderRadius="md" fontSize="xs">
+                                Compartilhado
+                              </Badge>
+                            )}
                             {diasRestantes > 0 && (
                               <Badge
                                 colorScheme={diasRestantes < 30 ? "red" : diasRestantes < 90 ? "yellow" : "green"}
@@ -632,15 +690,37 @@ function Metas() {
                         </Text>
                       </Flex>
 
-                      <Progress
-                        value={progressValue}
-                        size="lg"
-                        colorScheme={percentual >= 100 ? "green" : "orange"}
-                        borderRadius="full"
-                        bg="rgba(255, 255, 255, 0.1)"
-                        hasStripe={percentual < 100}
-                        isAnimated={percentual < 100}
-                      />
+                      {(() => {
+                        const statusMeta = calcularStatusMeta(meta);
+                        return (
+                          <Box>
+                            <Box position="relative" pt={statusMeta ? 4 : 0}>
+                              <Progress
+                                value={progressValue}
+                                size="lg"
+                                colorScheme={percentual >= 100 ? "green" : "orange"}
+                                borderRadius="full"
+                                bg="rgba(255, 255, 255, 0.1)"
+                                hasStripe={percentual < 100}
+                                isAnimated={percentual < 100}
+                              />
+                              {statusMeta && (
+                                <Box position="absolute" top={0} bottom={0} left={`${statusMeta.esperadoPercentual}%`} w="3px" bg="white" borderRadius="full" transform="translateX(-50%)">
+                                  <Text position="absolute" top="-2px" left="50%" transform="translateX(-50%)" fontSize="10px" color="whiteAlpha.800" whiteSpace="nowrap">
+                                    esperado hoje
+                                  </Text>
+                                </Box>
+                              )}
+                            </Box>
+                            {statusMeta && (
+                              <Flex justify="space-between" mt={1}>
+                                <Text fontSize="xs" color="whiteAlpha.700">guardado: {statusMeta.atualPercentual.toFixed(0)}%</Text>
+                                <Text fontSize="xs" color="whiteAlpha.700">esperado: {statusMeta.esperadoPercentual.toFixed(0)}%</Text>
+                              </Flex>
+                            )}
+                          </Box>
+                        );
+                      })()}
 
                       <Flex justify="space-between" align="center">
                         <Text
@@ -663,6 +743,69 @@ function Metas() {
                           </Badge>
                         )}
                       </Flex>
+                      {(() => {
+                        const statusMeta = calcularStatusMeta(meta);
+                        if (!statusMeta) return null;
+                        const rotulo = { atrasado: "Atrasado", "em-dia": "Em dia", adiantado: "Adiantado" }[statusMeta.status];
+                        const cores = { atrasado: ["rgba(229,62,62,0.25)", "#feb2b2"], "em-dia": ["rgba(47,191,113,0.25)", "#9ae6b4"], adiantado: ["rgba(47,191,113,0.25)", "#9ae6b4"] }[statusMeta.status];
+                        const mesAno = statusMeta.dataProjetada
+                          ? statusMeta.dataProjetada.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })
+                          : null;
+                        return (
+                          <Box>
+                            <Badge bg={cores[0]} color={cores[1]} px={3} py={1} borderRadius="full" fontSize="xs" fontWeight="bold">
+                              {rotulo}
+                            </Badge>
+                            {mesAno && statusMeta.mesesDiferenca !== 0 && (
+                              <Text fontSize="sm" color="whiteAlpha.900" mt={2}>
+                                No ritmo atual, você chega em <b>{mesAno}</b>,{" "}
+                                {Math.abs(statusMeta.mesesDiferenca)} {Math.abs(statusMeta.mesesDiferenca) === 1 ? "mês" : "meses"}{" "}
+                                {statusMeta.mesesDiferenca > 0 ? "depois do prazo." : "antes do prazo. 🎉"}
+                              </Text>
+                            )}
+                          </Box>
+                        );
+                      })()}
+                      {(() => {
+                        const ritmo = calcularRitmoMeta(meta, salarioMensal);
+                        if (!ritmo) return null;
+                        return (
+                          <Box bg="whiteAlpha.100" borderRadius="xl" px={4} py={3}>
+                            <Text fontSize="xs" color="whiteAlpha.700" mb={1}>
+                              Para chegar lá no prazo, guarde
+                            </Text>
+                            <HStack spacing={4} flexWrap="wrap">
+                              <Text color="white" fontWeight="bold">
+                                {formatCurrency(ritmo.porMes)}
+                                <Text as="span" fontSize="xs" color="whiteAlpha.700" fontWeight="normal">/mês</Text>
+                              </Text>
+                              <Text color="whiteAlpha.900" fontSize="sm">
+                                {formatCurrency(ritmo.porSemana)}/semana
+                              </Text>
+                              <Text color="whiteAlpha.900" fontSize="sm">
+                                {formatCurrency(ritmo.porDia)}/dia
+                              </Text>
+                            </HStack>
+                            {ritmo.percentualSalario !== null && (
+                              <Text fontSize="xs" color="whiteAlpha.700" mt={1}>
+                                Isso é {ritmo.percentualSalario.toFixed(0)}% do seu salário.
+                              </Text>
+                            )}
+                            <Button
+                              mt={3}
+                              w="100%"
+                              bg="#7c5cff"
+                              color="white"
+                              borderRadius="xl"
+                              _hover={{ bg: "#6a4de0" }}
+                              isLoading={guardandoHoje === meta.id}
+                              onClick={() => guardarHoje(meta, ritmo.porDia)}
+                            >
+                              Guardar {formatCurrency(ritmo.porDia)} hoje
+                            </Button>
+                          </Box>
+                        );
+                      })()}
                       <AportesMeta meta={meta} userId={currentUser.uid} onChange={fetchMetas} />
                     </VStack>
                   </GlassCard>
