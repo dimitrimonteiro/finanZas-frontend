@@ -40,3 +40,38 @@ export function salarioMensalDasRecorrentes(recorrentes) {
     .filter((r) => r.ativa && r.salario && r.tipoTransacao === "entrada")
     .reduce((acc, r) => acc + (Number(r.valor) || 0), 0);
 }
+
+// Status do ritmo: onde a meta deveria estar hoje (linha branca na
+// barra de progresso) contra onde ela está, e a data em que ela chega
+// se o ritmo atual se mantiver. O começo é o criadoEm que o backend já
+// devolve na meta. Retorna null sem criadoEm válido, meta atingida ou
+// prazo vencido.
+export function calcularStatusMeta(meta, hoje = new Date()) {
+  const objetivo = Number(meta?.valorObjetivo) || 0;
+  const atual = Number(meta?.valorAtual) || 0;
+  if (objetivo <= 0 || atual >= objetivo) return null;
+  if (!meta?.criadoEm) return null;
+
+  const inicio = parseLocalDate(meta.criadoEm);
+  const limite = parseLocalDate(meta.dataLimite);
+  const inicioHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  const totalDias = Math.round((limite - inicio) / 86400000);
+  const diasDecorridos = Math.round((inicioHoje - inicio) / 86400000);
+  if (totalDias <= 0 || diasDecorridos < 0 || diasDecorridos >= totalDias) return null;
+
+  const esperadoPercentual = Math.min(100, (diasDecorridos / totalDias) * 100);
+  const atualPercentual = (atual / objetivo) * 100;
+  const diferenca = atualPercentual - esperadoPercentual;
+  const status = diferenca < -2 ? "atrasado" : diferenca > 2 ? "adiantado" : "em-dia";
+
+  let dataProjetada = null;
+  let mesesDiferenca = null;
+  if (atual > 0 && diasDecorridos > 0) {
+    const porDiaReal = atual / diasDecorridos;
+    const diasParaChegar = Math.ceil((objetivo - atual) / porDiaReal);
+    dataProjetada = new Date(inicioHoje.getTime() + diasParaChegar * 86400000);
+    mesesDiferenca = Math.round((dataProjetada - limite) / (86400000 * (365.25 / 12)));
+  }
+
+  return { status, esperadoPercentual, atualPercentual, dataProjetada, mesesDiferenca };
+}

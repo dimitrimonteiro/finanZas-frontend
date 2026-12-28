@@ -36,7 +36,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import { ptBR } from "date-fns/locale";
 import AportesMeta from "../components/AportesMeta";
 import { parseLocalDate } from "../utils/dates";
-import { calcularRitmoMeta, salarioMensalDasRecorrentes } from "../utils/ritmoMeta";
+import { calcularRitmoMeta, calcularStatusMeta, salarioMensalDasRecorrentes } from "../utils/ritmoMeta";
 import { Sk, ListSkeleton } from "../components/Skeletons";
 import { API_URL } from "../config";
 import { AddIcon, CheckCircleIcon, CheckIcon, CloseIcon, ExternalLinkIcon, StarIcon, TriangleUpIcon, EditIcon, DeleteIcon } from "@chakra-ui/icons";
@@ -118,6 +118,7 @@ function Metas() {
   const [metaParaExcluir, setMetaParaExcluir] = useState(null);
   const [metaParaEditar, setMetaParaEditar] = useState(null);
   const [salarioMensal, setSalarioMensal] = useState(0);
+  const [guardandoHoje, setGuardandoHoje] = useState(null);
 
   const { isOpen, onOpen, onClose } = useDisclosure();
   const cancelRef = useRef();
@@ -153,6 +154,25 @@ function Metas() {
       .then((response) => setSalarioMensal(salarioMensalDasRecorrentes(response.data)))
       .catch(() => setSalarioMensal(0));
   }, [currentUser]);
+
+  const guardarHoje = async (meta, valor) => {
+    setGuardandoHoje(meta.id);
+    try {
+      const d = new Date();
+      const data = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      await axios.post(`${API_URL}/metas/${meta.id}/aportes?userId=${currentUser.uid}`, {
+        valor: Math.round(valor * 100) / 100,
+        data,
+        descricao: "Aporte do dia",
+      });
+      toast({ title: "Guardado!", description: `${formatCurrency(valor)} registrados na meta ${meta.nomeMeta}.`, status: "success", duration: 4000, position: "bottom-right" });
+      await fetchMetas();
+    } catch (error) {
+      toast({ title: "Erro ao guardar", description: "Não foi possível registrar o aporte.", status: "error", duration: 4000, position: "bottom-right" });
+    } finally {
+      setGuardandoHoje(null);
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -669,15 +689,37 @@ function Metas() {
                         </Text>
                       </Flex>
 
-                      <Progress
-                        value={progressValue}
-                        size="lg"
-                        colorScheme={percentual >= 100 ? "green" : "orange"}
-                        borderRadius="full"
-                        bg="rgba(255, 255, 255, 0.1)"
-                        hasStripe={percentual < 100}
-                        isAnimated={percentual < 100}
-                      />
+                      {(() => {
+                        const statusMeta = calcularStatusMeta(meta);
+                        return (
+                          <Box>
+                            <Box position="relative" pt={statusMeta ? 4 : 0}>
+                              <Progress
+                                value={progressValue}
+                                size="lg"
+                                colorScheme={percentual >= 100 ? "green" : "orange"}
+                                borderRadius="full"
+                                bg="rgba(255, 255, 255, 0.1)"
+                                hasStripe={percentual < 100}
+                                isAnimated={percentual < 100}
+                              />
+                              {statusMeta && (
+                                <Box position="absolute" top={0} bottom={0} left={`${statusMeta.esperadoPercentual}%`} w="3px" bg="white" borderRadius="full" transform="translateX(-50%)">
+                                  <Text position="absolute" top="-2px" left="50%" transform="translateX(-50%)" fontSize="10px" color="whiteAlpha.800" whiteSpace="nowrap">
+                                    esperado hoje
+                                  </Text>
+                                </Box>
+                              )}
+                            </Box>
+                            {statusMeta && (
+                              <Flex justify="space-between" mt={1}>
+                                <Text fontSize="xs" color="whiteAlpha.700">guardado: {statusMeta.atualPercentual.toFixed(0)}%</Text>
+                                <Text fontSize="xs" color="whiteAlpha.700">esperado: {statusMeta.esperadoPercentual.toFixed(0)}%</Text>
+                              </Flex>
+                            )}
+                          </Box>
+                        );
+                      })()}
 
                       <Flex justify="space-between" align="center">
                         <Text
@@ -700,6 +742,29 @@ function Metas() {
                           </Badge>
                         )}
                       </Flex>
+                      {(() => {
+                        const statusMeta = calcularStatusMeta(meta);
+                        if (!statusMeta) return null;
+                        const rotulo = { atrasado: "Atrasado", "em-dia": "Em dia", adiantado: "Adiantado" }[statusMeta.status];
+                        const cores = { atrasado: ["rgba(229,62,62,0.25)", "#feb2b2"], "em-dia": ["rgba(47,191,113,0.25)", "#9ae6b4"], adiantado: ["rgba(47,191,113,0.25)", "#9ae6b4"] }[statusMeta.status];
+                        const mesAno = statusMeta.dataProjetada
+                          ? statusMeta.dataProjetada.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })
+                          : null;
+                        return (
+                          <Box>
+                            <Badge bg={cores[0]} color={cores[1]} px={3} py={1} borderRadius="full" fontSize="xs" fontWeight="bold">
+                              {rotulo}
+                            </Badge>
+                            {mesAno && statusMeta.mesesDiferenca !== 0 && (
+                              <Text fontSize="sm" color="whiteAlpha.900" mt={2}>
+                                No ritmo atual, você chega em <b>{mesAno}</b>,{" "}
+                                {Math.abs(statusMeta.mesesDiferenca)} {Math.abs(statusMeta.mesesDiferenca) === 1 ? "mês" : "meses"}{" "}
+                                {statusMeta.mesesDiferenca > 0 ? "depois do prazo." : "antes do prazo."}
+                              </Text>
+                            )}
+                          </Box>
+                        );
+                      })()}
                       {(() => {
                         const ritmo = calcularRitmoMeta(meta, salarioMensal);
                         if (!ritmo) return null;
@@ -725,6 +790,18 @@ function Metas() {
                                 Isso é {ritmo.percentualSalario.toFixed(0)}% do seu salário.
                               </Text>
                             )}
+                            <Button
+                              mt={3}
+                              w="100%"
+                              bg="#7c5cff"
+                              color="white"
+                              borderRadius="xl"
+                              _hover={{ bg: "#6a4de0" }}
+                              isLoading={guardandoHoje === meta.id}
+                              onClick={() => guardarHoje(meta, ritmo.porDia)}
+                            >
+                              Guardar {formatCurrency(ritmo.porDia)} hoje
+                            </Button>
                           </Box>
                         );
                       })()}
